@@ -11,7 +11,6 @@ import {
   IconAlertTriangle,
   IconCheck,
   IconCopy,
-  IconExternalLink,
   IconPlus,
   IconPuzzle,
   IconSparkles,
@@ -26,6 +25,7 @@ import {
   settingsBtnSecondary,
 } from '@/components/settings/primitives';
 import type { CaptureEnrichMode } from '@/lib/captures';
+import { LinkedInUsageCard } from '@/components/settings/LinkedInUsageCard';
 
 async function copyText(value: string): Promise<boolean> {
   try {
@@ -170,16 +170,6 @@ interface ExtensionToken {
   createdAt: string;
 }
 
-interface LinkedInAllowance {
-  date: string;
-  warmupWeek: number;
-  connectsAllowed: number;
-  messagesAllowed: number;
-  connectsRemaining: number;
-  messagesRemaining: number;
-  viewsRemaining: number;
-}
-
 export default function ExtensionSettingsPage() {
   const [tokens, setTokens] = useState<ExtensionToken[]>([]);
   const [loading, setLoading] = useState(true);
@@ -213,8 +203,6 @@ export default function ExtensionSettingsPage() {
   const [waStatus, setWaStatus] = useState('disconnected');
   const [waQr, setWaQr] = useState<string | null>(null);
   const [waError, setWaError] = useState<string | null>(null);
-  const [allowance, setAllowance] = useState<LinkedInAllowance | null>(null);
-
   const legacyFull = EXTENSION_SETTINGS_UI;
   const connected = tokens.some((t) => t.lastUsedAt);
 
@@ -254,10 +242,6 @@ export default function ExtensionSettingsPage() {
       }
       setAgents((agentsRes?.data?.data ?? []) as typeof agents);
       setWriters((writersRes?.data?.data ?? []) as typeof writers);
-      if (RECIPE_ENGINE_V2) {
-        const allowanceRes = await api.get('/api/extension/linkedin-allowance').catch(() => null);
-        setAllowance(allowanceRes?.data?.data ?? null);
-      }
     } catch {
       toast.error('Failed to load extension tokens.');
     } finally {
@@ -512,23 +496,9 @@ export default function ExtensionSettingsPage() {
             Open LinkedIn — the LeadHub sidebar appears for Add prospects / Status. Upgrade to Pro on Billing for search, reactions, events, and withdraw.
           </li>
         </ol>
-        {RECIPE_ENGINE_V2 ? (
-          <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
-            {allowance ? (
-              <p>
-                Today ({allowance.date}, warm-up week {allowance.warmupWeek + 1}):{' '}
-                <strong>{allowance.connectsRemaining}</strong> of {allowance.connectsAllowed} connections left ·{' '}
-                <strong>{allowance.messagesRemaining}</strong> of {allowance.messagesAllowed} messages left.
-              </p>
-            ) : (
-              <p>Could not load today&apos;s LinkedIn allowance — check that the backend is running with RECIPE_ENGINE_V2=true.</p>
-            )}
-            <Link href="/research" className="inline-flex items-center gap-1 font-medium text-blue-600 hover:text-blue-800">
-              Open recipes <IconExternalLink size={13} />
-            </Link>
-          </div>
-        ) : null}
       </SettingsCard>
+
+      <LinkedInUsageCard />
 
       {legacyFull ? (
       <>

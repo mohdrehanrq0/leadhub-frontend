@@ -24,7 +24,9 @@ import {
 } from '@/lib/linkedin-connections-sync';
 import { CreateListDialog } from '@/components/prospects/CreateListDialog';
 import { errorMessage } from '@/components/prospects/utils';
+import { UsageTooltip } from '@/components/settings/UsageTooltip';
 import type { LeadList } from '@/components/leads/types';
+import type { LinkedInUsageMatrix } from '@/lib/linkedin-usage';
 
 type ContactFilter = 'all' | 'has_email' | 'missing_email' | 'has_phone' | 'not_fetched';
 
@@ -93,6 +95,8 @@ export function LinkedInConnectionsPanel() {
   const [importing, setImporting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [contactProgress, setContactProgress] = useState<ContactInfoSyncProgress | null>(null);
+  // Server-side usage ledger: the source of truth for today's contact-lookup limit.
+  const [usage, setUsage] = useState<LinkedInUsageMatrix | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [creating, setCreating] = useState(false);
 
@@ -343,13 +347,31 @@ export function LinkedInConnectionsPanel() {
     return () => window.clearInterval(id);
   }, [contactProgress?.status]);
 
+  // Refresh the ledger when a run starts or ends, and whenever progress reports a new usage count.
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get('/api/linkedin-usage/matrix')
+      .then((res) => {
+        if (!cancelled) setUsage((res.data?.data as LinkedInUsageMatrix) ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setUsage(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [contactProgress?.status, contactProgress?.usedToday]);
+
   const enrichmentSummary = useMemo(() => {
     const totalConn = syncStatus?.connectionCount ?? 0;
     const fetched = syncStatus?.contactInfoFetchedCount ?? 0;
     const pending = syncStatus?.contactInfoPendingCount ?? 0;
     const coveragePct = totalConn > 0 ? Math.min(100, Math.round((fetched / totalConn) * 100)) : 0;
-    const dailyLimit = contactProgress?.dailyLimit ?? 80;
-    const usedToday = contactProgress?.usedToday ?? 0;
+    const lookupRow = usage?.metrics.connection_contact_lookups;
+    const dailyLimit = lookupRow?.dailyLimit ?? contactProgress?.dailyLimit ?? 0;
+    const usedToday = lookupRow?.todayUsed ?? contactProgress?.usedToday ?? 0;
+    const lookupReason = lookupRow?.reason ?? 'Loading today’s contact-lookup usage…';
     const dailyPct = dailyLimit > 0 ? Math.min(100, Math.round((usedToday / dailyLimit) * 100)) : 0;
 
     const rawPhase = contactProgress?.phase ?? contactProgress?.status ?? 'idle';
@@ -373,7 +395,7 @@ export function LinkedInConnectionsPanel() {
     let badgeClass = 'bg-slate-100 text-slate-600 ring-slate-200';
     let detail =
       pending > 0
-        ? `${pending.toLocaleString()} connection(s) queued — enriches automatically at a human-safe pace (up to ${dailyLimit}/day).`
+        ? `${pending.toLocaleString()} connection(s) queued — enriches automatically at a human-safe pace${dailyLimit > 0 ? ` (up to ${dailyLimit}/day)` : ''}.`
         : totalConn > 0
           ? 'All synced connections have been enriched.'
           : 'Sync your LinkedIn connections to start enriching contact & company details.';
@@ -442,12 +464,13 @@ export function LinkedInConnectionsPanel() {
       dailyLimit,
       usedToday,
       dailyPct,
+      lookupReason,
       badgeLabel,
       badgeClass,
       detail,
       isRunning: contactProgress?.status === 'running',
     };
-  }, [syncStatus, contactProgress, nowMs]);
+  }, [syncStatus, contactProgress, nowMs, usage]);
 
   return (
     <div className="space-y-4">
@@ -588,9 +611,11 @@ export function LinkedInConnectionsPanel() {
             </div>
             <div>
               <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500">
-                <span>Today&apos;s LinkedIn safety quota</span>
+                <UsageTooltip content={enrichmentSummary.lookupReason}>
+                  <span className="underline decoration-dotted underline-offset-2">Today&apos;s LinkedIn safety quota</span>
+                </UsageTooltip>
                 <span className="font-semibold text-slate-700">
-                  {enrichmentSummary.usedToday} / {enrichmentSummary.dailyLimit} profiles
+                  {enrichmentSummary.usedToday} / {enrichmentSummary.dailyLimit || '—'} profiles
                 </span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-slate-200/80">
