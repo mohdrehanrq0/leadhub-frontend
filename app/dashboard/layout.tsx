@@ -93,7 +93,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             'thin-scrollbar min-w-0 flex-1 overflow-auto',
             isSettingsPath(pathname) ||
               pathname === '/dashboard/content/new' ||
-              /^\/dashboard\/content\/[^/]+$/.test(pathname)
+              (/^\/dashboard\/content\/[^/]+$/.test(pathname) &&
+                pathname !== '/dashboard/content/articles')
               ? 'p-0'
               : 'p-6',
           )}
