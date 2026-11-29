@@ -751,6 +751,9 @@ export function PostEditor({ postId }: Props) {
                       </button>
                     ) : null}
                   </div>
+                  {post?.firstCommentStatus === 'failed' && post.firstCommentError ? (
+                    <p className="text-[11px] text-red-600">{post.firstCommentError}</p>
+                  ) : null}
                 </div>
               ) : null}
             </div>
