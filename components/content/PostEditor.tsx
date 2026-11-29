@@ -7,10 +7,12 @@ import { useRouter } from 'next/navigation';
 import {
   IconArrowLeft,
   IconBold,
+  IconBolt,
   IconCalendar,
   IconDeviceFloppy,
   IconFileText,
   IconItalic,
+  IconMessageCircle,
   IconVideo,
   IconLayoutSidebarRight,
   IconLayoutSidebarRightCollapse,
@@ -34,6 +36,7 @@ import {
   getContentPost,
   getLinkedInIdentity,
   previewSnippet,
+  retryFirstComment,
   scheduleContentPost,
   statusBadgeClass,
   statusLabel,
@@ -42,6 +45,14 @@ import {
   type ContentPostMedia,
   type LinkedInIdentity,
 } from '@/lib/content-posts';
+import {
+  DEFAULT_REPLY_CONNECTED,
+  DEFAULT_REPLY_NOT_CONNECTED,
+  createPostAutomation,
+  deletePostAutomation,
+  getPostAutomationByPostId,
+  type PostAutomation,
+} from '@/lib/post-automations';
 import { flushLinkedInOutbox } from '@/lib/flush-linkedin-outbox';
 import { renderLinkedInPreviewHtml, wrapSelection } from '@/lib/linkedin-unicode';
 import { btnOutline, btnPrimary, inputClass } from '@/components/ui/styles';
@@ -112,6 +123,23 @@ export function PostEditor({ postId }: Props) {
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('mobile');
   const [publishOpen, setPublishOpen] = useState(true);
 
+  // Feature 1: Auto First Comment (+1 min after publish)
+  const [firstCommentOpen, setFirstCommentOpen] = useState(false);
+  const [firstCommentText, setFirstCommentText] = useState('');
+  const [retryingComment, setRetryingComment] = useState(false);
+
+  // Feature 2: Comment-to-DM Automation
+  const [autoDmEnabled, setAutoDmEnabled] = useState(false);
+  const [existingAutomation, setExistingAutomation] = useState<PostAutomation | null>(null);
+  const [autoKeywordsRaw, setAutoKeywordsRaw] = useState('');
+  const [autoDmTemplate, setAutoDmTemplate] = useState(
+    'Hey {{firstName}}, here is the link you asked for: ',
+  );
+  const [autoConnectionNote, setAutoConnectionNote] = useState('');
+  const [autoPublicReply, setAutoPublicReply] = useState(true);
+  const [autoReplyConnected, setAutoReplyConnected] = useState(DEFAULT_REPLY_CONNECTED);
+  const [autoReplyNotConnected, setAutoReplyNotConnected] = useState(DEFAULT_REPLY_NOT_CONNECTED);
+
   const fallbackName = useMemo(() => {
     const parts = [user?.firstName, user?.lastName].filter(Boolean);
     return parts.length ? parts.join(' ') : user?.email || 'You';
@@ -153,9 +181,22 @@ export function PostEditor({ postId }: Props) {
       setTagsRaw((data.tags || []).join(', '));
       setMedia(Array.isArray(data.media) ? data.media : []);
       setStage(data.status === 'ready' ? 'ready' : 'draft');
+      setFirstCommentText(data.firstCommentText || '');
+      setFirstCommentOpen(Boolean(data.firstCommentText?.trim()));
       const local = toLocalInputValue(data.scheduledFor);
       setScheduleDate(local.date);
       setScheduleTime(local.time);
+      const auto = await getPostAutomationByPostId(postId).catch(() => null);
+      if (auto) {
+        setExistingAutomation(auto);
+        setAutoDmEnabled(true);
+        setAutoKeywordsRaw(auto.keywords.join(', '));
+        setAutoDmTemplate(auto.dmTemplate);
+        setAutoConnectionNote(auto.connectionNote || '');
+        setAutoPublicReply(auto.publicReplyEnabled);
+        setAutoReplyConnected(auto.publicReplyConnectedText || DEFAULT_REPLY_CONNECTED);
+        setAutoReplyNotConnected(auto.publicReplyNotConnectedText || DEFAULT_REPLY_NOT_CONNECTED);
+      }
       setDirty(false);
     } catch {
       toast.error('Could not load post.');
@@ -252,24 +293,51 @@ export function PostEditor({ postId }: Props) {
     const payload = {
       body,
       title: title.trim() || null,
+      firstCommentText: firstCommentText.trim() || null,
       tags,
       status: stage,
       media,
     };
 
+    let saved: ContentPost;
     if (!postId && !post) {
       const created = await createContentPost(payload);
       setPost(created);
       setDirty(false);
       router.replace(`/dashboard/content/${created.id}`);
-      return created;
+      saved = created;
+    } else {
+      const id = post?.id || postId!;
+      const updated = await updateContentPost(id, payload);
+      setPost(updated);
+      setDirty(false);
+      saved = updated;
     }
 
-    const id = post?.id || postId!;
-    const updated = await updateContentPost(id, payload);
-    setPost(updated);
-    setDirty(false);
-    return updated;
+    // Sync attached Comment-to-DM automation when enabled/disabled.
+    if (autoDmEnabled) {
+      const keywords = autoKeywordsRaw
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean);
+      if (keywords.length && autoDmTemplate.trim()) {
+        const synced = await createPostAutomation({
+          contentPostId: saved.id,
+          keywords,
+          dmTemplate: autoDmTemplate.trim(),
+          connectionNote: autoConnectionNote.trim() || null,
+          publicReplyEnabled: autoPublicReply,
+          publicReplyConnectedText: autoReplyConnected.trim() || DEFAULT_REPLY_CONNECTED,
+          publicReplyNotConnectedText: autoReplyNotConnected.trim() || DEFAULT_REPLY_NOT_CONNECTED,
+        });
+        setExistingAutomation(synced);
+      }
+    } else if (existingAutomation) {
+      await deletePostAutomation(existingAutomation.id).catch(() => undefined);
+      setExistingAutomation(null);
+    }
+
+    return saved;
   }
 
   async function handleSave() {
@@ -603,6 +671,254 @@ export function PostEditor({ postId }: Props) {
                 ))}
               </div>
             ) : null}
+
+            {/* Feature 1: Auto First Comment (+1 min after publish) */}
+            <div className="mt-5 rounded-xl border border-slate-200/90 bg-slate-50/50 transition">
+              <button
+                type="button"
+                onClick={() => setFirstCommentOpen((o) => !o)}
+                className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white text-slate-600 ring-1 ring-slate-200/80">
+                    <IconMessageCircle size={14} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-slate-800">Auto First Comment</span>
+                      {post?.firstCommentStatus ? (
+                        <span
+                          className={cn(
+                            'rounded-full px-1.5 py-0.5 text-[10px] font-medium',
+                            post.firstCommentStatus === 'posted'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : post.firstCommentStatus === 'failed'
+                                ? 'bg-red-50 text-red-700'
+                                : 'bg-amber-50 text-amber-700',
+                          )}
+                        >
+                          {post.firstCommentStatus === 'pending'
+                            ? 'Scheduled +1m'
+                            : post.firstCommentStatus}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="truncate text-[11px] text-slate-500">
+                      Posted 1 min after publish · Links supported
+                    </p>
+                  </div>
+                </div>
+                <span className="text-[11px] font-medium text-brand-main">
+                  {firstCommentOpen ? 'Hide' : firstCommentText.trim() ? 'Edit' : 'Add'}
+                </span>
+              </button>
+              {firstCommentOpen ? (
+                <div className="border-t border-slate-200/70 px-3.5 py-3 space-y-2">
+                  <textarea
+                    rows={3}
+                    maxLength={1250}
+                    disabled={locked}
+                    value={firstCommentText}
+                    onChange={(e) => {
+                      setFirstCommentText(e.target.value.slice(0, 1250));
+                      setDirty(true);
+                    }}
+                    placeholder="Add a first comment or drop your link here…"
+                    className={`${inputClass} resize-none bg-white text-sm`}
+                  />
+                  <div className="flex items-center justify-between text-[11px] text-slate-400">
+                    <span>{firstCommentText.length} / 1,250</span>
+                    {post?.firstCommentStatus === 'failed' ? (
+                      <button
+                        type="button"
+                        disabled={retryingComment}
+                        onClick={async () => {
+                          if (!post?.id) return;
+                          try {
+                            setRetryingComment(true);
+                            const updated = await retryFirstComment(post.id);
+                            setPost(updated);
+                            toast.success('First comment queued for retry.');
+                          } catch {
+                            toast.error('Could not retry first comment.');
+                          } finally {
+                            setRetryingComment(false);
+                          }
+                        }}
+                        className="font-medium text-brand-main hover:underline"
+                      >
+                        {retryingComment ? 'Retrying…' : 'Retry comment'}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {/* Feature 2: Comment-to-DM Automation (Differentiator) */}
+            <div
+              className={cn(
+                'mt-3 rounded-xl border transition',
+                autoDmEnabled
+                  ? 'border-brand-main/30 bg-brand-main/[0.02]'
+                  : 'border-slate-200/90 bg-slate-50/50',
+              )}
+            >
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-main/10 text-brand-main">
+                    <IconBolt size={14} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-slate-900">Comment-to-DM</span>
+                      <span className="rounded-full bg-brand-main/10 px-1.5 py-0.5 text-[10px] font-semibold text-brand-main">
+                        Auto-DM
+                      </span>
+                    </div>
+                    <p className="truncate text-[11px] text-slate-500">
+                      Auto-connect &amp; DM commenters who match your keyword
+                    </p>
+                  </div>
+                </div>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={autoDmEnabled}
+                    onChange={(e) => {
+                      setAutoDmEnabled(e.target.checked);
+                      setDirty(true);
+                    }}
+                    className="h-4 w-4 accent-brand-main"
+                  />
+                </label>
+              </div>
+
+              {autoDmEnabled ? (
+                <div className="border-t border-slate-200/70 px-3.5 py-3 space-y-3">
+                  {/* Minimal 2-branch visual flow */}
+                  <div className="grid gap-1.5 rounded-lg bg-white p-2.5 text-[11px] ring-1 ring-slate-200/70">
+                    <div className="flex flex-wrap items-center gap-1 text-slate-600">
+                      <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">
+                        1st degree
+                      </span>
+                      <span>→ Send DM → Reply &ldquo;Check your DM&rdquo;</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1 text-slate-600">
+                      <span className="rounded bg-amber-50 px-1.5 py-0.5 font-medium text-amber-700">
+                        Not connected
+                      </span>
+                      <span>→ Connect → Reply &ldquo;Please accept&rdquo; → Daily check → Next-day DM</span>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-slate-700">
+                        Trigger keywords
+                      </label>
+                      <input
+                        className={`${inputClass} bg-white`}
+                        placeholder="framework, guide"
+                        value={autoKeywordsRaw}
+                        onChange={(e) => {
+                          setAutoKeywordsRaw(e.target.value);
+                          setDirty(true);
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-slate-700">
+                        Connection note (optional)
+                      </label>
+                      <input
+                        className={`${inputClass} bg-white`}
+                        maxLength={300}
+                        placeholder="Blank = send without note"
+                        value={autoConnectionNote}
+                        onChange={(e) => {
+                          setAutoConnectionNote(e.target.value);
+                          setDirty(true);
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label className="text-[11px] font-medium text-slate-700">DM message</label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAutoDmTemplate((v) => `${v}{{firstName}}`);
+                          setDirty(true);
+                        }}
+                        className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-200"
+                      >
+                        + {'{{firstName}}'}
+                      </button>
+                    </div>
+                    <textarea
+                      rows={2}
+                      className={`${inputClass} resize-none bg-white text-sm`}
+                      placeholder="Hey {{firstName}}, here is the framework: https://..."
+                      value={autoDmTemplate}
+                      onChange={(e) => {
+                        setAutoDmTemplate(e.target.value);
+                        setDirty(true);
+                      }}
+                    />
+                  </div>
+
+                  <div className="space-y-2 rounded-lg bg-white p-2.5 ring-1 ring-slate-200/70">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-slate-700">
+                        Auto public reply to comment
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={autoPublicReply}
+                        onChange={(e) => {
+                          setAutoPublicReply(e.target.checked);
+                          setDirty(true);
+                        }}
+                        className="h-3.5 w-3.5 accent-brand-main"
+                      />
+                    </div>
+                    {autoPublicReply ? (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-0.5 block text-[10px] font-medium text-emerald-700">
+                            If connected (after DM)
+                          </label>
+                          <input
+                            className={`${inputClass} text-xs`}
+                            value={autoReplyConnected}
+                            onChange={(e) => {
+                              setAutoReplyConnected(e.target.value);
+                              setDirty(true);
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-0.5 block text-[10px] font-medium text-amber-700">
+                            If not connected (after invite)
+                          </label>
+                          <input
+                            className={`${inputClass} text-xs`}
+                            value={autoReplyNotConnected}
+                            onChange={(e) => {
+                              setAutoReplyNotConnected(e.target.value);
+                              setDirty(true);
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+            </div>
           </div>
           <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2 text-xs text-slate-500">
             <div className="flex items-center gap-2">
@@ -751,6 +1067,33 @@ export function PostEditor({ postId }: Props) {
                 <span>Repost</span>
                 <span>Send</span>
               </div>
+              {firstCommentText.trim() ? (
+                <div className="border-t border-slate-100 bg-slate-50/70 px-4 py-3">
+                  <div className="flex items-start gap-2">
+                    {avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={avatarUrl} alt="" className="h-7 w-7 rounded-full object-cover" />
+                    ) : (
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0a66c2]/15 text-[10px] font-bold text-[#0a66c2]">
+                        {initials}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2 ring-1 ring-slate-200/80">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-xs font-semibold text-slate-800">
+                          {displayName}
+                        </span>
+                        <span className="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                          1st comment · +1 min
+                        </span>
+                      </div>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-700">
+                        {firstCommentText}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
             </div>
           </div>
         </section>

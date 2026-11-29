@@ -82,6 +82,11 @@ export type ContentPost = {
   publishedAt: string | null;
   linkedinPostUrn: string | null;
   linkedinPostUrl: string | null;
+  firstCommentText?: string | null;
+  firstCommentStatus?: 'pending' | 'posting' | 'posted' | 'failed' | null;
+  firstCommentDueAt?: string | null;
+  firstCommentPostedAt?: string | null;
+  firstCommentError?: string | null;
   lastError: string | null;
   tags: string[];
   media: ContentPostMedia[];
@@ -98,7 +103,7 @@ export type LinkedInIdentity = {
   syncedAt: string | null;
 };
 
-export type ContentTab = 'drafts' | 'calendar' | 'posts';
+export type ContentTab = 'drafts' | 'calendar' | 'posts' | 'automations';
 
 export function statusLabel(status: ContentPostStatus): string {
   switch (status) {
@@ -204,6 +209,7 @@ export async function createContentPost(input: {
   body?: string;
   title?: string | null;
   articleMeta?: ContentArticleMeta | null;
+  firstCommentText?: string | null;
   tags?: string[];
   status?: 'draft' | 'ready';
   media?: ContentPostMedia[];
@@ -218,12 +224,19 @@ export async function updateContentPost(
     body?: string;
     title?: string | null;
     articleMeta?: ContentArticleMeta | null;
+    firstCommentText?: string | null;
     tags?: string[];
     status?: 'draft' | 'ready';
     media?: ContentPostMedia[];
   },
 ): Promise<ContentPost> {
   const res = await api.patch(`/api/content/posts/${id}`, input);
+  return res.data.data as ContentPost;
+}
+
+export async function retryFirstComment(id: string): Promise<ContentPost> {
+  const res = await api.post(`/api/content/posts/${id}/retry-first-comment`);
+  void flushLinkedInOutbox(1500);
   return res.data.data as ContentPost;
 }
 

@@ -10,6 +10,7 @@ import { ContentCalendar } from '@/components/content/ContentCalendar';
 import { ContentFilterBar } from '@/components/content/ContentFilterBar';
 import { ContentPostsTable } from '@/components/content/ContentPostsTable';
 import { ContentTabs } from '@/components/content/ContentTabs';
+import { PostAutomationsView } from '@/components/content/PostAutomationsView';
 import { btnPrimary } from '@/components/ui/styles';
 import {
   listContentPosts,
@@ -33,7 +34,7 @@ const POST_FILTERS = [
 ];
 
 function parseTab(raw: string | null): ContentTab {
-  if (raw === 'calendar' || raw === 'posts' || raw === 'drafts') return raw;
+  if (raw === 'calendar' || raw === 'posts' || raw === 'drafts' || raw === 'automations') return raw;
   return 'drafts';
 }
 
@@ -51,6 +52,10 @@ function ContentPageInner() {
   const filters = tab === 'posts' ? POST_FILTERS : DRAFT_FILTERS;
 
   const load = useCallback(async () => {
+    if (tab === 'automations') {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       if (tab === 'calendar') {
@@ -109,30 +114,36 @@ function ContentPageInner() {
 
       <ContentTabs active={tab} />
 
-      {tab !== 'calendar' ? (
-        <ContentFilterBar
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder={
-            tab === 'posts' ? 'Search post titles and text' : 'Search titles and post text.'
-          }
-          filters={filters}
-          activeFilter={filter}
-          onFilterChange={setFilter}
-        />
-      ) : null}
-
-      {loading ? (
-        <div className="h-48 animate-pulse rounded-xl bg-slate-100" />
-      ) : tab === 'calendar' ? (
-        <ContentCalendar posts={posts} unplanned={unplanned} />
+      {tab === 'automations' ? (
+        <PostAutomationsView />
       ) : (
-        <ContentPostsTable
-          posts={posts}
-          emptyLabel={tab === 'posts' ? 'No posts yet' : 'No drafts yet.'}
-          writeLabel={tab === 'posts' ? undefined : 'Write a post'}
-          onWrite={tab === 'drafts' ? () => router.push('/dashboard/content/new') : undefined}
-        />
+        <>
+          {tab !== 'calendar' ? (
+            <ContentFilterBar
+              search={search}
+              onSearchChange={setSearch}
+              searchPlaceholder={
+                tab === 'posts' ? 'Search post titles and text' : 'Search titles and post text.'
+              }
+              filters={filters}
+              activeFilter={filter}
+              onFilterChange={setFilter}
+            />
+          ) : null}
+
+          {loading ? (
+            <div className="h-48 animate-pulse rounded-xl bg-slate-100" />
+          ) : tab === 'calendar' ? (
+            <ContentCalendar posts={posts} unplanned={unplanned} />
+          ) : (
+            <ContentPostsTable
+              posts={posts}
+              emptyLabel={tab === 'posts' ? 'No posts yet' : 'No drafts yet.'}
+              writeLabel={tab === 'posts' ? undefined : 'Write a post'}
+              onWrite={tab === 'drafts' ? () => router.push('/dashboard/content/new') : undefined}
+            />
+          )}
+        </>
       )}
     </div>
   );

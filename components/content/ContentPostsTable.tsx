@@ -68,6 +68,11 @@ export function ContentPostsTable({
                 >
                   {post.title || previewSnippet(post.body, 80) || untitledLabel}
                 </Link>
+                {post.firstCommentText?.trim() ? (
+                  <span className="ml-2 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                    1st comment
+                  </span>
+                ) : null}
                 {post.lastError ? (
                   <p className="mt-0.5 text-xs text-red-600">{post.lastError}</p>
                 ) : null}
