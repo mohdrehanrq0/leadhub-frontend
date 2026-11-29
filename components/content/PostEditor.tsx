@@ -41,6 +41,7 @@ import {
   statusBadgeClass,
   statusLabel,
   updateContentPost,
+  uploadContentMedia,
   type ContentPost,
   type ContentPostMedia,
   type LinkedInIdentity,
@@ -139,6 +140,8 @@ export function PostEditor({ postId }: Props) {
   const [autoPublicReply, setAutoPublicReply] = useState(true);
   const [autoReplyConnected, setAutoReplyConnected] = useState(DEFAULT_REPLY_CONNECTED);
   const [autoReplyNotConnected, setAutoReplyNotConnected] = useState(DEFAULT_REPLY_NOT_CONNECTED);
+  const [uploadingDmFile, setUploadingDmFile] = useState(false);
+  const dmFileInputRef = useRef<HTMLInputElement>(null);
 
   const fallbackName = useMemo(() => {
     const parts = [user?.firstName, user?.lastName].filter(Boolean);
@@ -324,7 +327,7 @@ export function PostEditor({ postId }: Props) {
         const synced = await createPostAutomation({
           contentPostId: saved.id,
           keywords,
-          dmTemplate: autoDmTemplate.trim(),
+          dmTemplate: autoDmTemplate,
           connectionNote: autoConnectionNote.trim() || null,
           publicReplyEnabled: autoPublicReply,
           publicReplyConnectedText: autoReplyConnected.trim() || DEFAULT_REPLY_CONNECTED,
@@ -848,22 +851,63 @@ export function PostEditor({ postId }: Props) {
                   </div>
 
                   <div>
-                    <div className="mb-1 flex items-center justify-between">
+                    <div className="mb-1 flex items-center justify-between gap-2">
                       <label className="text-[11px] font-medium text-slate-700">DM message</label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAutoDmTemplate((v) => `${v}{{firstName}}`);
-                          setDirty(true);
-                        }}
-                        className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-200"
-                      >
-                        + {'{{firstName}}'}
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          ref={dmFileInputRef}
+                          type="file"
+                          accept="image/jpeg,image/png,image/gif,application/pdf"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              setUploadingDmFile(true);
+                              const uploaded = await uploadContentMedia(file);
+                              if (uploaded.url) {
+                                setAutoDmTemplate((v) =>
+                                  v.endsWith('\n') || !v ? `${v}${uploaded.url}` : `${v}\n${uploaded.url}`,
+                                );
+                                setDirty(true);
+                                toast.success(`Attached ${uploaded.name} link to DM.`);
+                              }
+                            } catch (err) {
+                              toast.error(
+                                err instanceof Error
+                                  ? err.message
+                                  : 'Could not upload file. Paste a document link directly.',
+                              );
+                            } finally {
+                              setUploadingDmFile(false);
+                              if (dmFileInputRef.current) dmFileInputRef.current.value = '';
+                            }
+                          }}
+                        />
+                        <button
+                          type="button"
+                          disabled={uploadingDmFile}
+                          onClick={() => dmFileInputRef.current?.click()}
+                          className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-200"
+                        >
+                          <IconPaperclip size={11} />
+                          {uploadingDmFile ? 'Uploading…' : 'Image / PDF'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAutoDmTemplate((v) => `${v}{{firstName}}`);
+                            setDirty(true);
+                          }}
+                          className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-200"
+                        >
+                          + {'{{firstName}}'}
+                        </button>
+                      </div>
                     </div>
                     <textarea
-                      rows={2}
-                      className={`${inputClass} resize-none bg-white text-sm`}
+                      rows={4}
+                      className={`${inputClass} min-h-[96px] resize-y whitespace-pre-wrap bg-white text-sm leading-relaxed`}
                       placeholder="Hey {{firstName}}, here is the framework: https://..."
                       value={autoDmTemplate}
                       onChange={(e) => {
@@ -871,6 +915,9 @@ export function PostEditor({ postId }: Props) {
                         setDirty(true);
                       }}
                     />
+                    <p className="mt-1 text-[10px] text-slate-400">
+                      Exact spacing &amp; line breaks preserved · Drag bottom-right corner to expand
+                    </p>
                   </div>
 
                   <div className="space-y-2 rounded-lg bg-white p-2.5 ring-1 ring-slate-200/70">

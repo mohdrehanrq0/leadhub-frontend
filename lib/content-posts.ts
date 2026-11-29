@@ -240,6 +240,19 @@ export async function retryFirstComment(id: string): Promise<ContentPost> {
   return res.data.data as ContentPost;
 }
 
+export async function uploadContentMedia(file: File): Promise<ContentPostMedia> {
+  const item = await fileToContentMedia(file);
+  const res = await api.post('/api/content/media/upload', {
+    id: item.id,
+    kind: item.kind,
+    name: item.name,
+    mimeType: item.mimeType,
+    sizeBytes: item.sizeBytes,
+    dataUrl: item.dataUrl,
+  });
+  return res.data.data as ContentPostMedia;
+}
+
 export async function scheduleContentPost(
   id: string,
   input: { when: 'now' | string; timezone?: string; flush?: boolean },

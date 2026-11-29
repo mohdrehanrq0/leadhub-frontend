@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { IconBolt, IconX } from '@tabler/icons-react';
+import { useRef, useState } from 'react';
+import { IconBolt, IconPaperclip, IconX } from '@tabler/icons-react';
 import { toast } from 'sonner';
+import { uploadContentMedia } from '@/lib/content-posts';
 import {
   DEFAULT_REPLY_CONNECTED,
   DEFAULT_REPLY_NOT_CONNECTED,
@@ -29,6 +30,8 @@ export function PostAutomationModal({ open, onClose, onCreated }: Props) {
   const [replyConnected, setReplyConnected] = useState(DEFAULT_REPLY_CONNECTED);
   const [replyNotConnected, setReplyNotConnected] = useState(DEFAULT_REPLY_NOT_CONNECTED);
   const [saving, setSaving] = useState(false);
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!open) return null;
 
@@ -56,7 +59,7 @@ export function PostAutomationModal({ open, onClose, onCreated }: Props) {
         postUrl: postUrl.trim(),
         postLabel: postLabel.trim() || null,
         keywords,
-        dmTemplate: dmTemplate.trim(),
+        dmTemplate,
         connectionNote: connectionNote.trim() || null,
         publicReplyEnabled,
         publicReplyConnectedText: replyConnected.trim() || DEFAULT_REPLY_CONNECTED,
@@ -138,25 +141,65 @@ export function PostAutomationModal({ open, onClose, onCreated }: Props) {
           </div>
 
           <div>
-            <div className="mb-1 flex items-center justify-between">
+            <div className="mb-1 flex items-center justify-between gap-2">
               <label className="text-xs font-medium text-slate-700">DM message</label>
-              <button
-                type="button"
-                onClick={() => setDmTemplate((v) => `${v}{{firstName}}`)}
-                className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-200"
-              >
-                + {'{{firstName}}'}
-              </button>
+              <div className="flex items-center gap-1.5">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,application/pdf"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      setUploadingFile(true);
+                      const uploaded = await uploadContentMedia(file);
+                      if (uploaded.url) {
+                        setDmTemplate((v) =>
+                          v.endsWith('\n') || !v ? `${v}${uploaded.url}` : `${v}\n${uploaded.url}`,
+                        );
+                        toast.success(`Attached ${uploaded.name} link to DM.`);
+                      }
+                    } catch (err) {
+                      toast.error(
+                        err instanceof Error
+                          ? err.message
+                          : 'Could not upload file. Paste a document link directly.',
+                      );
+                    } finally {
+                      setUploadingFile(false);
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={uploadingFile}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-200"
+                >
+                  <IconPaperclip size={11} />
+                  {uploadingFile ? 'Uploading…' : 'Image / PDF'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDmTemplate((v) => `${v}{{firstName}}`)}
+                  className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-slate-200"
+                >
+                  + {'{{firstName}}'}
+                </button>
+              </div>
             </div>
             <textarea
-              rows={3}
-              className={`${inputClass} resize-none`}
+              rows={4}
+              className={`${inputClass} min-h-[96px] resize-y whitespace-pre-wrap leading-relaxed`}
               placeholder="Hey {{firstName}}, here is the framework: https://..."
               value={dmTemplate}
               onChange={(e) => setDmTemplate(e.target.value)}
             />
             <p className="mt-1 text-[11px] text-slate-400">
-              Sent immediately if 1st-degree, or next day after connection acceptance
+              Exact spacing &amp; line breaks preserved · Drag bottom-right corner to expand
             </p>
           </div>
 
