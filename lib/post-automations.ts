@@ -1,4 +1,5 @@
 import api from '@/lib/api';
+import { flushLinkedInOutbox } from '@/lib/flush-linkedin-outbox';
 
 export type PostAutomationStatus = 'draft' | 'active' | 'paused' | 'completed';
 
@@ -137,6 +138,11 @@ export async function updatePostAutomation(
 
 export async function deletePostAutomation(id: string): Promise<void> {
   await api.delete(`/api/content/automations/${id}`);
+}
+
+export async function checkPostAutomationNow(id: string): Promise<void> {
+  await api.post(`/api/content/automations/${id}/check-now`);
+  void flushLinkedInOutbox(1500);
 }
 
 export function leadStatusLabel(status: PostAutomationLeadStatus): string {

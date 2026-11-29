@@ -9,10 +9,12 @@ import {
   IconPlayerPause,
   IconPlayerPlay,
   IconPlus,
+  IconRefresh,
   IconTrash,
 } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import {
+  checkPostAutomationNow,
   deletePostAutomation,
   getPostAutomation,
   leadStatusBadgeClass,
@@ -32,6 +34,8 @@ export function PostAutomationsView() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [leadsByAuto, setLeadsByAuto] = useState<Record<string, PostAutomationLead[]>>({});
   const [loadingLeads, setLoadingLeads] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [checkingId, setCheckingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -44,6 +48,36 @@ export function PostAutomationsView() {
       setLoading(false);
     }
   }, []);
+
+  async function handleRefresh() {
+    try {
+      setRefreshing(true);
+      const data = await listPostAutomations();
+      setItems(data);
+      if (expandedId) {
+        const detail = await getPostAutomation(expandedId).catch(() => null);
+        if (detail) {
+          setLeadsByAuto((prev) => ({ ...prev, [expandedId]: detail.leads ?? [] }));
+        }
+      }
+    } catch {
+      toast.error('Could not refresh.');
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  async function handleCheckNow(id: string) {
+    try {
+      setCheckingId(id);
+      await checkPostAutomationNow(id);
+      toast.success('Checking post comments via extension…');
+    } catch {
+      toast.error('Could not trigger comment check.');
+    } finally {
+      setCheckingId(null);
+    }
+  }
 
   useEffect(() => {
     void load();
@@ -101,9 +135,21 @@ export function PostAutomationsView() {
             </p>
           </div>
         </div>
-        <button type="button" onClick={() => setModalOpen(true)} className={btnPrimary}>
-          <IconPlus size={15} /> Attach to any post
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleRefresh()}
+            disabled={refreshing}
+            className={btnOutline}
+            title="Refresh stats & leads"
+          >
+            <IconRefresh size={15} className={refreshing ? 'animate-spin' : undefined} />
+            Refresh
+          </button>
+          <button type="button" onClick={() => setModalOpen(true)} className={btnPrimary}>
+            <IconPlus size={15} /> Attach to any post
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -192,6 +238,20 @@ export function PostAutomationsView() {
                     </div>
 
                     <div className="flex items-center gap-1 border-l border-slate-100 pl-3">
+                      {item.status === 'active' ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleCheckNow(item.id)}
+                          disabled={checkingId === item.id}
+                          title="Check comments now"
+                          className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-main"
+                        >
+                          <IconRefresh
+                            size={15}
+                            className={checkingId === item.id ? 'animate-spin' : undefined}
+                          />
+                        </button>
+                      ) : null}
                       {item.status !== 'draft' ? (
                         <button
                           type="button"
