@@ -140,8 +140,26 @@ export async function deletePostAutomation(id: string): Promise<void> {
   await api.delete(`/api/content/automations/${id}`);
 }
 
+export async function checkAllPostAutomationsNow(): Promise<{ queued: number }> {
+  const { data } = await api.post<{ success: boolean; data: { queued: number } }>(
+    '/api/content/automations/check-all',
+  );
+  void flushLinkedInOutbox(1500);
+  return data.data ?? { queued: 0 };
+}
+
 export async function checkPostAutomationNow(id: string): Promise<void> {
   await api.post(`/api/content/automations/${id}/check-now`);
+  void flushLinkedInOutbox(1500);
+}
+
+export async function retryPostAutomationLead(leadId: string): Promise<void> {
+  await api.post(`/api/content/automations/leads/${leadId}/retry`);
+  void flushLinkedInOutbox(1500);
+}
+
+export async function retryPostAutomationPublicReply(leadId: string): Promise<void> {
+  await api.post(`/api/content/automations/leads/${leadId}/retry-reply`);
   void flushLinkedInOutbox(1500);
 }
 

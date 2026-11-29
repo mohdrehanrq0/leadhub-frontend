@@ -14,12 +14,15 @@ import {
 } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import {
+  checkAllPostAutomationsNow,
   checkPostAutomationNow,
   deletePostAutomation,
   getPostAutomation,
   leadStatusBadgeClass,
   leadStatusLabel,
   listPostAutomations,
+  retryPostAutomationLead,
+  retryPostAutomationPublicReply,
   updatePostAutomation,
   type PostAutomation,
   type PostAutomationLead,
@@ -52,6 +55,7 @@ export function PostAutomationsView() {
   async function handleRefresh() {
     try {
       setRefreshing(true);
+      const { queued } = await checkAllPostAutomationsNow().catch(() => ({ queued: 0 }));
       const data = await listPostAutomations();
       setItems(data);
       if (expandedId) {
@@ -59,6 +63,9 @@ export function PostAutomationsView() {
         if (detail) {
           setLeadsByAuto((prev) => ({ ...prev, [expandedId]: detail.leads ?? [] }));
         }
+      }
+      if (queued > 0) {
+        toast.success(`Scanning ${queued} active post${queued === 1 ? '' : 's'} via extension…`);
       }
     } catch {
       toast.error('Could not refresh.');
@@ -141,10 +148,10 @@ export function PostAutomationsView() {
             onClick={() => void handleRefresh()}
             disabled={refreshing}
             className={btnOutline}
-            title="Refresh stats & leads"
+            title="Scan active posts now & refresh leads"
           >
             <IconRefresh size={15} className={refreshing ? 'animate-spin' : undefined} />
-            Refresh
+            Refresh &amp; Scan
           </button>
           <button type="button" onClick={() => setModalOpen(true)} className={btnPrimary}>
             <IconPlus size={15} /> Attach to any post
@@ -218,6 +225,20 @@ export function PostAutomationsView() {
                           {kw}
                         </span>
                       ))}
+                      {item.lastScrapedAt ? (
+                        <span className="ml-1 text-[11px] text-slate-400">
+                          · Scanned{' '}
+                          {(() => {
+                            const mins = Math.max(
+                              0,
+                              Math.round((Date.now() - Date.parse(item.lastScrapedAt)) / 60_000),
+                            );
+                            return mins < 1 ? 'just now' : `${mins}m ago`;
+                          })()}
+                        </span>
+                      ) : item.status === 'active' ? (
+                        <span className="ml-1 text-[11px] text-slate-400">· Scans every 15m</span>
+                      ) : null}
                     </div>
                   </div>
 
@@ -313,12 +334,57 @@ export function PostAutomationsView() {
                               <p className="truncate text-[11px] text-slate-500">
                                 “{lead.commentText}”
                               </p>
+                              {lead.lastError &&
+                              (lead.status === 'failed' || !lead.publicReplySentAt) ? (
+                                <p className="mt-0.5 text-[11px] text-red-600">{lead.lastError}</p>
+                              ) : null}
                             </div>
-                            <span
-                              className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${leadStatusBadgeClass(lead.status)}`}
-                            >
-                              {leadStatusLabel(lead.status)}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              {lead.publicReplySentAt ? (
+                                <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                                  Replied
+                                </span>
+                              ) : item.publicReplyEnabled &&
+                                (lead.status === 'dm_sent' || lead.status === 'invite_sent') ? (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    try {
+                                      await retryPostAutomationPublicReply(lead.id);
+                                      toast.success('Public comment reply queued.');
+                                      void handleRefresh();
+                                    } catch {
+                                      toast.error('Could not queue reply.');
+                                    }
+                                  }}
+                                  className="text-[11px] font-medium text-brand-main hover:underline"
+                                >
+                                  Retry reply
+                                </button>
+                              ) : null}
+                              {lead.status === 'failed' ? (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    try {
+                                      await retryPostAutomationLead(lead.id);
+                                      toast.success('Lead queued for retry.');
+                                      void handleRefresh();
+                                    } catch {
+                                      toast.error('Could not retry lead.');
+                                    }
+                                  }}
+                                  className="text-[11px] font-medium text-brand-main hover:underline"
+                                >
+                                  Retry
+                                </button>
+                              ) : null}
+                              <span
+                                className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${leadStatusBadgeClass(lead.status)}`}
+                              >
+                                {leadStatusLabel(lead.status)}
+                              </span>
+                            </div>
                           </div>
                         ))}
                       </div>
