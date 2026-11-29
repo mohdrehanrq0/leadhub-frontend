@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   IconBolt,
   IconChevronDown,
@@ -39,6 +39,42 @@ export function PostAutomationsView() {
   const [loadingLeads, setLoadingLeads] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [checkingId, setCheckingId] = useState<string | null>(null);
+  const pollTimersRef = useRef<number[]>([]);
+  const expandedIdRef = useRef<string | null>(null);
+  expandedIdRef.current = expandedId;
+
+  const clearPollTimers = useCallback(() => {
+    for (const id of pollTimersRef.current) window.clearTimeout(id);
+    pollTimersRef.current = [];
+  }, []);
+
+  const refreshData = useCallback(async (targetId?: string | null) => {
+    const data = await listPostAutomations().catch(() => null);
+    if (data) setItems(data);
+    const openId = targetId ?? expandedIdRef.current;
+    if (openId) {
+      const detail = await getPostAutomation(openId).catch(() => null);
+      if (detail) {
+        setLeadsByAuto((prev) => ({ ...prev, [openId]: detail.leads ?? [] }));
+      }
+    }
+  }, []);
+
+  // Extension scans take ~10–20s; re-fetch a few times so newly matched commenters show up automatically.
+  const scheduleFollowUpRefresh = useCallback(
+    (targetId?: string | null) => {
+      clearPollTimers();
+      for (const delayMs of [6000, 14000, 24000]) {
+        const t = window.setTimeout(() => {
+          void refreshData(targetId);
+        }, delayMs);
+        pollTimersRef.current.push(t);
+      }
+    },
+    [clearPollTimers, refreshData],
+  );
+
+  useEffect(() => () => clearPollTimers(), [clearPollTimers]);
 
   const load = useCallback(async () => {
     try {
@@ -56,16 +92,10 @@ export function PostAutomationsView() {
     try {
       setRefreshing(true);
       const { queued } = await checkAllPostAutomationsNow().catch(() => ({ queued: 0 }));
-      const data = await listPostAutomations();
-      setItems(data);
-      if (expandedId) {
-        const detail = await getPostAutomation(expandedId).catch(() => null);
-        if (detail) {
-          setLeadsByAuto((prev) => ({ ...prev, [expandedId]: detail.leads ?? [] }));
-        }
-      }
+      await refreshData();
       if (queued > 0) {
         toast.success(`Scanning ${queued} active post${queued === 1 ? '' : 's'} via extension…`);
+        scheduleFollowUpRefresh();
       }
     } catch {
       toast.error('Could not refresh.');
@@ -79,6 +109,7 @@ export function PostAutomationsView() {
       setCheckingId(id);
       await checkPostAutomationNow(id);
       toast.success('Checking post comments via extension…');
+      scheduleFollowUpRefresh(id);
     } catch {
       toast.error('Could not trigger comment check.');
     } finally {
