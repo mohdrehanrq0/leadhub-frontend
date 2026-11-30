@@ -1,4 +1,5 @@
 import {
+  IconBook,
   IconBuilding,
   IconBuildingSkyscraper,
   IconCode,
@@ -50,6 +51,13 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     href: '/dashboard/settings/api-keys',
     icon: IconKey,
     description: 'Connect your AI keys (OpenAI, Gemini, etc.) and third-party services.',
+    enabled: true,
+  },
+  {
+    name: 'Documentation',
+    href: '/dashboard/settings/docs',
+    icon: IconBook,
+    description: 'Step-by-step guides to connect LeadHub MCP with Claude, Grok Bot, ChatGPT, and Cursor.',
     enabled: true,
   },
   {
