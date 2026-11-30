@@ -17,6 +17,7 @@ import {
   checkAllPostAutomationsNow,
   checkPostAutomationNow,
   deletePostAutomation,
+  formatCheckInterval,
   getPostAutomation,
   leadStatusBadgeClass,
   leadStatusLabel,
@@ -256,6 +257,9 @@ export function PostAutomationsView() {
                           {kw}
                         </span>
                       ))}
+                      <span className="ml-1 text-[11px] text-slate-400">
+                        · {formatCheckInterval(item.checkIntervalMinutes)}
+                      </span>
                       {item.lastScrapedAt ? (
                         <span className="ml-1 text-[11px] text-slate-400">
                           · Scanned{' '}

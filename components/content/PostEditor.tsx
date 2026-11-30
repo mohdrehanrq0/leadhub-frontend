@@ -47,6 +47,8 @@ import {
   type LinkedInIdentity,
 } from '@/lib/content-posts';
 import {
+  CHECK_INTERVAL_OPTIONS,
+  DEFAULT_CHECK_INTERVAL_MINUTES,
   DEFAULT_REPLY_CONNECTED,
   DEFAULT_REPLY_NOT_CONNECTED,
   createPostAutomation,
@@ -140,6 +142,9 @@ export function PostEditor({ postId }: Props) {
   const [autoPublicReply, setAutoPublicReply] = useState(true);
   const [autoReplyConnected, setAutoReplyConnected] = useState(DEFAULT_REPLY_CONNECTED);
   const [autoReplyNotConnected, setAutoReplyNotConnected] = useState(DEFAULT_REPLY_NOT_CONNECTED);
+  const [autoCheckIntervalMinutes, setAutoCheckIntervalMinutes] = useState<number>(
+    DEFAULT_CHECK_INTERVAL_MINUTES,
+  );
   const [uploadingDmFile, setUploadingDmFile] = useState(false);
   const dmFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -199,6 +204,7 @@ export function PostEditor({ postId }: Props) {
         setAutoPublicReply(auto.publicReplyEnabled);
         setAutoReplyConnected(auto.publicReplyConnectedText || DEFAULT_REPLY_CONNECTED);
         setAutoReplyNotConnected(auto.publicReplyNotConnectedText || DEFAULT_REPLY_NOT_CONNECTED);
+        setAutoCheckIntervalMinutes(auto.checkIntervalMinutes || DEFAULT_CHECK_INTERVAL_MINUTES);
       }
       setDirty(false);
     } catch {
@@ -332,6 +338,7 @@ export function PostEditor({ postId }: Props) {
           publicReplyEnabled: autoPublicReply,
           publicReplyConnectedText: autoReplyConnected.trim() || DEFAULT_REPLY_CONNECTED,
           publicReplyNotConnectedText: autoReplyNotConnected.trim() || DEFAULT_REPLY_NOT_CONNECTED,
+          checkIntervalMinutes: autoCheckIntervalMinutes,
         });
         setExistingAutomation(synced);
       }
@@ -918,6 +925,29 @@ export function PostEditor({ postId }: Props) {
                     <p className="mt-1 text-[10px] text-slate-400">
                       Exact spacing &amp; line breaks preserved · Drag bottom-right corner to expand
                     </p>
+                  </div>
+
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label className="text-[11px] font-medium text-slate-700">
+                        Check post every
+                      </label>
+                      <span className="text-[10px] text-slate-400">Min 2h · Max 6h</span>
+                    </div>
+                    <select
+                      className={`${inputClass} bg-white text-sm`}
+                      value={autoCheckIntervalMinutes}
+                      onChange={(e) => {
+                        setAutoCheckIntervalMinutes(Number(e.target.value));
+                        setDirty(true);
+                      }}
+                    >
+                      {CHECK_INTERVAL_OPTIONS.map((opt) => (
+                        <option key={opt.minutes} value={opt.minutes}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="space-y-2 rounded-lg bg-white p-2.5 ring-1 ring-slate-200/70">

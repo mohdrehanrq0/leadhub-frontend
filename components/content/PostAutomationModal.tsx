@@ -5,6 +5,8 @@ import { IconBolt, IconPaperclip, IconX } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import { uploadContentMedia } from '@/lib/content-posts';
 import {
+  CHECK_INTERVAL_OPTIONS,
+  DEFAULT_CHECK_INTERVAL_MINUTES,
   DEFAULT_REPLY_CONNECTED,
   DEFAULT_REPLY_NOT_CONNECTED,
   createPostAutomation,
@@ -29,6 +31,9 @@ export function PostAutomationModal({ open, onClose, onCreated }: Props) {
   const [publicReplyEnabled, setPublicReplyEnabled] = useState(true);
   const [replyConnected, setReplyConnected] = useState(DEFAULT_REPLY_CONNECTED);
   const [replyNotConnected, setReplyNotConnected] = useState(DEFAULT_REPLY_NOT_CONNECTED);
+  const [checkIntervalMinutes, setCheckIntervalMinutes] = useState<number>(
+    DEFAULT_CHECK_INTERVAL_MINUTES,
+  );
   const [saving, setSaving] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -64,6 +69,7 @@ export function PostAutomationModal({ open, onClose, onCreated }: Props) {
         publicReplyEnabled,
         publicReplyConnectedText: replyConnected.trim() || DEFAULT_REPLY_CONNECTED,
         publicReplyNotConnectedText: replyNotConnected.trim() || DEFAULT_REPLY_NOT_CONNECTED,
+        checkIntervalMinutes,
       });
       toast.success('Comment-to-DM automation activated.');
       onCreated(created);
@@ -203,17 +209,36 @@ export function PostAutomationModal({ open, onClose, onCreated }: Props) {
             </p>
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Connection note (optional)
-            </label>
-            <input
-              className={inputClass}
-              maxLength={300}
-              placeholder="Leave blank to send without a note"
-              value={connectionNote}
-              onChange={(e) => setConnectionNote(e.target.value)}
-            />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Check post every
+              </label>
+              <select
+                className={inputClass}
+                value={checkIntervalMinutes}
+                onChange={(e) => setCheckIntervalMinutes(Number(e.target.value))}
+              >
+                {CHECK_INTERVAL_OPTIONS.map((opt) => (
+                  <option key={opt.minutes} value={opt.minutes}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-[11px] text-slate-400">Min 2h · Max 6h</p>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Connection note (optional)
+              </label>
+              <input
+                className={inputClass}
+                maxLength={300}
+                placeholder="Leave blank to send without a note"
+                value={connectionNote}
+                onChange={(e) => setConnectionNote(e.target.value)}
+              />
+            </div>
           </div>
 
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2.5">

@@ -28,6 +28,8 @@ import {
 type GuidePlatform = 'claude' | 'grok' | 'chatgpt' | 'cursor';
 
 const PRODUCTION_MCP_URL = 'https://leadhub-api.leadsnipper.com/mcp';
+const CLAUDE_PLUGIN_REPO_URL = 'https://github.com/mohdrehanrq0/leadhub-claude-plugin';
+const CLAUDE_PLUGIN_REPO_SLUG = 'mohdrehanrq0/leadhub-claude-plugin';
 
 const READ_TOOLS = [
   { name: 'list_posts', desc: 'List LinkedIn posts and articles filtered by status, tab, search query, or date range.' },
@@ -326,9 +328,12 @@ export default function SettingsDocsPage() {
                   {
                     title: 'In Claude Web / Desktop (Plugin Marketplace)',
                     detail: (
-                      <p>
-                        Open <strong>Settings → Plugins / Marketplace</strong>, choose <strong>Add marketplace from GitHub</strong>, and enter your public LeadHub plugin repository URL (the repo containing <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">.claude-plugin/marketplace.json</code>).
-                      </p>
+                      <div className="mt-2 space-y-2">
+                        <p>
+                          Open <strong>Settings → Plugins / Marketplace</strong>, choose <strong>Add marketplace from GitHub</strong>, and paste the LeadHub plugin repository URL:
+                        </p>
+                        <CopyBox label="GitHub Marketplace URL" value={CLAUDE_PLUGIN_REPO_URL} />
+                      </div>
                     ),
                   },
                   {
@@ -346,7 +351,7 @@ export default function SettingsDocsPage() {
                         <p>If you use Claude Code in your terminal, run these two commands:</p>
                         <CopyBox
                           label="Claude Code CLI"
-                          value={`claude plugin marketplace add <your-github-org>/leadhub-claude-plugin\nclaude plugin install leadhub@leadhub`}
+                          value={`claude plugin marketplace add ${CLAUDE_PLUGIN_REPO_SLUG}\nclaude plugin install leadhub@leadhub`}
                         />
                       </div>
                     ),

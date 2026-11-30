@@ -60,6 +60,7 @@ export type PostAutomation = {
   publicReplyEnabled: boolean;
   publicReplyConnectedText: string;
   publicReplyNotConnectedText: string;
+  checkIntervalMinutes: number;
   lastScrapedAt: string | null;
   nextScrapeAt: string | null;
   expiresAt: string | null;
@@ -72,6 +73,21 @@ export type PostAutomation = {
 export const DEFAULT_REPLY_CONNECTED = 'Just sent it over — check your DM!';
 export const DEFAULT_REPLY_NOT_CONNECTED =
   'Sent you a connection request — please accept so I can DM you!';
+
+export const DEFAULT_CHECK_INTERVAL_MINUTES = 120;
+export const CHECK_INTERVAL_OPTIONS = [
+  { minutes: 120, label: 'Every 2 hours' },
+  { minutes: 180, label: 'Every 3 hours' },
+  { minutes: 240, label: 'Every 4 hours' },
+  { minutes: 300, label: 'Every 5 hours' },
+  { minutes: 360, label: 'Every 6 hours' },
+] as const;
+
+export function formatCheckInterval(minutes?: number | null): string {
+  const m = typeof minutes === 'number' && minutes >= 120 ? minutes : DEFAULT_CHECK_INTERVAL_MINUTES;
+  const hrs = Math.round((m / 60) * 10) / 10;
+  return `Every ${hrs}h`;
+}
 
 export async function listPostAutomations(): Promise<PostAutomation[]> {
   const { data } = await api.get<{ success: boolean; data: PostAutomation[] }>(
@@ -106,6 +122,7 @@ export async function createPostAutomation(payload: {
   publicReplyEnabled?: boolean;
   publicReplyConnectedText?: string | null;
   publicReplyNotConnectedText?: string | null;
+  checkIntervalMinutes?: number;
   status?: PostAutomationStatus;
 }): Promise<PostAutomation> {
   const { data } = await api.post<{ success: boolean; data: PostAutomation }>(
@@ -126,6 +143,7 @@ export async function updatePostAutomation(
     publicReplyEnabled: boolean;
     publicReplyConnectedText: string | null;
     publicReplyNotConnectedText: string | null;
+    checkIntervalMinutes: number;
     status: PostAutomationStatus;
   }>,
 ): Promise<PostAutomation> {
