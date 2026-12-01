@@ -32,7 +32,6 @@ import {
   createContentPost,
   deleteContentPost,
   contentMediaSrc,
-  fileToContentMedia,
   getContentPost,
   getLinkedInIdentity,
   previewSnippet,
@@ -256,7 +255,7 @@ export function PostEditor({ postId }: Props) {
     try {
       const incoming: ContentPostMedia[] = [];
       for (const file of Array.from(files)) {
-        incoming.push(await fileToContentMedia(file));
+        incoming.push(await uploadContentMedia(file));
       }
       setMedia((prev) => {
         const merged = [...prev, ...incoming];

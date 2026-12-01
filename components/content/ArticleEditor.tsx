@@ -39,13 +39,13 @@ import {
   contentMediaSrc,
   createContentPost,
   deleteContentPost,
-  fileToContentMedia,
   getContentPost,
   getLinkedInIdentity,
   scheduleContentPost,
   statusBadgeClass,
   statusLabel,
   updateContentPost,
+  uploadContentMedia,
   type ContentPost,
   type ContentPostMedia,
   type LinkedInIdentity,
@@ -325,7 +325,7 @@ export function ArticleEditor({ articleId }: Props) {
     const file = files?.[0];
     if (!file) return;
     try {
-      const item = await fileToContentMedia(file);
+      const item = await uploadContentMedia(file);
       if (item.kind === 'document') {
         toast.error('Article cover must be an image, GIF, or video.');
         return;

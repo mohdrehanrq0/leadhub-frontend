@@ -1,6 +1,7 @@
 import api from '@/lib/api';
 import { flushXOutbox } from '@/lib/flush-x-outbox';
 import type { ContentPostMedia, ContentPostStatus } from '@/lib/content-posts';
+import { stripInlineDataUrls, uploadMediaWithPresign } from '@/lib/media-upload';
 
 export type XContentType = 'post' | 'thread' | 'article';
 export type XFirstReplyTarget = 'root' | 'last';
@@ -137,30 +138,15 @@ export async function uploadXMedia(file: File): Promise<ContentPostMedia> {
       : kind === 'gif'
         ? X_MEDIA_RULES.maxGifBytes
         : X_MEDIA_RULES.maxImageBytes;
-  if (file.size > maxBytes) {
-    throw new Error(`"${file.name}" exceeds ${Math.round(maxBytes / (1024 * 1024))} MB.`);
-  }
-  const dataUrl = await readFileAsDataUrl(file);
-  const localItem: ContentPostMedia = {
-    id: crypto.randomUUID(),
+  return uploadMediaWithPresign({
+    file,
     kind,
-    name: file.name,
-    mimeType: file.type || (kind === 'video' ? 'video/mp4' : kind === 'gif' ? 'image/gif' : 'image/png'),
-    sizeBytes: file.size,
-    dataUrl,
-  };
-  try {
-    const res = await api.post<{ success: boolean; data: ContentPostMedia }>(
-      '/api/x-content/media/upload',
-      localItem,
-    );
-    if (res.data?.data?.url) {
-      return { ...res.data.data, dataUrl };
-    }
-  } catch {
-    // S3 may not be configured in dev — fall back to inline dataUrl
-  }
-  return localItem;
+    presignEndpoint: '/api/x-content/media/presign',
+    fallbackUploadEndpoint: '/api/x-content/media/upload',
+    maxBytes,
+    allowWebp: true,
+    rulesHint: X_MEDIA_HINT,
+  });
 }
 
 export async function listXPosts(params: {
@@ -181,6 +167,23 @@ export async function getXPost(id: string): Promise<XPost> {
   return res.data.data;
 }
 
+function cleanXPostPayload<
+  T extends { media?: ContentPostMedia[]; threadItems?: XThreadItem[] },
+>(payload: T): T {
+  return {
+    ...payload,
+    ...(payload.media ? { media: stripInlineDataUrls(payload.media) } : {}),
+    ...(payload.threadItems
+      ? {
+          threadItems: payload.threadItems.map((item) => ({
+            ...item,
+            media: stripInlineDataUrls(item.media),
+          })),
+        }
+      : {}),
+  };
+}
+
 export async function createXPost(payload: {
   contentType?: XContentType;
   body?: string;
@@ -194,7 +197,10 @@ export async function createXPost(payload: {
   status?: 'draft' | 'ready';
   media?: ContentPostMedia[];
 }): Promise<XPost> {
-  const res = await api.post<{ success: boolean; data: XPost }>('/api/x-content/posts', payload);
+  const res = await api.post<{ success: boolean; data: XPost }>(
+    '/api/x-content/posts',
+    cleanXPostPayload(payload),
+  );
   return res.data.data;
 }
 
@@ -216,7 +222,7 @@ export async function updateXPost(
 ): Promise<XPost> {
   const res = await api.patch<{ success: boolean; data: XPost }>(
     `/api/x-content/posts/${id}`,
-    payload,
+    cleanXPostPayload(payload),
   );
   return res.data.data;
 }

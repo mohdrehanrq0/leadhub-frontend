@@ -1,5 +1,10 @@
 import api from '@/lib/api';
 import { flushLinkedInOutbox } from '@/lib/flush-linkedin-outbox';
+import {
+  compressImageFile,
+  stripInlineDataUrls,
+  uploadMediaWithPresign,
+} from '@/lib/media-upload';
 
 export type ContentType = 'post' | 'article';
 
@@ -214,7 +219,8 @@ export async function createContentPost(input: {
   status?: 'draft' | 'ready';
   media?: ContentPostMedia[];
 }): Promise<ContentPost> {
-  const res = await api.post('/api/content/posts', input);
+  const payload = input.media ? { ...input, media: stripInlineDataUrls(input.media) } : input;
+  const res = await api.post('/api/content/posts', payload);
   return res.data.data as ContentPost;
 }
 
@@ -230,7 +236,8 @@ export async function updateContentPost(
     media?: ContentPostMedia[];
   },
 ): Promise<ContentPost> {
-  const res = await api.patch(`/api/content/posts/${id}`, input);
+  const payload = input.media ? { ...input, media: stripInlineDataUrls(input.media) } : input;
+  const res = await api.patch(`/api/content/posts/${id}`, payload);
   return res.data.data as ContentPost;
 }
 
@@ -240,17 +247,51 @@ export async function retryFirstComment(id: string): Promise<ContentPost> {
   return res.data.data as ContentPost;
 }
 
+function detectContentMediaKind(file: File): ContentPostMedia['kind'] {
+  const mime = (file.type || 'application/octet-stream').toLowerCase();
+  if (mime === 'image/gif' || file.name.toLowerCase().endsWith('.gif')) return 'gif';
+  if (
+    (CONTENT_MEDIA_RULES.pdfMimes as readonly string[]).includes(mime) ||
+    file.name.toLowerCase().endsWith('.pdf')
+  ) {
+    return 'document';
+  }
+  if (
+    (CONTENT_MEDIA_RULES.videoMimes as readonly string[]).includes(mime) ||
+    /\.(mp4|mov|webm)$/i.test(file.name)
+  ) {
+    return 'video';
+  }
+  if (
+    (CONTENT_MEDIA_RULES.imageMimes as readonly string[]).includes(mime) ||
+    mime === 'image/webp' ||
+    /\.(jpe?g|png|webp)$/i.test(file.name)
+  ) {
+    return 'image';
+  }
+  throw new Error(
+    [
+      `“${file.name}” is not an allowed type (${mime || 'unknown'}).`,
+      CONTENT_MEDIA_RULES_TEXT,
+    ].join('\n'),
+  );
+}
+
 export async function uploadContentMedia(file: File): Promise<ContentPostMedia> {
-  const item = await fileToContentMedia(file);
-  const res = await api.post('/api/content/media/upload', {
-    id: item.id,
-    kind: item.kind,
-    name: item.name,
-    mimeType: item.mimeType,
-    sizeBytes: item.sizeBytes,
-    dataUrl: item.dataUrl,
+  const kind = detectContentMediaKind(file);
+  const maxBytes =
+    kind === 'video'
+      ? CONTENT_MEDIA_RULES.maxVideoBytes
+      : CONTENT_MEDIA_RULES.maxImageOrPdfBytes;
+  return uploadMediaWithPresign({
+    file,
+    kind,
+    presignEndpoint: '/api/content/media/presign',
+    fallbackUploadEndpoint: '/api/content/media/upload',
+    maxBytes,
+    allowWebp: false,
+    rulesHint: CONTENT_MEDIA_RULES_TEXT,
   });
-  return res.data.data as ContentPostMedia;
 }
 
 export async function scheduleContentPost(
@@ -286,25 +327,21 @@ export function previewSnippet(body: string, max = 140): string {
 }
 
 export async function fileToContentMedia(file: File): Promise<ContentPostMedia> {
-  const mime = (file.type || 'application/octet-stream').toLowerCase();
-  let kind: ContentPostMedia['kind'] = 'image';
-  if (mime === 'image/gif') kind = 'gif';
-  else if ((CONTENT_MEDIA_RULES.pdfMimes as readonly string[]).includes(mime)) kind = 'document';
-  else if ((CONTENT_MEDIA_RULES.videoMimes as readonly string[]).includes(mime)) kind = 'video';
-  else if ((CONTENT_MEDIA_RULES.imageMimes as readonly string[]).includes(mime)) kind = 'image';
-  else {
-    throw new Error(
-      [
-        `“${file.name}” is not an allowed type (${mime || 'unknown'}).`,
-        CONTENT_MEDIA_RULES_TEXT,
-      ].join('\n'),
-    );
-  }
+  const kind = detectContentMediaKind(file);
   const max =
     kind === 'video'
       ? CONTENT_MEDIA_RULES.maxVideoBytes
       : CONTENT_MEDIA_RULES.maxImageOrPdfBytes;
-  if (file.size > max) {
+  const workingFile =
+    kind === 'image'
+      ? await compressImageFile(file, {
+          maxBytes: max,
+          targetBytes: 550 * 1024,
+          maxDimension: 2048,
+          allowWebp: false,
+        })
+      : file;
+  if (workingFile.size > max) {
     throw new Error(
       [
         kind === 'video'
@@ -318,14 +355,14 @@ export async function fileToContentMedia(file: File): Promise<ContentPostMedia> 
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
     reader.onerror = () => reject(new Error('Could not read file.'));
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(workingFile);
   });
   return {
     id: crypto.randomUUID(),
     kind,
-    name: file.name.slice(0, 200),
-    mimeType: mime,
-    sizeBytes: file.size,
+    name: workingFile.name.slice(0, 200),
+    mimeType: (workingFile.type || 'application/octet-stream').toLowerCase(),
+    sizeBytes: workingFile.size,
     dataUrl,
   };
 }
