@@ -10,6 +10,7 @@ import { WorkspaceSwitcher } from '@/components/layout/WorkspaceSwitcher';
 import {
   // IconBook2, // Recipes tab parked
   IconArticle,
+  IconBrandX,
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
@@ -80,6 +81,15 @@ const NAV_RECIPE_LIBRARY: NavItem[] = [
             { name: 'LinkedIn Article', href: '/dashboard/content/articles', icon: IconArticle },
           ],
         },
+        {
+          name: 'X Content',
+          href: '/dashboard/x-content',
+          icon: IconBrandX,
+          children: [
+            { name: 'X Posts & Threads', href: '/dashboard/x-content', icon: IconNote },
+            { name: 'X Articles', href: '/dashboard/x-content/articles', icon: IconArticle },
+          ],
+        },
       ]
     : []),
   // { name: 'API', href: '/dashboard/settings/developer-api', icon: IconCode },
@@ -97,16 +107,21 @@ export function MainSidebar({
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isHoverExpanded, setIsHoverExpanded] = useState(false);
-  const [contentExpanded, setContentExpanded] = useState(() =>
-    pathname.startsWith('/dashboard/content'),
-  );
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => ({
+    '/dashboard/content': pathname.startsWith('/dashboard/content'),
+    '/dashboard/x-content': pathname.startsWith('/dashboard/x-content'),
+  }));
   const hoverCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydratedCollapse = useRef(false);
 
   useEffect(() => {
     if (pathname.startsWith('/dashboard/content')) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setContentExpanded(true);
+      setExpandedGroups((prev) => ({ ...prev, '/dashboard/content': true }));
+    }
+    if (pathname.startsWith('/dashboard/x-content')) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setExpandedGroups((prev) => ({ ...prev, '/dashboard/x-content': true }));
     }
   }, [pathname]);
 
@@ -174,6 +189,19 @@ export function MainSidebar({
         pathname.startsWith('/dashboard/content/articles/')
       );
     }
+    if (href === '/dashboard/x-content') {
+      return (
+        pathname === '/dashboard/x-content' ||
+        (pathname.startsWith('/dashboard/x-content/') &&
+          !pathname.startsWith('/dashboard/x-content/articles'))
+      );
+    }
+    if (href === '/dashboard/x-content/articles') {
+      return (
+        pathname === '/dashboard/x-content/articles' ||
+        pathname.startsWith('/dashboard/x-content/articles/')
+      );
+    }
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -181,7 +209,8 @@ export function MainSidebar({
     items.map((item) => {
       const Icon = item.icon;
       if (item.children?.length) {
-        const groupActive = pathname.startsWith('/dashboard/content');
+        const groupActive = pathname.startsWith(item.href);
+        const isGroupExpanded = Boolean(expandedGroups[item.href]);
         return (
           <div key={item.name} className="space-y-1">
             <button
@@ -191,10 +220,10 @@ export function MainSidebar({
                 if (!showExpandedChrome) {
                   setIsCollapsed(false);
                   localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false');
-                  setContentExpanded(true);
+                  setExpandedGroups((prev) => ({ ...prev, [item.href]: true }));
                   return;
                 }
-                setContentExpanded((prev) => !prev);
+                setExpandedGroups((prev) => ({ ...prev, [item.href]: !prev[item.href] }));
               }}
               className={cn(
                 'group relative flex w-full items-center py-2.5 text-sm font-medium transition-all duration-200',
@@ -217,13 +246,13 @@ export function MainSidebar({
                   <IconChevronDown
                     className={cn(
                       'h-4 w-4 text-sidebar-muted transition-transform duration-200',
-                      contentExpanded ? 'rotate-0' : '-rotate-90',
+                      isGroupExpanded ? 'rotate-0' : '-rotate-90',
                     )}
                   />
                 </>
               ) : null}
             </button>
-            {showExpandedChrome && contentExpanded ? (
+            {showExpandedChrome && isGroupExpanded ? (
               <div className="ml-4 space-y-1 border-l border-sidebar-border pl-2.5">
                 {item.children.map((child) => {
                   const ChildIcon = child.icon;

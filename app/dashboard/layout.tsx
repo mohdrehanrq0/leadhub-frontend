@@ -94,7 +94,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             isSettingsPath(pathname) ||
               pathname === '/dashboard/content/new' ||
               (/^\/dashboard\/content\/[^/]+$/.test(pathname) &&
-                pathname !== '/dashboard/content/articles')
+                pathname !== '/dashboard/content/articles') ||
+              pathname === '/dashboard/x-content/new' ||
+              (/^\/dashboard\/x-content\/[^/]+$/.test(pathname) &&
+                pathname !== '/dashboard/x-content/articles')
               ? 'p-0'
               : 'p-6',
           )}

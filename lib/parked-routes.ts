@@ -72,7 +72,7 @@ export function parkedRedirectFor(pathname: string): string | null {
     return PARKED_REDIRECT;
   }
 
-  if (!CONTENT_UI && pathname.startsWith('/dashboard/content')) {
+  if (!CONTENT_UI && (pathname.startsWith('/dashboard/content') || pathname.startsWith('/dashboard/x-content'))) {
     return PARKED_REDIRECT;
   }
 
