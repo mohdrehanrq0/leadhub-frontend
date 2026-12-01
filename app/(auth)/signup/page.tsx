@@ -34,7 +34,7 @@ export default function SignupPage() {
       } else if (!onboardingLoading && onboardingStep && onboardingStep !== 'completed') {
         router.replace('/onboarding');
       } else if (!onboardingLoading) {
-        router.replace('/dashboard');
+        router.replace('/dashboard/prospect-lists');
       }
     }
   }, [user, loading, onboardingLoading, onboardingStep, router]);

@@ -19,7 +19,7 @@ export default function DashboardPage() {
         if (onboardingStep && onboardingStep !== 'completed') {
           router.replace('/onboarding');
         } else {
-          router.replace('/dashboard/leads');
+          router.replace('/dashboard/prospect-lists');
         }
       }
     }

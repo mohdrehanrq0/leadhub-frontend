@@ -62,7 +62,7 @@ function VerifyEmailContent() {
         await refreshOnboardingStatus();
         setTimeout(() => {
           if (onboardingStep === 'completed') {
-            router.replace('/dashboard/leads');
+            router.replace('/dashboard/prospect-lists');
           } else {
             router.replace('/onboarding');
           }

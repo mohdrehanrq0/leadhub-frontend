@@ -22,7 +22,7 @@ function LoginForm() {
   const targetRoute =
     fromParam && fromParam.startsWith('/') && !fromParam.startsWith('/login') && !fromParam.startsWith('//')
       ? fromParam
-      : '/dashboard';
+      : '/dashboard/prospect-lists';
 
   // Automatically redirect if already authenticated
   useEffect(() => {
@@ -59,7 +59,7 @@ function LoginForm() {
         return;
       }
       toast.success('Welcome back!');
-      if (fromParam && targetRoute !== '/dashboard') {
+      if (fromParam && targetRoute !== '/dashboard/prospect-lists') {
         router.replace(targetRoute);
       }
     } catch (err: unknown) {

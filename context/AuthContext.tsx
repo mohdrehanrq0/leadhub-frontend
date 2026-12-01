@@ -31,7 +31,7 @@ interface AuthContextType {
   refreshOnboardingStatus: () => Promise<void>;
 }
 
-const POST_ONBOARDING_ROUTE = '/dashboard/leads';
+const POST_ONBOARDING_ROUTE = '/dashboard/prospect-lists';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 

@@ -27,7 +27,7 @@ export default function RootIndex() {
       if (onboardingStep && onboardingStep !== 'completed') {
         router.replace('/onboarding');
       } else {
-        router.replace('/research');
+        router.replace('/dashboard/prospect-lists');
       }
     }
   }, [user, loading, onboardingLoading, onboardingStep, router]);
