@@ -84,7 +84,6 @@ export function XPostEditor({ postId }: { postId?: string }) {
   ]);
   const [quoteTweetUrl, setQuoteTweetUrl] = useState(initialQuote);
   const [showQuoteField, setShowQuoteField] = useState(Boolean(initialQuote));
-  const [isLongForm, setIsLongForm] = useState(false);
   const [firstReplyText, setFirstReplyText] = useState('');
   const [firstReplyTarget, setFirstReplyTarget] = useState<XFirstReplyTarget>('last');
   const [showFirstReply, setShowFirstReply] = useState(false);
@@ -96,13 +95,13 @@ export function XPostEditor({ postId }: { postId?: string }) {
   const uploadTargetRef = useRef<'single' | string>('single');
 
   const locked = post?.status === 'publishing' || post?.status === 'published';
-  const charLimit = isLongForm ? X_MEDIA_RULES.premiumMaxChars : X_MEDIA_RULES.standardMaxChars;
+  const isPremium = Boolean(identity?.isPremium);
+  const charLimit = isPremium ? X_MEDIA_RULES.premiumMaxChars : X_MEDIA_RULES.standardMaxChars;
 
   useEffect(() => {
     void getXIdentity()
       .then((id) => {
         setIdentity(id);
-        if (id.isPremium && !postId) setIsLongForm(false);
       })
       .catch(() => undefined);
   }, [postId]);
@@ -123,7 +122,6 @@ export function XPostEditor({ postId }: { postId?: string }) {
         }
         setQuoteTweetUrl(row.quoteTweetUrl || '');
         setShowQuoteField(Boolean(row.quoteTweetUrl));
-        setIsLongForm(Boolean(row.articleMeta?.isLongForm));
         setFirstReplyText(row.firstReplyText || '');
         setFirstReplyTarget(row.firstReplyTarget || 'last');
         setShowFirstReply(Boolean(row.firstReplyText));
@@ -170,7 +168,7 @@ export function XPostEditor({ postId }: { postId?: string }) {
       media: mode === 'thread' ? [] : media,
       threadItems: mode === 'thread' ? threadItems : [],
       quoteTweetUrl: showQuoteField && quoteTweetUrl.trim() ? quoteTweetUrl.trim() : null,
-      articleMeta: { isLongForm },
+      articleMeta: { isLongForm: isPremium },
       firstReplyText: showFirstReply && firstReplyText.trim() ? firstReplyText.trim() : null,
       firstReplyTarget,
       ...(status ? { status } : {}),
@@ -182,7 +180,7 @@ export function XPostEditor({ postId }: { postId?: string }) {
       media,
       showQuoteField,
       quoteTweetUrl,
-      isLongForm,
+      isPremium,
       showFirstReply,
       firstReplyText,
       firstReplyTarget,
@@ -501,16 +499,21 @@ export function XPostEditor({ postId }: { postId?: string }) {
               >
                 <IconQuote size={13} /> Quote Tweet
               </button>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 text-slate-600">
-                <input
-                  type="checkbox"
-                  disabled={locked}
-                  checked={isLongForm}
-                  onChange={(e) => setIsLongForm(e.target.checked)}
-                  className="rounded border-slate-300"
-                />
-                <span>X Premium (25k chars)</span>
-              </label>
+              <span
+                title={
+                  isPremium
+                    ? 'Detected X Premium account via LeadHub extension — 25,000 character limit active.'
+                    : 'Standard X account detected — 280 character limit active. Connect an X Premium account to unlock 25,000 chars and X Articles.'
+                }
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium',
+                  isPremium
+                    ? 'border-sky-200 bg-sky-50 text-sky-800'
+                    : 'border-slate-200 bg-slate-50 text-slate-600',
+                )}
+              >
+                {isPremium ? 'X Premium · 25,000 chars' : 'Standard X · 280 chars'}
+              </span>
             </div>
           </div>
 

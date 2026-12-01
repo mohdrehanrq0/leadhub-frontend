@@ -22,11 +22,13 @@ import {
   cancelScheduleXPost,
   createXPost,
   deleteXPost,
+  getXIdentity,
   getXPost,
   scheduleXPost,
   updateXPost,
   uploadXMedia,
   xMediaSrc,
+  type XIdentity,
   type XPost,
 } from '@/lib/x-content';
 import { cn } from '@/lib/utils';
@@ -44,9 +46,26 @@ function toLocalDatetimeInput(iso: string | null): string {
 export function XArticleEditor({ articleId }: { articleId?: string }) {
   const router = useRouter();
   const [article, setArticle] = useState<XPost | null>(null);
+  const [identity, setIdentity] = useState<XIdentity | null>(null);
+  const [identityLoaded, setIdentityLoaded] = useState(false);
   const [loading, setLoading] = useState(Boolean(articleId));
   const [saving, setSaving] = useState(false);
   const [scheduling, setScheduling] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getXIdentity()
+      .then((id) => {
+        if (!cancelled) setIdentity(id);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setIdentityLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const [title, setTitle] = useState('');
   const [bodyHtml, setBodyHtml] = useState('');
@@ -182,7 +201,34 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
     }
   };
 
-  if (loading) return <div className="p-8 text-sm text-slate-500">Loading X article…</div>;
+  if (loading || !identityLoaded) {
+    return <div className="p-8 text-sm text-slate-500">Loading X article…</div>;
+  }
+
+  if (!identity?.isPremium && article?.status !== 'published') {
+    return (
+      <div className="mx-auto max-w-2xl p-8">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-6 text-sm text-amber-950">
+          <p className="text-base font-semibold">X Premium required for X Articles</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-amber-800">
+            {identity?.handle
+              ? `Your connected X account @${identity.handle} is on the standard X tier.`
+              : 'No X Premium account is currently detected.'}{' '}
+            X Articles and the 25,000-character long-form limit are only unlocked for X Premium accounts.
+            Sign in to an X Premium account on x.com with the LeadHub extension to use X Articles.
+          </p>
+          <div className="mt-4 flex items-center gap-3">
+            <Link
+              href="/dashboard/x-content"
+              className="inline-flex items-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              Back to X Posts &amp; Threads
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">

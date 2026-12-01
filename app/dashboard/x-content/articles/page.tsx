@@ -11,7 +11,12 @@ import { XCalendar } from '@/components/x-content/XCalendar';
 import { XContentTabs } from '@/components/x-content/XContentTabs';
 import { XPostsTable } from '@/components/x-content/XPostsTable';
 import { btnPrimary } from '@/components/ui/styles';
-import { listXPosts, type XContentTab, type XPost } from '@/lib/x-content';
+import {
+  getXIdentity,
+  listXPosts,
+  type XIdentity,
+  type XPost,
+} from '@/lib/x-content';
 
 const DRAFT_FILTERS = [
   { id: 'all', label: 'All' },
@@ -40,9 +45,28 @@ function XArticlesPageInner() {
 
   const [articles, setArticles] = useState<XPost[]>([]);
   const [unplanned, setUnplanned] = useState<XPost[]>([]);
+  const [identity, setIdentity] = useState<XIdentity | null>(null);
+  const [identityLoaded, setIdentityLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+
+  useEffect(() => {
+    let cancelled = false;
+    void getXIdentity()
+      .then((id) => {
+        if (!cancelled) setIdentity(id);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (!cancelled) setIdentityLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const isPremium = Boolean(identity?.isPremium);
 
   const filters = tab === 'posts' ? PUBLISHED_FILTERS : DRAFT_FILTERS;
 
@@ -84,12 +108,13 @@ function XArticlesPageInner() {
   }, [load, search]);
 
   const headerActions = useMemo(
-    () => (
-      <Link href="/dashboard/x-content/articles/new" className={btnPrimary}>
-        <IconPlus size={16} /> New X article
-      </Link>
-    ),
-    [],
+    () =>
+      isPremium ? (
+        <Link href="/dashboard/x-content/articles/new" className={btnPrimary}>
+          <IconPlus size={16} /> New X article
+        </Link>
+      ) : null,
+    [isPremium],
   );
 
   return (
@@ -100,6 +125,25 @@ function XArticlesPageInner() {
         description="Write, format, schedule, and publish long-form X Premium articles via the LeadHub extension."
         actions={headerActions}
       />
+
+      {identityLoaded && !isPremium ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-5 text-sm text-amber-950">
+          <p className="font-semibold">X Premium required for X Articles</p>
+          <p className="mt-1 text-xs text-amber-800">
+            {identity?.handle
+              ? `Connected X account @${identity.handle} does not have X Premium.`
+              : 'No X Premium account is currently detected.'}{' '}
+            X Articles and 25,000-character long-form posts are only available to X Premium accounts.
+            Sign in to an X Premium account on x.com with the LeadHub extension to unlock this feature.
+          </p>
+          <Link
+            href="/dashboard/x-content"
+            className="mt-3 inline-flex items-center rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-50"
+          >
+            Go to X Posts &amp; Threads
+          </Link>
+        </div>
+      ) : null}
 
       <XContentTabs
         active={tab}
@@ -134,9 +178,11 @@ function XArticlesPageInner() {
           basePath="/dashboard/x-content/articles"
           untitledLabel="Untitled X article"
           emptyLabel={tab === 'posts' ? 'No X articles yet.' : 'No X article drafts yet.'}
-          writeLabel={tab === 'posts' ? undefined : 'Write an X article'}
+          writeLabel={!isPremium || tab === 'posts' ? undefined : 'Write an X article'}
           onWrite={
-            tab === 'drafts' ? () => router.push('/dashboard/x-content/articles/new') : undefined
+            isPremium && tab === 'drafts'
+              ? () => router.push('/dashboard/x-content/articles/new')
+              : undefined
           }
         />
       )}
