@@ -23,7 +23,7 @@ import {
   IconNote,
   IconSend,
   IconSettings,
-  IconTool,
+  // IconTool, // Tools tab parked
   IconX,
 } from '@tabler/icons-react';
 import { CAMPAIGNS_UI, CONTENT_RESEARCH_UI, CONTENT_UI, LISTS_UI } from '@/lib/features';
@@ -60,9 +60,9 @@ type NavItem = {
 };
 
 const NAV_RECIPE_LIBRARY: NavItem[] = [
-  // Recipes / Runs / API tabs parked — restore when those surfaces ship again.
+  // Recipes / Runs / API / Tools tabs parked — restore when those surfaces ship again.
   // { name: 'Recipes', href: '/research', icon: IconBook2 },
-  { name: 'Tools', href: '/tools', icon: IconTool },
+  // { name: 'Tools', href: '/tools', icon: IconTool },
   // { name: 'Runs', href: '/research/history', icon: IconHistory },
   ...(LISTS_UI
     ? [{ name: 'Prospect Lists', href: '/dashboard/prospect-lists', icon: IconListDetails }]
