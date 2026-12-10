@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import GetLogo from '@/components/common/getLogo';
 import { WorkspaceSwitcher } from '@/components/layout/WorkspaceSwitcher';
 import {
-  // IconBook2, // Recipes tab parked
+  IconBook2,
   IconArticle,
   IconBrandX,
   IconChevronDown,
@@ -26,7 +26,7 @@ import {
   IconTool,
   IconX,
 } from '@tabler/icons-react';
-import { CAMPAIGNS_UI, CONTENT_UI, LISTS_UI } from '@/lib/features';
+import { CAMPAIGNS_UI, CONTENT_RESEARCH_UI, CONTENT_UI, LISTS_UI } from '@/lib/features';
 
 type User = {
   firstName?: string;
@@ -70,6 +70,19 @@ const NAV_RECIPE_LIBRARY: NavItem[] = [
   ...(CAMPAIGNS_UI
     ? [{ name: 'Campaigns', href: '/dashboard/campaigns', icon: IconSend }]
     : []),
+  ...(CONTENT_RESEARCH_UI
+    ? [
+        {
+          name: 'Research Studio',
+          href: '/dashboard/content/research',
+          icon: IconBook2,
+          children: [
+            { name: 'Research', href: '/dashboard/content/research', icon: IconBook2 },
+            { name: 'Content Projects', href: '/dashboard/content/projects', icon: IconNote },
+          ],
+        },
+      ]
+    : []),
   ...(CONTENT_UI
     ? [
         {
@@ -108,14 +121,26 @@ export function MainSidebar({
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isHoverExpanded, setIsHoverExpanded] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => ({
-    '/dashboard/content': pathname.startsWith('/dashboard/content'),
+    '/dashboard/content/research':
+      pathname.startsWith('/dashboard/content/research') ||
+      pathname.startsWith('/dashboard/content/projects'),
+    '/dashboard/content':
+      pathname.startsWith('/dashboard/content') &&
+      !pathname.startsWith('/dashboard/content/research') &&
+      !pathname.startsWith('/dashboard/content/projects'),
     '/dashboard/x-content': pathname.startsWith('/dashboard/x-content'),
   }));
   const hoverCollapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydratedCollapse = useRef(false);
 
   useEffect(() => {
-    if (pathname.startsWith('/dashboard/content')) {
+    if (
+      pathname.startsWith('/dashboard/content/research') ||
+      pathname.startsWith('/dashboard/content/projects')
+    ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setExpandedGroups((prev) => ({ ...prev, '/dashboard/content/research': true }));
+    } else if (pathname.startsWith('/dashboard/content')) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setExpandedGroups((prev) => ({ ...prev, '/dashboard/content': true }));
     }
@@ -180,13 +205,27 @@ export function MainSidebar({
       return (
         pathname === '/dashboard/content' ||
         (pathname.startsWith('/dashboard/content/') &&
-          !pathname.startsWith('/dashboard/content/articles'))
+          !pathname.startsWith('/dashboard/content/articles') &&
+          !pathname.startsWith('/dashboard/content/research') &&
+          !pathname.startsWith('/dashboard/content/projects'))
       );
     }
     if (href === '/dashboard/content/articles') {
       return (
         pathname === '/dashboard/content/articles' ||
         pathname.startsWith('/dashboard/content/articles/')
+      );
+    }
+    if (href === '/dashboard/content/research') {
+      return (
+        pathname === '/dashboard/content/research' ||
+        pathname.startsWith('/dashboard/content/research/')
+      );
+    }
+    if (href === '/dashboard/content/projects') {
+      return (
+        pathname === '/dashboard/content/projects' ||
+        pathname.startsWith('/dashboard/content/projects/')
       );
     }
     if (href === '/dashboard/x-content') {
@@ -209,7 +248,15 @@ export function MainSidebar({
     items.map((item) => {
       const Icon = item.icon;
       if (item.children?.length) {
-        const groupActive = pathname.startsWith(item.href);
+        const groupActive =
+          item.href === '/dashboard/content/research'
+            ? pathname.startsWith('/dashboard/content/research') ||
+              pathname.startsWith('/dashboard/content/projects')
+            : item.href === '/dashboard/content'
+              ? pathname.startsWith('/dashboard/content') &&
+                !pathname.startsWith('/dashboard/content/research') &&
+                !pathname.startsWith('/dashboard/content/projects')
+              : pathname.startsWith(item.href);
         const isGroupExpanded = Boolean(expandedGroups[item.href]);
         return (
           <div key={item.name} className="space-y-1">
