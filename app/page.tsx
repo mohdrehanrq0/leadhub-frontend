@@ -8,6 +8,7 @@ import LeadHubBrandLockup from '../components/common/LeadHubBrandLockup';
 import { SampleOutputs } from '../components/landing/SampleOutputs';
 import { spinnerClass } from '../components/ui/styles';
 import { AUTH_SIGNUP_UI } from '../lib/features';
+import { LEGAL_NAV, PRO_MONTHLY_INR, PRO_MONTHLY_USD } from '../lib/legal';
 
 const BETA_REQUEST_URL =
   process.env.NEXT_PUBLIC_BETA_REQUEST_URL ?? 'mailto:beta@leadhub.io?subject=LeadHub%20beta%20access';
@@ -109,6 +110,30 @@ export default function RootIndex() {
 
       <SampleOutputs />
 
+      <section id="pricing" className="border-t border-slate-200/80 py-16">
+        <div className="mx-auto max-w-3xl px-6">
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900">LeadHub Pro</h2>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600">
+            {PRO_MONTHLY_USD}/month ({PRO_MONTHLY_INR} via Razorpay in India; international checkout
+            available). Prepaid 30-day Pro access for the full research and content workspace.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/login"
+              className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+            >
+              Get Pro
+            </Link>
+            <Link
+              href="/refund-policy"
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-white/70"
+            >
+              Refund policy
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section id="how" className="border-t border-slate-200/80 py-16">
         <div className="mx-auto max-w-3xl px-6">
           <h2 className="text-2xl font-semibold tracking-tight text-slate-900">How it works</h2>
@@ -142,15 +167,11 @@ export default function RootIndex() {
         <div className="mx-auto flex max-w-5xl flex-col gap-4 px-6 sm:flex-row sm:items-center sm:justify-between">
           <LeadHubBrandLockup size={24} />
           <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
-            <Link href="/privacy" className="hover:text-slate-900">
-              Privacy
-            </Link>
-            <Link href="/terms" className="hover:text-slate-900">
-              Terms
-            </Link>
-            <Link href="/login" className="hover:text-slate-900">
-              API docs
-            </Link>
+            {LEGAL_NAV.map((item) => (
+              <Link key={item.href} href={item.href} className="hover:text-slate-900">
+                {item.label}
+              </Link>
+            ))}
             <a href={BETA_REQUEST_URL} className="hover:text-slate-900">
               Request access
             </a>

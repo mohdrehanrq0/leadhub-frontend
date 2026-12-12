@@ -71,17 +71,7 @@ const NAV_RECIPE_LIBRARY: NavItem[] = [
     ? [{ name: 'Campaigns', href: '/dashboard/campaigns', icon: IconSend }]
     : []),
   ...(CONTENT_RESEARCH_UI
-    ? [
-        {
-          name: 'Research Studio',
-          href: '/dashboard/content/research',
-          icon: IconBook2,
-          children: [
-            { name: 'Research', href: '/dashboard/content/research', icon: IconBook2 },
-            { name: 'Content Projects', href: '/dashboard/content/projects', icon: IconNote },
-          ],
-        },
-      ]
+    ? [{ name: 'Research Studio', href: '/dashboard/content/research', icon: IconBook2 }]
     : []),
   ...(CONTENT_UI
     ? [
@@ -121,9 +111,6 @@ export function MainSidebar({
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isHoverExpanded, setIsHoverExpanded] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => ({
-    '/dashboard/content/research':
-      pathname.startsWith('/dashboard/content/research') ||
-      pathname.startsWith('/dashboard/content/projects'),
     '/dashboard/content':
       pathname.startsWith('/dashboard/content') &&
       !pathname.startsWith('/dashboard/content/research') &&
@@ -135,12 +122,10 @@ export function MainSidebar({
 
   useEffect(() => {
     if (
-      pathname.startsWith('/dashboard/content/research') ||
-      pathname.startsWith('/dashboard/content/projects')
+      pathname.startsWith('/dashboard/content') &&
+      !pathname.startsWith('/dashboard/content/research') &&
+      !pathname.startsWith('/dashboard/content/projects')
     ) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setExpandedGroups((prev) => ({ ...prev, '/dashboard/content/research': true }));
-    } else if (pathname.startsWith('/dashboard/content')) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setExpandedGroups((prev) => ({ ...prev, '/dashboard/content': true }));
     }
@@ -219,11 +204,7 @@ export function MainSidebar({
     if (href === '/dashboard/content/research') {
       return (
         pathname === '/dashboard/content/research' ||
-        pathname.startsWith('/dashboard/content/research/')
-      );
-    }
-    if (href === '/dashboard/content/projects') {
-      return (
+        pathname.startsWith('/dashboard/content/research/') ||
         pathname === '/dashboard/content/projects' ||
         pathname.startsWith('/dashboard/content/projects/')
       );
@@ -249,14 +230,11 @@ export function MainSidebar({
       const Icon = item.icon;
       if (item.children?.length) {
         const groupActive =
-          item.href === '/dashboard/content/research'
-            ? pathname.startsWith('/dashboard/content/research') ||
-              pathname.startsWith('/dashboard/content/projects')
-            : item.href === '/dashboard/content'
-              ? pathname.startsWith('/dashboard/content') &&
-                !pathname.startsWith('/dashboard/content/research') &&
-                !pathname.startsWith('/dashboard/content/projects')
-              : pathname.startsWith(item.href);
+          item.href === '/dashboard/content'
+            ? pathname.startsWith('/dashboard/content') &&
+              !pathname.startsWith('/dashboard/content/research') &&
+              !pathname.startsWith('/dashboard/content/projects')
+            : pathname.startsWith(item.href);
         const isGroupExpanded = Boolean(expandedGroups[item.href]);
         return (
           <div key={item.name} className="space-y-1">

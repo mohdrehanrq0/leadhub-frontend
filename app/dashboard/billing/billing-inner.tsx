@@ -211,7 +211,7 @@ export default function BillingPage() {
             </ul>
           </div>
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-            <p className="text-sm font-semibold text-text-100">Pro — ₹99 / month</p>
+            <p className="text-sm font-semibold text-text-100">Pro — $4.99 / ₹449 / month</p>
             <ul className="mt-2 space-y-1 text-xs text-text-200">
               <li>Likes / reactions import</li>
               <li>People search import + CSV</li>
@@ -233,7 +233,7 @@ export default function BillingPage() {
             }}
           >
             <IconSparkles size={16} />
-            {plan?.isPro ? 'Extend Pro — ₹99' : 'Upgrade to Pro — ₹99'}
+            {plan?.isPro ? 'Extend Pro — $4.99 / ₹449' : 'Upgrade to Pro — $4.99 / ₹449'}
           </button>
         )}
         {!checkoutAsPack && (
@@ -241,6 +241,13 @@ export default function BillingPage() {
             Pro product is not seeded yet. Run <code className="font-mono text-xs">pnpm db:seed:credits</code> on the backend.
           </p>
         )}
+        <p className="mt-4 text-xs text-text-200">
+          Payments are live via Razorpay (INR) and Cryptomus (intl). See the{' '}
+          <a href="/refund-policy" className="font-medium text-primary underline">
+            Refund &amp; Cancellation Policy
+          </a>
+          .
+        </p>
       </section>
 
       <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">

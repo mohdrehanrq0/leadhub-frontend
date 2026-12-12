@@ -97,6 +97,18 @@ export default function OnboardingPage() {
         <p className="mt-2 text-sm text-slate-600">
           Enter your basic company details to get started.
         </p>
+        <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs leading-relaxed text-slate-600">
+          Prospect research may send profile and company data to connected processors (search,
+          enrichment, and AI providers) to run recipes. See{' '}
+          <a href="/privacy" className="font-medium text-slate-900 underline">
+            Privacy
+          </a>{' '}
+          and the{' '}
+          <a href="/dpa" className="font-medium text-slate-900 underline">
+            DPA
+          </a>{' '}
+          for roles and subprocessors.
+        </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>

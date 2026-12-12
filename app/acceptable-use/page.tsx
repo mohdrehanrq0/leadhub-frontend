@@ -1,0 +1,83 @@
+import Link from 'next/link';
+import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
+import { LEGAL_OPERATOR_BLURB } from '../../lib/legal';
+
+export const metadata = {
+  title: 'Acceptable Use Policy — LeadHub',
+  description: 'Prohibited uses of LeadHub: spam, unlawful prospecting, abuse, and misuse.',
+};
+
+export default function AcceptableUsePage() {
+  return (
+    <LegalShell title="Acceptable Use Policy">
+      <LegalSection title="1. Purpose">
+        <p>{LEGAL_OPERATOR_BLURB}</p>
+        <p>
+          This Acceptable Use Policy (AUP) forms part of the{' '}
+          <Link href="/terms" className="font-medium text-slate-900 underline">
+            Terms of Service
+          </Link>
+          . It restricts misuse of LeadHub&apos;s prospect research, enrichment, content, campaign,
+          API, and extension features.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="2. Prohibited activities">
+        <p>You must not use LeadHub to:</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Send spam, harass individuals, or run deceptive outreach campaigns.</li>
+          <li>
+            Unlawfully collect, buy, sell, or use personal information, or process prospect data
+            without a lawful basis and necessary rights.
+          </li>
+          <li>Attempt unauthorized access to accounts, systems, or data that is not yours.</li>
+          <li>
+            Circumvent security controls of LeadHub, LinkedIn, X, or other third-party platforms.
+          </li>
+          <li>Upload stolen credentials or unlawfully obtained datasets.</li>
+          <li>Impersonate others or publish deceptive content through LeadHub integrations.</li>
+          <li>
+            Abuse APIs, automate beyond documented limits, or attempt to bypass credit, rate, or
+            plan limits.
+          </li>
+          <li>
+            Interfere with service integrity (malware, scraping our product UI abusively, denial of
+            service, reverse engineering except where mandatory law allows).
+          </li>
+          <li>Use the product to violate applicable laws or third-party rights.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="3. Professional prospect research">
+        <p>
+          LeadHub is designed for legitimate B2B research and list preparation. You remain
+          responsible for how you use research outputs, including compliance with privacy,
+          telemarketing, anti-spam, and platform rules. Agencies and businesses that process
+          prospect data should review the{' '}
+          <Link href="/dpa" className="font-medium text-slate-900 underline">
+            Data Processing Addendum
+          </Link>
+          .
+        </p>
+      </LegalSection>
+
+      <LegalSection title="4. Enforcement">
+        <p>
+          We may investigate suspected violations, remove content, suspend or terminate accounts,
+          withhold unused balances pending review, and report unlawful activity to authorities
+          where appropriate.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="5. Reporting">
+        <p>
+          Report abuse to{' '}
+          <a className="font-medium text-slate-900 underline" href="mailto:legal@leadhub.io">
+            legal@leadhub.io
+          </a>
+          .
+        </p>
+      </LegalSection>
+    </LegalShell>
+  );
+}

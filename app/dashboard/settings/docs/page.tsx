@@ -604,6 +604,35 @@ export default function SettingsDocsPage() {
         </div>
       </SettingsCard>
 
+      <SettingsCard
+        title="API usage terms & security responsibilities"
+        description="Your keys, your workspace data, your compliance obligations."
+        icon={IconShieldCheck}
+      >
+        <div className="space-y-2 text-sm text-settings-muted">
+          <p>
+            API and MCP access is governed by the LeadHub{' '}
+            <Link href="/terms" className="font-medium text-settings-accent underline">
+              Terms
+            </Link>{' '}
+            and{' '}
+            <Link href="/acceptable-use" className="font-medium text-settings-accent underline">
+              Acceptable Use Policy
+            </Link>
+            . Keep API keys secret, scope them to the minimum permissions needed, and revoke unused
+            keys. You are responsible for lawful use of prospect data retrieved or submitted via the
+            API.
+          </p>
+          <p>
+            Do not attempt to bypass rate limits or credit metering. Report suspected abuse to{' '}
+            <a href="mailto:legal@leadhub.io" className="font-medium text-settings-accent underline">
+              legal@leadhub.io
+            </a>
+            .
+          </p>
+        </div>
+      </SettingsCard>
+
       {/* SECURITY & TROUBLESHOOTING */}
       <SettingsCard
         title="Security & Troubleshooting"

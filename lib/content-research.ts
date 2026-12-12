@@ -11,6 +11,13 @@ export type ResearchProject = {
   lastSuccessfulSyncAt?: string | null;
   extensionSyncAttestedAt?: string | null;
   topicsInclude?: string[];
+  authorName?: string | null;
+  authorPositioning?: string | null;
+  voiceProfile?: Record<string, unknown>;
+  authorProfileCompletedAt?: string | null;
+  selfMarkdown?: string | null;
+  selfMarkdownUpdatedAt?: string | null;
+  settings?: Record<string, unknown>;
   profiles?: ReferenceProfile[];
   readiness?: {
     readinessState: string;
@@ -32,40 +39,90 @@ export type ReferenceProfile = {
   permissionStatus: string;
   trackingEnabled: boolean;
   lastSuccessfulSyncAt?: string | null;
+  personProfile?: Record<string, unknown>;
 };
 
-export type ContentProject = {
-  id: string;
-  name: string;
-  slug: string;
-  authorName?: string | null;
-  targetAudience?: string | null;
-  contentPillars?: string[];
-  platforms?: string[];
-  currentSkillVersionId?: string | null;
-  researchLinks?: Array<{ research: ResearchProject; link: { relevanceWeight: number } }>;
-  knowledge?: Array<{ id: string; title: string; sourceType: string; bodyText?: string | null }>;
+export type StudioGate = {
+  id: 'extension_attested' | 'self_markdown' | 'reference_profiles';
+  label: string;
+  complete: boolean;
+  detail?: string;
 };
 
-export async function listResearchProjects() {
-  const { data } = await api.get('/api/content-research/research-projects');
-  return data.data as ResearchProject[];
-}
+export type StudioReadiness = {
+  studioId: string;
+  connectReady: boolean;
+  gates: StudioGate[];
+  selfMarkdownLength: number;
+  profiles: Array<{
+    id: string;
+    displayName: string;
+    platform: string;
+    postCount: number;
+    lastSuccessfulSyncAt?: string | null;
+  }>;
+};
 
-export async function getResearchProject(id: string) {
-  const { data } = await api.get(`/api/content-research/research-projects/${id}`);
+export type StudioProfileDetail = {
+  profile: {
+    id: string;
+    platform: string;
+    displayName: string;
+    profileUrl?: string | null;
+    personProfile: Record<string, unknown>;
+    sourceStatus: string;
+    lastSuccessfulSyncAt?: string | null;
+    historicalImportLimit: number;
+  };
+  posts: Array<{
+    id: string;
+    sourceUrl: string | null;
+    publishedAt: string | null;
+    contentType: string | null;
+    bodyText: string | null;
+    abstractSummary: string | null;
+    media: Array<{ url?: string; sourceUrl?: string; kind?: string }>;
+    metrics: {
+      likes: number | null;
+      comments: number | null;
+      reposts: number | null;
+      impressions: number | null;
+    };
+  }>;
+  postCount: number;
+};
+
+export async function getResearchStudio() {
+  const { data } = await api.get('/api/content-research/studio');
   return data.data as ResearchProject;
 }
 
-export async function createResearchProject(body: {
-  name: string;
-  niche: string;
-  targetAudience: string;
-  description?: string;
-  topicsInclude?: string[];
-}) {
-  const { data } = await api.post('/api/content-research/research-projects', body);
+export async function getStudioReadiness() {
+  const { data } = await api.get('/api/content-research/studio/readiness');
+  return data.data as StudioReadiness;
+}
+
+export async function saveStudioSelfMarkdown(markdown: string) {
+  const { data } = await api.put('/api/content-research/studio/self-markdown', { markdown });
   return data.data as ResearchProject;
+}
+
+export async function getStudioProfileDetail(profileId: string) {
+  const { data } = await api.get(`/api/content-research/studio/profiles/${profileId}`);
+  return data.data as StudioProfileDetail;
+}
+
+export async function downloadStudioConnectPack(filenameHint?: string) {
+  const res = await api.get('/api/content-research/studio/connect-pack', {
+    responseType: 'blob',
+  });
+  const blob = new Blob([res.data], { type: 'application/zip' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filenameHint || 'research-studio-connect.zip';
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export async function attestExtensionSync(id: string) {
@@ -73,19 +130,12 @@ export async function attestExtensionSync(id: string) {
   return data.data as ResearchProject;
 }
 
-export async function addProfile(
-  projectId: string,
-  body: {
-    platform: string;
-    displayName: string;
-    profileUrl?: string;
-    sourceMethod?: string;
-    enableTracking?: boolean;
-    topics?: string[];
-  },
-) {
-  const { data } = await api.post(`/api/content-research/research-projects/${projectId}/profiles`, body);
-  return data.data as ReferenceProfile;
+export async function pasteProfile(projectId: string, body: { profileUrl: string; displayName?: string }) {
+  const { data } = await api.post(
+    `/api/content-research/research-projects/${projectId}/profiles/paste`,
+    body,
+  );
+  return data.data as { profile: ReferenceProfile; sync: unknown };
 }
 
 export async function syncProfile(projectId: string, profileId: string) {
@@ -102,76 +152,25 @@ export async function refreshResearch(projectId: string, force = false) {
   return data.data;
 }
 
-export async function getSnapshot(projectId: string) {
-  const { data } = await api.get(`/api/content-research/research-projects/${projectId}/snapshot`);
-  return data.data;
+/** @deprecated multi-research list — prefer getResearchStudio() */
+export async function listResearchProjects() {
+  const { data } = await api.get('/api/content-research/research-projects');
+  return data.data as ResearchProject[];
 }
 
-export async function exportResearch(projectId: string) {
-  const { data } = await api.get(`/api/content-research/research-projects/${projectId}/export`);
-  return data.data;
+export async function getResearchProject(id: string) {
+  const { data } = await api.get(`/api/content-research/research-projects/${id}`);
+  return data.data as ResearchProject;
 }
 
-export async function listContentProjects() {
-  const { data } = await api.get('/api/content-research/content-projects');
-  return data.data as ContentProject[];
-}
+export type ContentProject = {
+  id: string;
+  name: string;
+  slug: string;
+  researchLinks?: Array<{ research: ResearchProject; link: { relevanceWeight: number } }>;
+};
 
 export async function getContentProject(id: string) {
   const { data } = await api.get(`/api/content-research/content-projects/${id}`);
   return data.data as ContentProject;
-}
-
-export async function createContentProjectFromResearch(
-  researchProjectId: string,
-  body?: { name?: string; authorName?: string },
-) {
-  const { data } = await api.post(
-    `/api/content-research/content-projects/from-research/${researchProjectId}`,
-    body || {},
-  );
-  return data.data as ContentProject;
-}
-
-export async function updateContentProject(id: string, body: Record<string, unknown>) {
-  const { data } = await api.patch(`/api/content-research/content-projects/${id}`, body);
-  return data.data as ContentProject;
-}
-
-export async function addKnowledge(
-  id: string,
-  body: { sourceType: string; title: string; bodyText?: string },
-) {
-  const { data } = await api.post(`/api/content-research/content-projects/${id}/knowledge`, body);
-  return data.data;
-}
-
-export async function generateSkill(id: string) {
-  const { data } = await api.post(`/api/content-research/content-projects/${id}/skills/generate`);
-  return data.data;
-}
-
-export async function exportSkill(id: string) {
-  const { data } = await api.get(`/api/content-research/content-projects/${id}/skills/export`);
-  return data.data;
-}
-
-export async function prepareContext(body: {
-  content_project_id: string;
-  topic: string;
-  format: string;
-  refresh_policy?: string;
-}) {
-  const { data } = await api.post('/api/content-research/prepare-content-creation-context', body);
-  return data.data;
-}
-
-export async function draftLinkedIn(id: string, body: { topic: string; format?: string }) {
-  const { data } = await api.post(`/api/content-research/content-projects/${id}/draft-linkedin`, body);
-  return data.data;
-}
-
-export async function listAdapters() {
-  const { data } = await api.get('/api/content-research/adapters');
-  return data.data;
 }

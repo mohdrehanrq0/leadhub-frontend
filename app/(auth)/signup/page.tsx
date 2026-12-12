@@ -147,12 +147,17 @@ export default function SignupPage() {
         By signing up you agree to our{' '}
         <Link href="/terms" className="text-brand-main hover:underline">
           Terms
-        </Link>{' '}
-        and{' '}
+        </Link>
+        ,{' '}
         <Link href="/privacy" className="text-brand-main hover:underline">
           Privacy
         </Link>
-        . Private beta — invite only unless your email is allowlisted.
+        , and{' '}
+        <Link href="/acceptable-use" className="text-brand-main hover:underline">
+          Acceptable Use
+        </Link>
+        . We record the policy version you accept. Private beta — invite only unless your email is
+        allowlisted.
       </p>
     </AuthSplitLayout>
   );
