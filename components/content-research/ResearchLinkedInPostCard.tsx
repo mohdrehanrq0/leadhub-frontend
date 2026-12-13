@@ -238,7 +238,7 @@ export function ResearchLinkedInPostCard({
   const postUrl = post.sourceUrl || post.shareLinkedinUrl || null;
 
   return (
-    <article className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <article className="overflow-hidden bg-white">
       {post.headerText ? (
         <p className="border-b border-zinc-100 bg-zinc-50 px-4 py-2 text-xs text-zinc-600">
           {post.headerText}

@@ -75,7 +75,23 @@ function asStringArray(value: unknown): string[] {
 function isJunkName(s: string | null | undefined): boolean {
   const t = (s || '').trim();
   if (!t || t.length < 2) return true;
+  if (!/\s/.test(t) && t.length > 14) return true;
   return /^(feed post|all activity|posts|recent activity|linkedin|activity|profile)$/i.test(t);
+}
+
+function looksLikePersonName(s: string | null | undefined): boolean {
+  const t = (s || '').trim();
+  if (isJunkName(t) || t.length > 70) return false;
+  if (/[.!?:]/.test(t)) return false;
+  const words = t.split(/\s+/);
+  return words.length >= 2 && words.length <= 6;
+}
+
+function looksLikePostBody(s: string | null | undefined): boolean {
+  const t = (s || '').trim();
+  if (!t) return false;
+  if (t.length > 160) return true;
+  return (t.match(/[.!?]/g) || []).length >= 2;
 }
 
 function titleFromSlug(url: string | null | undefined): string | null {
@@ -85,14 +101,22 @@ function titleFromSlug(url: string | null | undefined): string | null {
     url.match(/x\.com\/([^/?#]+)/i)?.[1] ||
     null;
   if (!slug) return null;
-  const words = decodeURIComponent(slug)
-    .replace(/-/g, ' ')
-    .replace(/_/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (!words.length) return null;
+  const decoded = decodeURIComponent(slug).replace(/_/g, '-');
+  if (!decoded.includes('-')) return null;
+  const words = decoded
+    .split('-')
+    .map((w) => w.trim())
+    .filter((w) => w && !/^\d+$/.test(w) && w.length < 18);
+  if (words.length < 2) return null;
   return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+function firstString(raw: Record<string, unknown>, keys: string[]): string | null {
+  for (const key of keys) {
+    const v = raw[key];
+    if (typeof v === 'string' && v.trim()) return v.trim();
+  }
+  return null;
 }
 
 function personFields(raw: Record<string, unknown> | undefined) {
@@ -114,10 +138,18 @@ function personFields(raw: Record<string, unknown> | undefined) {
     (!isJunkName(str('name')) ? str('name') : null);
   const rawHeadline = str('headline');
   const headline =
-    rawHeadline && rawHeadline.length <= 220 && rawHeadline !== displayName ? rawHeadline : null;
+    rawHeadline &&
+    !looksLikePostBody(rawHeadline) &&
+    rawHeadline.length <= 180 &&
+    rawHeadline !== displayName
+      ? rawHeadline
+      : null;
   const location = str('location');
-  const about = str('about') || str('summary');
-  const avatarUrl = str('avatarUrl');
+  const aboutRaw = str('about') || str('summary');
+  const about = aboutRaw && !looksLikePostBody(aboutRaw) ? aboutRaw : null;
+  const avatarUrl =
+    str('avatarUrl') ||
+    firstString(p, ['pictureUrl', 'photoUrl', 'imageUrl', 'profilePictureUrl', 'picture']);
   const followerCount = num('followerCount');
   const connectionCount = str('connectionCount');
   const followersText =
@@ -208,15 +240,30 @@ function ProfileSection({
   );
 }
 
-function profileDisplayName(
-  profile: StudioProfileDetail['profile'],
+function profileIdentity(
+  profile: StudioProfileDetail['profile'] | undefined,
   person: ReturnType<typeof personFields>,
-): string {
-  if (person.displayName && !isJunkName(person.displayName)) return person.displayName;
-  if (!isJunkName(profile.displayName)) return profile.displayName.trim();
-  const fromUrl = titleFromSlug(profile.profileUrl);
-  if (fromUrl) return fromUrl;
-  return 'Profile';
+  posts?: StudioProfileDetail['posts'],
+) {
+  const author = posts?.find((p) => p.author?.name || p.author?.avatarUrl)?.author;
+  const nameCandidates = [
+    person.displayName,
+    author?.name,
+    looksLikePersonName(person.headline) ? person.headline : null,
+    profile?.displayName,
+    titleFromSlug(profile?.profileUrl),
+  ];
+  const name =
+    nameCandidates.find((s) => s && !isJunkName(s) && !looksLikePostBody(s))?.trim() || 'Profile';
+
+  let headline = person.headline;
+  if (!headline || headline === name || looksLikePersonName(headline) || looksLikePostBody(headline)) {
+    headline = author?.headline && !looksLikePostBody(author.headline) ? author.headline : null;
+  }
+  if (headline === name) headline = null;
+
+  const avatarUrl = person.avatarUrl || author?.avatarUrl || null;
+  return { name, headline, avatarUrl };
 }
 
 export default function ResearchStudioPage() {
@@ -306,8 +353,8 @@ export default function ResearchStudioPage() {
 
   const person = personFields(profileDetail?.profile.personProfile);
   const connectReady = Boolean(readiness?.connectReady);
-  const selectedName = profileDetail
-    ? profileDisplayName(profileDetail.profile, person)
+  const identity = profileDetail
+    ? profileIdentity(profileDetail.profile, person, profileDetail.posts)
     : null;
   const currentCompany =
     person.currentPosition
@@ -451,12 +498,12 @@ export default function ResearchStudioPage() {
               </button>
             </form>
 
-            <div className="flex flex-col gap-2.5 rounded-md border border-zinc-200 bg-white p-3.5">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+            <div className="flex flex-col gap-2">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                 Engagement filter
               </p>
-              <p className="text-[13px] leading-5 text-zinc-500">
-                Keep posts with at least this many likes and comments
+              <p className="text-[12px] leading-4 text-zinc-500">
+                Drop posts below both thresholds
               </p>
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="flex flex-col gap-1">
@@ -524,11 +571,17 @@ export default function ResearchStudioPage() {
                   const count = readiness?.profiles.find((r) => r.id === p.id)?.postCount ?? 0;
                   const selected = selectedProfileId === p.id;
                   const railPerson = personFields(p.personProfile);
-                  const railName =
-                    (!isJunkName(p.displayName) && p.displayName) ||
-                    railPerson.displayName ||
-                    titleFromSlug(p.profileUrl) ||
-                    'Profile';
+                  const railId = profileIdentity(
+                    {
+                      ...p,
+                      personProfile: p.personProfile || {},
+                      sourceStatus: p.sourceStatus,
+                      historicalImportLimit: 200,
+                    } as StudioProfileDetail['profile'],
+                    railPerson,
+                    selectedProfileId === p.id ? profileDetail?.posts : undefined,
+                  );
+                  const railName = railId.name;
                   return (
                     <button
                       key={p.id}
@@ -547,10 +600,10 @@ export default function ResearchStudioPage() {
                           selected ? 'bg-blue-100 text-blue-900' : 'bg-zinc-100 text-zinc-700',
                         )}
                       >
-                        {railPerson.avatarUrl ? (
+                        {railId.avatarUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={railPerson.avatarUrl}
+                            src={railId.avatarUrl}
                             alt=""
                             referrerPolicy="no-referrer"
                             className="h-full w-full object-cover"
@@ -580,7 +633,7 @@ export default function ResearchStudioPage() {
           <section className="flex min-h-[420px] min-w-0 flex-1 flex-col gap-6">
             {detailLoading ? (
               <p className="text-sm text-zinc-500">Loading profile…</p>
-            ) : !selectedProfileId || !profileDetail || !selectedName ? (
+            ) : !selectedProfileId || !profileDetail || !identity ? (
               <div className="flex h-full min-h-[320px] items-center justify-center">
                 <p className="text-sm text-zinc-500">Select a profile to inspect posts and bio.</p>
               </div>
@@ -625,7 +678,7 @@ export default function ResearchStudioPage() {
 
                 {/* LinkedIn-style identity card */}
                 <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
-                  <div className="relative h-28 bg-gradient-to-r from-sky-500 to-blue-600 sm:h-32">
+                  <div className="relative h-24 bg-[#70B5F9] sm:h-28">
                     {person.coverPictureUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -637,31 +690,31 @@ export default function ResearchStudioPage() {
                     ) : null}
                   </div>
                   <div className="px-5 pb-5 sm:px-6">
-                    <div className="-mt-12 flex items-end justify-between gap-4">
-                      <div className="h-[104px] w-[104px] overflow-hidden rounded-full border-[4px] border-white bg-zinc-100 shadow-sm">
-                        {person.avatarUrl ? (
+                    <div className="-mt-10 flex items-end justify-between gap-4">
+                      <div className="h-[88px] w-[88px] overflow-hidden rounded-full border-[3px] border-white bg-zinc-100">
+                        {identity.avatarUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
-                            src={person.avatarUrl}
+                            src={identity.avatarUrl}
                             alt=""
                             referrerPolicy="no-referrer"
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <span className="flex h-full w-full items-center justify-center text-xl font-semibold text-zinc-600">
-                            {initials(selectedName)}
+                          <span className="flex h-full w-full items-center justify-center text-lg font-semibold text-zinc-600">
+                            {initials(identity.name)}
                           </span>
                         )}
                       </div>
                     </div>
-                    <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 flex-1">
-                        <h2 className="text-[22px] font-semibold leading-7 tracking-tight text-zinc-900">
-                          {selectedName}
+                        <h2 className="text-xl font-semibold leading-7 tracking-tight text-zinc-900">
+                          {identity.name}
                         </h2>
-                        {person.headline ? (
-                          <p className="mt-0.5 max-w-[42rem] text-sm leading-5 text-zinc-700">
-                            {person.headline}
+                        {identity.headline ? (
+                          <p className="mt-0.5 max-w-[42rem] text-sm leading-5 text-zinc-600">
+                            {identity.headline}
                           </p>
                         ) : null}
                         {person.location ? (
@@ -703,15 +756,15 @@ export default function ResearchStudioPage() {
                       No posts yet. Keep the extension signed in, or Re-scrape.
                     </p>
                   ) : (
-                    <div className="flex flex-col gap-4">
+                    <div className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white">
                       {profileDetail.posts.map((post) => (
                         <ResearchLinkedInPostCard
                           key={post.id}
                           post={post}
                           author={resolvePostAuthor(post, profileDetail.profile, {
-                            displayName: person.displayName || selectedName,
-                            headline: person.headline,
-                            avatarUrl: person.avatarUrl,
+                            displayName: identity.name,
+                            headline: identity.headline,
+                            avatarUrl: identity.avatarUrl,
                           })}
                         />
                       ))}
