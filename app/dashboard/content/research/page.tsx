@@ -2,10 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { btnOutline, btnPrimary } from '@/components/ui/styles';
+import { btnPrimary } from '@/components/ui/styles';
 import { CONTENT_RESEARCH_UI } from '@/lib/features';
 import { cn } from '@/lib/utils';
+import {
+  ResearchLinkedInPostCard,
+  resolvePostAuthor,
+} from '@/components/content-research/ResearchLinkedInPostCard';
 import {
   attestExtensionSync,
   downloadStudioConnectPack,
@@ -69,6 +72,29 @@ function asStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
 }
 
+function isJunkName(s: string | null | undefined): boolean {
+  const t = (s || '').trim();
+  if (!t || t.length < 2) return true;
+  return /^(feed post|all activity|posts|recent activity|linkedin|activity|profile)$/i.test(t);
+}
+
+function titleFromSlug(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const slug =
+    url.match(/linkedin\.com\/in\/([^/?#]+)/i)?.[1] ||
+    url.match(/x\.com\/([^/?#]+)/i)?.[1] ||
+    null;
+  if (!slug) return null;
+  const words = decodeURIComponent(slug)
+    .replace(/-/g, ' ')
+    .replace(/_/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!words.length) return null;
+  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
 function personFields(raw: Record<string, unknown> | undefined) {
   const p = raw || {};
   const str = (k: string) => {
@@ -80,10 +106,17 @@ function personFields(raw: Record<string, unknown> | undefined) {
     return typeof v === 'number' && Number.isFinite(v) ? v : null;
   };
   const bool = (k: string) => (typeof p[k] === 'boolean' ? (p[k] as boolean) : null);
-  const displayName = str('displayName') || str('fullName') || str('name');
-  const headline = str('headline') || str('bio');
+  const firstLast = [str('firstName'), str('lastName')].filter(Boolean).join(' ').trim() || null;
+  const displayName =
+    (!isJunkName(str('fullName')) ? str('fullName') : null) ||
+    firstLast ||
+    (!isJunkName(str('displayName')) ? str('displayName') : null) ||
+    (!isJunkName(str('name')) ? str('name') : null);
+  const rawHeadline = str('headline');
+  const headline =
+    rawHeadline && rawHeadline.length <= 220 && rawHeadline !== displayName ? rawHeadline : null;
   const location = str('location');
-  const about = str('about') || str('summary') || str('bio');
+  const about = str('about') || str('summary');
   const avatarUrl = str('avatarUrl');
   const followerCount = num('followerCount');
   const connectionCount = str('connectionCount');
@@ -175,24 +208,15 @@ function ProfileSection({
   );
 }
 
-function formatMetric(n: number | null | undefined) {
-  if (n == null) return '—';
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
-  return String(n);
-}
-
-const REACTION_LABELS: Record<string, string> = {
-  LIKE: 'Like',
-  PRAISE: 'Celebrate',
-  EMPATHY: 'Love',
-  APPRECIATION: 'Support',
-  INTEREST: 'Insightful',
-  ENTERTAINMENT: 'Funny',
-};
-
-function reactionLabel(type: string) {
-  return REACTION_LABELS[type.toUpperCase()] || type;
+function profileDisplayName(
+  profile: StudioProfileDetail['profile'],
+  person: ReturnType<typeof personFields>,
+): string {
+  if (person.displayName && !isJunkName(person.displayName)) return person.displayName;
+  if (!isJunkName(profile.displayName)) return profile.displayName.trim();
+  const fromUrl = titleFromSlug(profile.profileUrl);
+  if (fromUrl) return fromUrl;
+  return 'Profile';
 }
 
 export default function ResearchStudioPage() {
@@ -282,57 +306,73 @@ export default function ResearchStudioPage() {
 
   const person = personFields(profileDetail?.profile.personProfile);
   const connectReady = Boolean(readiness?.connectReady);
+  const selectedName = profileDetail
+    ? profileDisplayName(profileDetail.profile, person)
+    : null;
+  const currentCompany =
+    person.currentPosition
+      ? fieldStr(person.currentPosition, 'company', 'companyName')
+      : fieldStr(person.experience[0] || {}, 'company', 'companyName');
+  const school = fieldStr(person.education[0] || {}, 'school', 'name');
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-5 p-6">
-      <PageHeader
-        title="Research Studio"
-        description="Curate LinkedIn/X profiles and your positioning, then Connect for Claude / OpenAI / MCP."
-        actions={
-          <button
-            type="button"
-            className={cn(connectReady ? btnPrimary : btnOutline, 'min-w-[7.5rem]')}
-            disabled={!connectReady}
-            title={
-              connectReady
-                ? 'Download connection pack'
-                : 'Complete Extension, About you, and Profiles first'
+    <div className="flex min-h-full flex-col">
+      <header className="flex flex-wrap items-start justify-between gap-4 pb-4">
+        <div className="flex flex-col gap-0.5">
+          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-[20px] sm:leading-7">
+            Research Studio
+          </h1>
+          <p className="text-[13px] leading-5 text-zinc-500">
+            Curate creator profiles and your positioning context for Claude/MCP.
+          </p>
+        </div>
+        <button
+          type="button"
+          className={cn(
+            'rounded-md px-4 py-2 text-sm font-medium transition-colors',
+            connectReady
+              ? 'bg-brand-main text-white hover:opacity-90'
+              : 'cursor-not-allowed bg-zinc-100 text-zinc-400 opacity-70',
+          )}
+          disabled={!connectReady}
+          title={
+            connectReady
+              ? 'Download connection pack'
+              : 'Complete Extension, About you, and Profiles first'
+          }
+          onClick={async () => {
+            try {
+              await downloadStudioConnectPack(`${studio.slug}-connect.zip`);
+              toast.success('Connect pack downloaded');
+            } catch (err: any) {
+              toast.error(err?.response?.data?.message || 'Connect failed — finish required steps');
             }
-            onClick={async () => {
-              try {
-                await downloadStudioConnectPack(`${studio.slug}-connect.zip`);
-                toast.success('Connect pack downloaded');
-              } catch (err: any) {
-                toast.error(err?.response?.data?.message || 'Connect failed — finish required steps');
-              }
-            }}
-          >
-            Connect
-          </button>
-        }
-      />
+          }}
+        >
+          Connect
+        </button>
+      </header>
 
-      {/* Compact readiness chips — Stitch: no large checklist card */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3 pb-4">
         {(readiness?.gates || []).map((g) => (
           <span
             key={g.id}
             title={g.detail || g.label}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-medium tracking-wide',
-              g.complete
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                : 'border-zinc-200 bg-zinc-50 text-zinc-500',
-            )}
+            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-600"
           >
-            <span aria-hidden>{g.complete ? '✓' : '○'}</span>
+            <span
+              className={cn('text-[13px]', g.complete ? 'text-emerald-600' : 'text-zinc-400')}
+              aria-hidden
+            >
+              {g.complete ? '●' : '○'}
+            </span>
             {GATE_SHORT[g.id] || g.label}
           </span>
         ))}
         {!studio.extensionSyncAttestedAt ? (
           <button
             type="button"
-            className="text-[12px] font-medium text-brand-main hover:underline"
+            className="text-[11px] font-medium text-brand-main underline underline-offset-2 hover:opacity-80"
             onClick={async () => {
               try {
                 await attestExtensionSync(studio.id);
@@ -348,8 +388,7 @@ export default function ResearchStudioPage() {
         ) : null}
       </div>
 
-      {/* Segmented tabs */}
-      <div className="flex gap-6 border-b border-zinc-200">
+      <nav aria-label="Workspace sections" className="flex items-center gap-6 border-b border-zinc-200">
         {(
           [
             ['profiles', 'Profiles'],
@@ -360,24 +399,24 @@ export default function ResearchStudioPage() {
             key={id}
             type="button"
             className={cn(
-              '-mb-px border-b-2 pb-2.5 text-sm font-medium transition-colors',
+              '-mb-px pb-2.5 text-sm font-medium transition-colors',
               tab === id
-                ? 'border-zinc-900 text-zinc-900'
-                : 'border-transparent text-zinc-500 hover:text-zinc-800',
+                ? 'border-b-2 border-brand-main text-brand-main'
+                : 'border-b-2 border-transparent text-zinc-500 hover:text-zinc-800',
             )}
             onClick={() => setTab(id)}
           >
             {label}
           </button>
         ))}
-      </div>
+      </nav>
 
       {tab === 'profiles' ? (
-        <div className="grid gap-0 overflow-hidden rounded-lg border border-zinc-200 bg-white lg:grid-cols-[280px_1fr]">
-          {/* Left rail */}
-          <aside className="border-b border-zinc-200 bg-zinc-50/60 lg:border-b-0 lg:border-r">
+        <div className="flex min-w-0 flex-1 flex-col items-stretch gap-6 pt-6 lg:flex-row lg:items-start">
+          {/* Left rail — Stitch asymmetric master-detail */}
+          <aside className="flex w-full shrink-0 flex-col gap-5 lg:sticky lg:top-0 lg:w-[260px] lg:self-start">
             <form
-              className="flex gap-2 border-b border-zinc-200 p-3"
+              className="flex items-center overflow-hidden rounded-md border border-zinc-200 bg-white transition-all focus-within:border-brand-main focus-within:ring-2 focus-within:ring-brand-main/15"
               onSubmit={async (e) => {
                 e.preventDefault();
                 setAdding(true);
@@ -397,41 +436,45 @@ export default function ResearchStudioPage() {
               }}
             >
               <input
-                className="min-w-0 flex-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
-                placeholder="LinkedIn or X URL"
+                className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-0"
+                placeholder="Paste LinkedIn or X profile URL..."
                 value={profileUrl}
                 onChange={(e) => setProfileUrl(e.target.value)}
                 required
               />
-              <button type="submit" disabled={adding} className={cn(btnPrimary, 'shrink-0 px-3 py-1.5 text-xs')}>
+              <button
+                type="submit"
+                disabled={adding}
+                className="shrink-0 border-l border-zinc-200 px-3 py-2 text-xs font-medium text-brand-main hover:bg-zinc-50"
+              >
                 {adding ? '…' : 'Add'}
               </button>
             </form>
 
-            <div className="space-y-2 border-b border-zinc-200 p-3">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+            <div className="flex flex-col gap-2.5 rounded-md border border-zinc-200 bg-white p-3.5">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 Engagement filter
               </p>
-              <p className="text-[11px] leading-snug text-zinc-500">
-                Keep posts with at least this many likes and comments. Saving removes posts below the bar.
+              <p className="text-[13px] leading-5 text-zinc-500">
+                Keep posts with at least this many likes and comments
               </p>
-              <div className="flex gap-2">
-                <label className="min-w-0 flex-1">
-                  <span className="mb-1 block text-[11px] text-zinc-500">Min likes</span>
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] font-medium text-zinc-500">Min likes</span>
                   <input
                     type="number"
                     min={0}
-                    className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                    className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-[13px] text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
                     value={minLikes}
                     onChange={(e) => setMinLikes(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
                   />
                 </label>
-                <label className="min-w-0 flex-1">
-                  <span className="mb-1 block text-[11px] text-zinc-500">Min comments</span>
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] font-medium text-zinc-500">Min comments</span>
                   <input
                     type="number"
                     min={0}
-                    className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                    className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-[13px] text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
                     value={minComments}
                     onChange={(e) =>
                       setMinComments(Math.max(0, Math.floor(Number(e.target.value) || 0)))
@@ -442,7 +485,7 @@ export default function ResearchStudioPage() {
               <button
                 type="button"
                 disabled={savingFilters}
-                className={cn(btnOutline, 'w-full px-3 py-1.5 text-xs')}
+                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
                 onClick={async () => {
                   setSavingFilters(true);
                   try {
@@ -471,83 +514,92 @@ export default function ResearchStudioPage() {
               </button>
             </div>
 
-            <ul className="max-h-[min(70vh,640px)] overflow-y-auto">
+            <div className="flex max-h-[min(70vh,640px)] flex-col divide-y divide-zinc-200/60 overflow-y-auto">
               {profiles.length === 0 ? (
-                <li className="px-4 py-8 text-center text-sm text-zinc-500">
+                <p className="px-3.5 py-8 text-center text-[13px] text-zinc-500">
                   Paste a profile URL to start.
-                </li>
+                </p>
               ) : (
                 profiles.map((p) => {
                   const count = readiness?.profiles.find((r) => r.id === p.id)?.postCount ?? 0;
                   const selected = selectedProfileId === p.id;
+                  const railPerson = personFields(p.personProfile);
+                  const railName =
+                    (!isJunkName(p.displayName) && p.displayName) ||
+                    railPerson.displayName ||
+                    titleFromSlug(p.profileUrl) ||
+                    'Profile';
                   return (
-                    <li key={p.id}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProfileId(p.id)}
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setSelectedProfileId(p.id)}
+                      className={cn(
+                        'flex w-full items-center gap-3 border-l-2 px-3.5 py-3 text-left transition-colors',
+                        selected
+                          ? 'border-brand-main bg-zinc-50'
+                          : 'border-transparent hover:bg-zinc-50/60',
+                      )}
+                    >
+                      <span
                         className={cn(
-                          'flex w-full items-center gap-3 border-l-2 px-3 py-3 text-left transition-colors',
-                          selected
-                            ? 'border-brand-main bg-white'
-                            : 'border-transparent hover:bg-white/80',
+                          'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-medium',
+                          selected ? 'bg-blue-100 text-blue-900' : 'bg-zinc-100 text-zinc-700',
                         )}
                       >
-                        <span
-                          className={cn(
-                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                            selected
-                              ? 'bg-brand-main text-white'
-                              : 'bg-zinc-200 text-zinc-700',
-                          )}
-                        >
-                          {initials(p.displayName)}
+                        {railPerson.avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={railPerson.avatarUrl}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          initials(railName)
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium text-zinc-900">
+                          {railName}
                         </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-zinc-900">
-                            {p.displayName}
-                          </span>
-                          <span className="block text-[11px] capitalize text-zinc-500">
-                            {p.platform} · {count} posts
-                          </span>
+                        <span className="flex items-center gap-1.5 text-[13px] capitalize text-zinc-500">
+                          <span>{p.platform}</span>
+                          <span className="text-zinc-300">·</span>
+                          <span>{count} posts</span>
                         </span>
-                      </button>
-                    </li>
+                      </span>
+                    </button>
                   );
                 })
               )}
-            </ul>
+            </div>
           </aside>
 
           {/* Main pane */}
-          <section className="min-h-[420px] p-5 sm:p-6">
+          <section className="flex min-h-[420px] min-w-0 flex-1 flex-col gap-6">
             {detailLoading ? (
               <p className="text-sm text-zinc-500">Loading profile…</p>
-            ) : !selectedProfileId || !profileDetail ? (
+            ) : !selectedProfileId || !profileDetail || !selectedName ? (
               <div className="flex h-full min-h-[320px] items-center justify-center">
                 <p className="text-sm text-zinc-500">Select a profile to inspect posts and bio.</p>
               </div>
             ) : (
-              <div className="space-y-8">
-                <header className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-xl font-semibold tracking-tight text-zinc-900">
-                        {profileDetail.profile.displayName}
-                      </h2>
-                      <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] font-medium capitalize text-zinc-600">
-                        {profileDetail.profile.platform}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm text-zinc-500">
-                      {profileDetail.postCount} posts scraped
-                      <span className="text-zinc-400"> · max 200</span>
-                    </p>
+              <div className="flex min-w-0 flex-col gap-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-[13px] text-zinc-500">
+                    <span className="rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-medium capitalize text-zinc-600">
+                      {profileDetail.profile.platform}
+                    </span>
+                    <span>
+                      {profileDetail.postCount} posts
+                    </span>
                     {profileDetail.profile.profileUrl ? (
                       <a
                         href={profileDetail.profile.profileUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 inline-block text-sm font-medium text-brand-main hover:underline"
+                        className="font-medium text-brand-main hover:underline"
                       >
                         Open profile
                       </a>
@@ -555,7 +607,7 @@ export default function ResearchStudioPage() {
                   </div>
                   <button
                     type="button"
-                    className={btnOutline}
+                    className="rounded-md border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
                     onClick={async () => {
                       try {
                         await syncProfile(studio.id, profileDetail.profile.id);
@@ -569,93 +621,112 @@ export default function ResearchStudioPage() {
                   >
                     Re-scrape
                   </button>
-                </header>
+                </div>
 
-                {/* Full profile card */}
-                <div className="space-y-6 border-b border-zinc-100 pb-6">
-                  {person.coverPictureUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={person.coverPictureUrl}
-                      alt=""
-                      className="h-28 w-full rounded-lg object-cover"
-                    />
-                  ) : null}
-                  <div className="flex gap-4">
-                    {person.avatarUrl ? (
+                {/* LinkedIn-style identity card */}
+                <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+                  <div className="relative h-28 bg-gradient-to-r from-sky-500 to-blue-600 sm:h-32">
+                    {person.coverPictureUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={person.avatarUrl}
+                        src={person.coverPictureUrl}
                         alt=""
-                        className="h-16 w-16 shrink-0 rounded-full object-cover"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover"
                       />
-                    ) : (
-                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-600">
-                        {initials(
-                          person.displayName || profileDetail.profile.displayName,
+                    ) : null}
+                  </div>
+                  <div className="px-5 pb-5 sm:px-6">
+                    <div className="-mt-12 flex items-end justify-between gap-4">
+                      <div className="h-[104px] w-[104px] overflow-hidden rounded-full border-[4px] border-white bg-zinc-100 shadow-sm">
+                        {person.avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={person.avatarUrl}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center text-xl font-semibold text-zinc-600">
+                            {initials(selectedName)}
+                          </span>
                         )}
-                      </span>
-                    )}
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {person.premium ? (
-                          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
-                            Premium
-                          </span>
-                        ) : null}
-                        {person.verified ? (
-                          <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-medium text-sky-800">
-                            Verified
-                          </span>
-                        ) : null}
-                        {person.creator ? (
-                          <span className="rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-800">
-                            Creator
-                          </span>
-                        ) : null}
-                        {person.connectionDegree ? (
-                          <span className="text-xs text-zinc-500">{person.connectionDegree}</span>
-                        ) : null}
                       </div>
-                      {person.headline ? (
-                        <p className="text-sm font-medium text-zinc-800">{person.headline}</p>
-                      ) : null}
-                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-zinc-500">
-                        {person.location ? <span>{person.location}</span> : null}
-                        {person.industry ? <span>{person.industry}</span> : null}
-                        {person.handle ? <span>@{person.handle}</span> : null}
-                        {person.followersText ? <span>{person.followersText}</span> : null}
-                        {person.connectionsText ? <span>{person.connectionsText}</span> : null}
-                      </div>
-                      {person.relationshipCta ? (
-                        <p className="text-xs text-zinc-500">{person.relationshipCta}</p>
-                      ) : null}
-                      {!person.hasAny ? (
-                        <p className="text-sm text-zinc-400">
-                          Person details will appear after the next successful scrape.
+                    </div>
+                    <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0 flex-1">
+                        <h2 className="text-[22px] font-semibold leading-7 tracking-tight text-zinc-900">
+                          {selectedName}
+                        </h2>
+                        {person.headline ? (
+                          <p className="mt-0.5 max-w-[42rem] text-sm leading-5 text-zinc-700">
+                            {person.headline}
+                          </p>
+                        ) : null}
+                        {person.location ? (
+                          <p className="mt-1 text-[13px] text-zinc-500">{person.location}</p>
+                        ) : null}
+                        <p className="mt-1 text-[13px] text-zinc-600">
+                          {[person.followersText, person.connectionsText].filter(Boolean).join(' · ') ||
+                            null}
                         </p>
-                      ) : null}
-                      {person.website ? (
-                        <a
-                          href={person.website}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-block text-xs text-brand-main hover:underline"
-                        >
-                          {person.website}
-                        </a>
+                      </div>
+                      {(currentCompany || school) ? (
+                        <div className="hidden min-w-[180px] shrink-0 flex-col gap-2 pt-1 sm:flex">
+                          {currentCompany ? (
+                            <p className="text-[13px] font-medium text-zinc-800">{currentCompany}</p>
+                          ) : null}
+                          {school ? (
+                            <p className="text-[13px] font-medium text-zinc-800">{school}</p>
+                          ) : null}
+                        </div>
                       ) : null}
                     </div>
-                  </div>
-
-                  {person.about && person.about !== person.headline ? (
-                    <ProfileSection title="About">
-                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-700">
-                        {person.about}
+                    {!person.hasAny ? (
+                      <p className="mt-3 text-sm text-zinc-400">
+                        Person details will appear after the next successful scrape.
                       </p>
-                    </ProfileSection>
-                  ) : null}
+                    ) : null}
+                  </div>
+                </div>
 
+                {/* Posts feed — LinkedIn-style cards */}
+                <div className="flex flex-col">
+                  <div className="flex items-center justify-between pb-3">
+                    <h3 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                      Scraped Posts
+                    </h3>
+                  </div>
+                  {profileDetail.posts.length === 0 ? (
+                    <p className="rounded-lg border border-zinc-200 bg-white p-6 text-sm text-zinc-500">
+                      No posts yet. Keep the extension signed in, or Re-scrape.
+                    </p>
+                  ) : (
+                    <div className="flex flex-col gap-4">
+                      {profileDetail.posts.map((post) => (
+                        <ResearchLinkedInPostCard
+                          key={post.id}
+                          post={post}
+                          author={resolvePostAuthor(post, profileDetail.profile, {
+                            displayName: person.displayName || selectedName,
+                            headline: person.headline,
+                            avatarUrl: person.avatarUrl,
+                          })}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <details className="group rounded-lg border border-zinc-200 bg-white">
+                  <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-zinc-800 marker:content-none [&::-webkit-details-marker]:hidden">
+                    Profile details (experience, education, skills)
+                    <span className="ml-2 text-xs font-normal text-zinc-500 group-open:hidden">
+                      Show
+                    </span>
+                  </summary>
+                <div className="space-y-6 border-t border-zinc-100 px-4 pb-6 pt-2">
                   {person.currentPosition || person.experience.length > 0 ? (
                     <ProfileSection title="Experience">
                       <ul className="space-y-4">
@@ -888,325 +959,68 @@ export default function ResearchStudioPage() {
                     </ProfileSection>
                   ) : null}
                 </div>
-
-                {/* Posts feed */}
-                <div>
-                  <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400">
-                    Posts
-                  </h3>
-                  {profileDetail.posts.length === 0 ? (
-                    <p className="text-sm text-zinc-500">
-                      No posts yet. Keep the extension signed in, or Re-scrape.
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-zinc-100">
-                      {profileDetail.posts.map((post) => {
-                        const media = (post.media || []).filter((m) => m.url || m.sourceUrl);
-                        const images = media.filter(
-                          (m) =>
-                            (m.kind || 'image') === 'image' ||
-                            m.kind === 'gif' ||
-                            /\.(jpe?g|png|gif|webp)/i.test(m.url || m.sourceUrl || ''),
-                        );
-                        const documents = media.filter((m) => m.kind === 'document');
-                        const videos = media.filter((m) => m.kind === 'video');
-                        const otherMedia = media.filter(
-                          (m) =>
-                            !images.includes(m) && !documents.includes(m) && !videos.includes(m),
-                        );
-                        const reactions =
-                          post.metrics.reactionBreakdown?.length
-                            ? post.metrics.reactionBreakdown
-                            : post.engagement?.reactions || [];
-                        const authorName =
-                          post.author?.name ||
-                          (typeof post.author?.publicIdentifier === 'string'
-                            ? post.author.publicIdentifier
-                            : null);
-                        return (
-                          <article key={post.id} className="py-5 first:pt-0">
-                            {post.headerText ? (
-                              <p className="mb-2 text-xs text-zinc-500">{post.headerText}</p>
-                            ) : null}
-                            {authorName || post.author?.headline ? (
-                              <div className="mb-2 flex items-center gap-2">
-                                {post.author?.avatarUrl ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img
-                                    src={post.author.avatarUrl}
-                                    alt=""
-                                    className="h-8 w-8 rounded-full object-cover"
-                                  />
-                                ) : null}
-                                <div className="min-w-0">
-                                  {authorName ? (
-                                    <p className="truncate text-sm font-medium text-zinc-900">
-                                      {post.author?.linkedinUrl ? (
-                                        <a
-                                          href={post.author.linkedinUrl}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="hover:text-brand-main"
-                                        >
-                                          {authorName}
-                                        </a>
-                                      ) : (
-                                        authorName
-                                      )}
-                                    </p>
-                                  ) : null}
-                                  {post.author?.headline ? (
-                                    <p className="truncate text-xs text-zinc-500">
-                                      {post.author.headline}
-                                    </p>
-                                  ) : null}
-                                </div>
-                              </div>
-                            ) : null}
-
-                            <p className="text-xs text-zinc-400">
-                              {post.publishedAt
-                                ? new Date(post.publishedAt).toLocaleDateString(undefined, {
-                                    year: 'numeric',
-                                    month: 'short',
-                                    day: 'numeric',
-                                  })
-                                : 'Unknown date'}
-                              {post.postedAgoText ? (
-                                <>
-                                  <span className="mx-1.5 text-zinc-300">·</span>
-                                  {post.postedAgoText}
-                                </>
-                              ) : null}
-                            </p>
-
-                            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-500">
-                              <span>{formatMetric(post.metrics.likes ?? post.metrics.reactions)} likes</span>
-                              <span>{formatMetric(post.metrics.comments)} comments</span>
-                              <span>
-                                {formatMetric(post.metrics.shares ?? post.metrics.reposts)} shares
-                              </span>
-                              {post.metrics.impressions != null ? (
-                                <span>{formatMetric(post.metrics.impressions)} impressions</span>
-                              ) : null}
-                            </div>
-
-                            {reactions.length > 0 ? (
-                              <div className="mt-2 flex flex-wrap gap-1.5">
-                                {reactions.map((r) => (
-                                  <span
-                                    key={`${post.id}-${r.type}`}
-                                    className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] text-zinc-600"
-                                  >
-                                    <span className="font-medium text-zinc-800">
-                                      {reactionLabel(r.type)}
-                                    </span>
-                                    {formatMetric(r.count)}
-                                  </span>
-                                ))}
-                              </div>
-                            ) : null}
-
-                            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">
-                              {post.bodyText || post.abstractSummary || (
-                                <span className="text-zinc-400">No text captured for this post.</span>
-                              )}
-                            </p>
-
-                            {post.contentAttributes && post.contentAttributes.length > 0 ? (
-                              <div className="mt-2 flex flex-wrap gap-1.5">
-                                {post.contentAttributes
-                                  .filter((a) => a.hyperlink || a.text || a.type)
-                                  .slice(0, 12)
-                                  .map((a, i) =>
-                                    a.hyperlink ? (
-                                      <a
-                                        key={i}
-                                        href={a.hyperlink}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="rounded border border-zinc-200 px-1.5 py-0.5 text-[11px] text-brand-main hover:underline"
-                                      >
-                                        {a.text || a.type || 'link'}
-                                      </a>
-                                    ) : (
-                                      <span
-                                        key={i}
-                                        className="rounded border border-zinc-200 px-1.5 py-0.5 text-[11px] text-zinc-500"
-                                      >
-                                        {a.text || a.type}
-                                      </span>
-                                    ),
-                                  )}
-                              </div>
-                            ) : null}
-
-                            {images.length ? (
-                              <div
-                                className={cn(
-                                  'mt-3 grid gap-2',
-                                  images.length === 1
-                                    ? 'grid-cols-1'
-                                    : images.length === 2
-                                      ? 'grid-cols-2'
-                                      : 'grid-cols-2 sm:grid-cols-3',
-                                )}
-                              >
-                                {images.map((m, i) => {
-                                  const src = m.url || m.sourceUrl!;
-                                  return (
-                                    <a
-                                      key={i}
-                                      href={src}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="block overflow-hidden rounded-md border border-zinc-200 bg-zinc-50"
-                                    >
-                                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                                      <img
-                                        src={src}
-                                        alt=""
-                                        className={cn(
-                                          'w-full object-cover',
-                                          images.length === 1 ? 'max-h-80' : 'h-36',
-                                        )}
-                                      />
-                                    </a>
-                                  );
-                                })}
-                              </div>
-                            ) : null}
-
-                            {videos.length ? (
-                              <div className="mt-3 space-y-2">
-                                {videos.map((m, i) => {
-                                  const src = m.url || m.sourceUrl!;
-                                  return (
-                                    <div
-                                      key={i}
-                                      className="overflow-hidden rounded-md border border-zinc-200 bg-black/5"
-                                    >
-                                      <video
-                                        src={src}
-                                        controls
-                                        className="max-h-72 w-full"
-                                        preload="metadata"
-                                      />
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            ) : null}
-
-                            {documents.length || otherMedia.length ? (
-                              <div className="mt-3 flex flex-wrap gap-2">
-                                {[...documents, ...otherMedia].map((m, i) => {
-                                  const src = m.url || m.sourceUrl!;
-                                  return (
-                                    <a
-                                      key={i}
-                                      href={src}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100"
-                                    >
-                                      <span className="font-medium capitalize">
-                                        {m.kind || 'media'}
-                                      </span>
-                                      <span className="max-w-[160px] truncate text-zinc-500">
-                                        {m.name || 'Open'}
-                                      </span>
-                                    </a>
-                                  );
-                                })}
-                              </div>
-                            ) : null}
-
-                            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
-                              {post.sourceUrl || post.shareLinkedinUrl ? (
-                                <a
-                                  href={post.sourceUrl || post.shareLinkedinUrl || '#'}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="font-medium text-zinc-500 hover:text-brand-main"
-                                >
-                                  View on LinkedIn
-                                </a>
-                              ) : null}
-                              {post.entityId ? (
-                                <span className="font-mono text-[10px] text-zinc-400">
-                                  id {post.entityId}
-                                </span>
-                              ) : null}
-                              {post.shareUrn ? (
-                                <span className="max-w-[220px] truncate font-mono text-[10px] text-zinc-400">
-                                  {post.shareUrn}
-                                </span>
-                              ) : null}
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                </details>
               </div>
             )}
           </section>
         </div>
       ) : (
-        <div className="rounded-lg border border-zinc-200 bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4">
-            <div>
-              <h2 className="text-sm font-semibold text-zinc-900">About you</h2>
-              <p className="text-xs text-zinc-500">
-                Markdown — name, voice, positioning, proof. Required for Connect.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="cursor-pointer rounded-md border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50">
-                Upload .md
-                <input
-                  type="file"
-                  accept=".md,text/markdown,text/plain"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const text = await file.text();
-                    setAboutMd(text);
-                    toast.success('MD loaded — save to store');
-                    e.target.value = '';
+        <div className="max-w-2xl py-6">
+          <div className="flex flex-col gap-4 rounded-lg border border-zinc-200 bg-white p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-semibold tracking-tight text-zinc-900">
+                  Your Positioning Context
+                </h2>
+                <p className="mt-1 text-sm leading-[22px] text-zinc-500">
+                  Markdown for name, voice, positioning, and proof — required for Connect.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <label className="cursor-pointer rounded-md border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50">
+                  Upload .md
+                  <input
+                    type="file"
+                    accept=".md,text/markdown,text/plain"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const text = await file.text();
+                      setAboutMd(text);
+                      toast.success('MD loaded — save to store');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className={btnPrimary}
+                  disabled={savingAbout}
+                  onClick={async () => {
+                    setSavingAbout(true);
+                    try {
+                      await saveStudioSelfMarkdown(aboutMd);
+                      toast.success('About you saved');
+                      await reload();
+                    } catch (err: any) {
+                      toast.error(err?.response?.data?.message || 'Save failed');
+                    } finally {
+                      setSavingAbout(false);
+                    }
                   }}
-                />
-              </label>
-              <button
-                type="button"
-                className={btnPrimary}
-                disabled={savingAbout}
-                onClick={async () => {
-                  setSavingAbout(true);
-                  try {
-                    await saveStudioSelfMarkdown(aboutMd);
-                    toast.success('About you saved');
-                    await reload();
-                  } catch (err: any) {
-                    toast.error(err?.response?.data?.message || 'Save failed');
-                  } finally {
-                    setSavingAbout(false);
-                  }
-                }}
-              >
-                {savingAbout ? 'Saving…' : 'Save'}
-              </button>
+                >
+                  {savingAbout ? 'Saving…' : 'Save'}
+                </button>
+              </div>
             </div>
+            <textarea
+              className="min-h-[420px] w-full resize-y rounded-md border border-zinc-200 bg-white px-4 py-3 font-mono text-[13px] leading-[22px] text-zinc-800 placeholder:text-zinc-400 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+              value={aboutMd}
+              onChange={(e) => setAboutMd(e.target.value)}
+              spellCheck={false}
+            />
           </div>
-          <textarea
-            className="min-h-[480px] w-full resize-y border-0 bg-transparent px-5 py-4 font-mono text-[13px] leading-[22px] text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:ring-0"
-            value={aboutMd}
-            onChange={(e) => setAboutMd(e.target.value)}
-            spellCheck={false}
-          />
         </div>
       )}
     </div>
