@@ -76,18 +76,57 @@ export type StudioProfileDetail = {
   };
   posts: Array<{
     id: string;
+    providerPostId?: string | null;
     sourceUrl: string | null;
     publishedAt: string | null;
     contentType: string | null;
     bodyText: string | null;
     abstractSummary: string | null;
-    media: Array<{ url?: string; sourceUrl?: string; kind?: string }>;
+    media: Array<{
+      url?: string;
+      sourceUrl?: string;
+      kind?: string;
+      name?: string;
+      mimeType?: string;
+      width?: number | null;
+      height?: number | null;
+    }>;
     metrics: {
       likes: number | null;
       comments: number | null;
       reposts: number | null;
+      shares?: number | null;
       impressions: number | null;
+      reactions?: number | null;
+      reactionBreakdown?: Array<{ type: string; count: number }>;
     };
+    engagement?: {
+      likes: number | null;
+      comments: number | null;
+      shares: number | null;
+      reactions: Array<{ type: string; count: number }>;
+    };
+    entityId?: string | null;
+    shareUrn?: string | null;
+    shareLinkedinUrl?: string | null;
+    postedAtTimestamp?: number | null;
+    postedAgoText?: string | null;
+    headerText?: string | null;
+    contentAttributes?: Array<{
+      start?: number | null;
+      length?: number | null;
+      type?: string | null;
+      hyperlink?: string | null;
+      text?: string | null;
+    }>;
+    author?: {
+      id?: string | null;
+      name?: string | null;
+      publicIdentifier?: string | null;
+      headline?: string | null;
+      linkedinUrl?: string | null;
+      avatarUrl?: string | null;
+    } | null;
   }>;
   postCount: number;
 };

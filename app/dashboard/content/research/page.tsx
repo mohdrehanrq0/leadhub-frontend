@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { btnOutline, btnPrimary } from '@/components/ui/styles';
@@ -58,29 +58,120 @@ function initials(name: string) {
   return `${parts[0]![0] || ''}${parts[1]![0] || ''}`.toUpperCase();
 }
 
+function asRecordArray(value: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object');
+}
+
+function asStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
+}
+
 function personFields(raw: Record<string, unknown> | undefined) {
   const p = raw || {};
   const str = (k: string) => {
     const v = p[k];
     return typeof v === 'string' && v.trim() ? v.trim() : null;
   };
+  const num = (k: string) => {
+    const v = p[k];
+    return typeof v === 'number' && Number.isFinite(v) ? v : null;
+  };
+  const bool = (k: string) => (typeof p[k] === 'boolean' ? (p[k] as boolean) : null);
   const displayName = str('displayName') || str('fullName') || str('name');
   const headline = str('headline') || str('bio');
   const location = str('location');
   const about = str('about') || str('summary') || str('bio');
   const avatarUrl = str('avatarUrl');
+  const followerCount = num('followerCount');
+  const connectionCount = str('connectionCount');
+  const followersText =
+    str('followersText') ||
+    (followerCount != null ? `${followerCount.toLocaleString()} followers` : null);
+  const connectionsText =
+    str('followingText') || (connectionCount ? `${connectionCount} connections` : null);
+  const experience = asRecordArray(p.experience);
+  const education = asRecordArray(p.education);
+  const licenses = asRecordArray(p.licenses);
+  const projects = asRecordArray(p.projects);
+  const volunteering = asRecordArray(p.volunteering);
+  const recommendations = asRecordArray(p.recommendations);
+  const honors = asRecordArray(p.honors);
+  const languages = asRecordArray(p.languages);
+  const featured = asRecordArray(p.featured);
+  const skills = asStringArray(p.skills);
+  const currentPosition =
+    p.currentPosition && typeof p.currentPosition === 'object'
+      ? (p.currentPosition as Record<string, unknown>)
+      : null;
+
   return {
     displayName,
+    firstName: str('firstName'),
+    lastName: str('lastName'),
     headline,
     location,
     about,
     avatarUrl,
+    coverPictureUrl: str('coverPictureUrl'),
     handle: str('handle') || str('publicIdentifier'),
     website: str('website'),
-    followersText: str('followersText'),
-    followingText: str('followingText'),
-    hasAny: Boolean(displayName || headline || location || about || avatarUrl),
+    industry: str('industry'),
+    connectionDegree: str('connectionDegree'),
+    relationshipCta: str('relationshipCta'),
+    premium: bool('premium'),
+    verified: bool('verified'),
+    creator: bool('creator'),
+    followersText,
+    connectionsText,
+    currentPosition,
+    experience,
+    education,
+    licenses,
+    projects,
+    volunteering,
+    recommendations,
+    honors,
+    languages,
+    featured,
+    skills,
+    hasAny: Boolean(
+      displayName ||
+        headline ||
+        location ||
+        about ||
+        avatarUrl ||
+        experience.length ||
+        education.length ||
+        skills.length,
+    ),
   };
+}
+
+function fieldStr(row: Record<string, unknown>, ...keys: string[]) {
+  for (const key of keys) {
+    const v = row[key];
+    if (typeof v === 'string' && v.trim()) return v.trim();
+  }
+  return null;
+}
+
+function ProfileSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="border-b border-zinc-100 pb-6">
+      <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400">
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
 }
 
 function formatMetric(n: number | null | undefined) {
@@ -88,6 +179,19 @@ function formatMetric(n: number | null | undefined) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
   return String(n);
+}
+
+const REACTION_LABELS: Record<string, string> = {
+  LIKE: 'Like',
+  PRAISE: 'Celebrate',
+  EMPATHY: 'Love',
+  APPRECIATION: 'Support',
+  INTEREST: 'Insightful',
+  ENTERTAINMENT: 'Funny',
+};
+
+function reactionLabel(type: string) {
+  return REACTION_LABELS[type.toUpperCase()] || type;
 }
 
 export default function ResearchStudioPage() {
@@ -398,53 +502,322 @@ export default function ResearchStudioPage() {
                   </button>
                 </header>
 
-                {/* Readable person card */}
-                <div className="flex gap-4 border-b border-zinc-100 pb-6">
-                  {person.avatarUrl ? (
+                {/* Full profile card */}
+                <div className="space-y-6 border-b border-zinc-100 pb-6">
+                  {person.coverPictureUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={person.avatarUrl}
+                      src={person.coverPictureUrl}
                       alt=""
-                      className="h-14 w-14 shrink-0 rounded-full object-cover"
+                      className="h-28 w-full rounded-lg object-cover"
                     />
-                  ) : (
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-600">
-                      {initials(
-                        person.displayName || profileDetail.profile.displayName,
-                      )}
-                    </span>
-                  )}
-                  <div className="min-w-0 space-y-1">
-                    {person.headline ? (
-                      <p className="text-sm font-medium text-zinc-800">{person.headline}</p>
-                    ) : null}
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-zinc-500">
-                      {person.location ? <span>{person.location}</span> : null}
-                      {person.handle ? <span>@{person.handle}</span> : null}
-                      {person.followersText ? <span>{person.followersText}</span> : null}
-                      {person.followingText ? <span>{person.followingText}</span> : null}
+                  ) : null}
+                  <div className="flex gap-4">
+                    {person.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={person.avatarUrl}
+                        alt=""
+                        className="h-16 w-16 shrink-0 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-600">
+                        {initials(
+                          person.displayName || profileDetail.profile.displayName,
+                        )}
+                      </span>
+                    )}
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {person.premium ? (
+                          <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                            Premium
+                          </span>
+                        ) : null}
+                        {person.verified ? (
+                          <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-medium text-sky-800">
+                            Verified
+                          </span>
+                        ) : null}
+                        {person.creator ? (
+                          <span className="rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-800">
+                            Creator
+                          </span>
+                        ) : null}
+                        {person.connectionDegree ? (
+                          <span className="text-xs text-zinc-500">{person.connectionDegree}</span>
+                        ) : null}
+                      </div>
+                      {person.headline ? (
+                        <p className="text-sm font-medium text-zinc-800">{person.headline}</p>
+                      ) : null}
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-zinc-500">
+                        {person.location ? <span>{person.location}</span> : null}
+                        {person.industry ? <span>{person.industry}</span> : null}
+                        {person.handle ? <span>@{person.handle}</span> : null}
+                        {person.followersText ? <span>{person.followersText}</span> : null}
+                        {person.connectionsText ? <span>{person.connectionsText}</span> : null}
+                      </div>
+                      {person.relationshipCta ? (
+                        <p className="text-xs text-zinc-500">{person.relationshipCta}</p>
+                      ) : null}
+                      {!person.hasAny ? (
+                        <p className="text-sm text-zinc-400">
+                          Person details will appear after the next successful scrape.
+                        </p>
+                      ) : null}
+                      {person.website ? (
+                        <a
+                          href={person.website}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-block text-xs text-brand-main hover:underline"
+                        >
+                          {person.website}
+                        </a>
+                      ) : null}
                     </div>
-                    {person.about && person.about !== person.headline ? (
-                      <p className="pt-1 text-sm leading-relaxed text-zinc-600 line-clamp-4">
+                  </div>
+
+                  {person.about && person.about !== person.headline ? (
+                    <ProfileSection title="About">
+                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-700">
                         {person.about}
                       </p>
-                    ) : null}
-                    {!person.hasAny ? (
-                      <p className="text-sm text-zinc-400">
-                        Person details will appear after the next successful scrape.
-                      </p>
-                    ) : null}
-                    {person.website ? (
-                      <a
-                        href={person.website}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-block text-xs text-brand-main hover:underline"
-                      >
-                        {person.website}
-                      </a>
-                    ) : null}
-                  </div>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.currentPosition || person.experience.length > 0 ? (
+                    <ProfileSection title="Experience">
+                      <ul className="space-y-4">
+                        {(person.currentPosition
+                          ? [person.currentPosition, ...person.experience]
+                          : person.experience
+                        )
+                          .filter((row, i, arr) => {
+                            const key = `${fieldStr(row, 'title')}|${fieldStr(row, 'company')}|${fieldStr(row, 'dateRange')}`;
+                            return arr.findIndex(
+                              (r) =>
+                                `${fieldStr(r, 'title')}|${fieldStr(r, 'company')}|${fieldStr(r, 'dateRange')}` ===
+                                key,
+                            ) === i;
+                          })
+                          .map((row, i) => (
+                            <li key={i} className="text-sm">
+                              <p className="font-medium text-zinc-900">
+                                {fieldStr(row, 'title') || 'Role'}
+                                {fieldStr(row, 'company') ? (
+                                  <span className="font-normal text-zinc-600">
+                                    {' '}
+                                    · {fieldStr(row, 'company')}
+                                  </span>
+                                ) : null}
+                              </p>
+                              <p className="text-xs text-zinc-500">
+                                {[
+                                  fieldStr(row, 'dateRange'),
+                                  fieldStr(row, 'location'),
+                                  fieldStr(row, 'employmentType'),
+                                  fieldStr(row, 'workplaceType'),
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                              {fieldStr(row, 'description') ? (
+                                <p className="mt-1 whitespace-pre-wrap text-zinc-600 line-clamp-6">
+                                  {fieldStr(row, 'description')}
+                                </p>
+                              ) : null}
+                            </li>
+                          ))}
+                      </ul>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.education.length > 0 ? (
+                    <ProfileSection title="Education">
+                      <ul className="space-y-3">
+                        {person.education.map((row, i) => (
+                          <li key={i} className="text-sm">
+                            <p className="font-medium text-zinc-900">
+                              {fieldStr(row, 'school') || 'School'}
+                            </p>
+                            <p className="text-zinc-600">
+                              {[fieldStr(row, 'degree'), fieldStr(row, 'grade')]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </p>
+                            {fieldStr(row, 'dateRange') ? (
+                              <p className="text-xs text-zinc-500">{fieldStr(row, 'dateRange')}</p>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.skills.length > 0 ? (
+                    <ProfileSection title="Skills">
+                      <div className="flex flex-wrap gap-1.5">
+                        {person.skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs text-zinc-700"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.licenses.length > 0 ? (
+                    <ProfileSection title="Licenses & certifications">
+                      <ul className="space-y-2 text-sm">
+                        {person.licenses.map((row, i) => (
+                          <li key={i}>
+                            <p className="font-medium text-zinc-900">
+                              {fieldStr(row, 'name') || 'Certification'}
+                            </p>
+                            <p className="text-xs text-zinc-500">
+                              {[fieldStr(row, 'issuer'), fieldStr(row, 'issued'), fieldStr(row, 'expires')]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.projects.length > 0 ? (
+                    <ProfileSection title="Projects">
+                      <ul className="space-y-3 text-sm">
+                        {person.projects.map((row, i) => (
+                          <li key={i}>
+                            <p className="font-medium text-zinc-900">
+                              {fieldStr(row, 'name', 'title') || 'Project'}
+                            </p>
+                            {fieldStr(row, 'dateRange') ? (
+                              <p className="text-xs text-zinc-500">{fieldStr(row, 'dateRange')}</p>
+                            ) : null}
+                            {fieldStr(row, 'description') ? (
+                              <p className="mt-1 text-zinc-600 line-clamp-4">
+                                {fieldStr(row, 'description')}
+                              </p>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.volunteering.length > 0 ? (
+                    <ProfileSection title="Volunteering">
+                      <ul className="space-y-2 text-sm">
+                        {person.volunteering.map((row, i) => (
+                          <li key={i}>
+                            <p className="font-medium text-zinc-900">
+                              {fieldStr(row, 'role') || 'Volunteer'}
+                              {fieldStr(row, 'organization') ? (
+                                <span className="font-normal text-zinc-600">
+                                  {' '}
+                                  · {fieldStr(row, 'organization')}
+                                </span>
+                              ) : null}
+                            </p>
+                            <p className="text-xs text-zinc-500">
+                              {[fieldStr(row, 'dateRange'), fieldStr(row, 'cause')]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.recommendations.length > 0 ? (
+                    <ProfileSection title="Recommendations">
+                      <ul className="space-y-4 text-sm">
+                        {person.recommendations.map((row, i) => (
+                          <li key={i}>
+                            <p className="font-medium text-zinc-900">
+                              {fieldStr(row, 'givenBy', 'authorName') || 'Recommendation'}
+                            </p>
+                            {fieldStr(row, 'givenByHeadline', 'authorHeadline') ? (
+                              <p className="text-xs text-zinc-500">
+                                {fieldStr(row, 'givenByHeadline', 'authorHeadline')}
+                              </p>
+                            ) : null}
+                            {fieldStr(row, 'description', 'text') ? (
+                              <p className="mt-1 whitespace-pre-wrap text-zinc-600 line-clamp-5">
+                                {fieldStr(row, 'description', 'text')}
+                              </p>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.honors.length > 0 ? (
+                    <ProfileSection title="Honors & awards">
+                      <ul className="space-y-2 text-sm">
+                        {person.honors.map((row, i) => (
+                          <li key={i}>
+                            <p className="font-medium text-zinc-900">
+                              {fieldStr(row, 'title') || 'Award'}
+                            </p>
+                            <p className="text-xs text-zinc-500">
+                              {[fieldStr(row, 'issuedBy', 'issuer'), fieldStr(row, 'issuedAt', 'issuedOn')]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.languages.length > 0 ? (
+                    <ProfileSection title="Languages">
+                      <ul className="space-y-1 text-sm text-zinc-700">
+                        {person.languages.map((row, i) => (
+                          <li key={i}>
+                            {fieldStr(row, 'name') || 'Language'}
+                            {fieldStr(row, 'proficiency')
+                              ? ` · ${fieldStr(row, 'proficiency')}`
+                              : ''}
+                          </li>
+                        ))}
+                      </ul>
+                    </ProfileSection>
+                  ) : null}
+
+                  {person.featured.length > 0 ? (
+                    <ProfileSection title="Featured">
+                      <ul className="space-y-2 text-sm">
+                        {person.featured.map((row, i) => (
+                          <li key={i}>
+                            <p className="font-medium text-zinc-900">
+                              {fieldStr(row, 'title') || fieldStr(row, 'type') || 'Featured'}
+                            </p>
+                            {fieldStr(row, 'url') ? (
+                              <a
+                                href={fieldStr(row, 'url')!}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-xs text-brand-main hover:underline"
+                              >
+                                Open
+                              </a>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    </ProfileSection>
+                  ) : null}
                 </div>
 
                 {/* Posts feed */}
@@ -460,8 +833,68 @@ export default function ResearchStudioPage() {
                     <div className="divide-y divide-zinc-100">
                       {profileDetail.posts.map((post) => {
                         const media = (post.media || []).filter((m) => m.url || m.sourceUrl);
+                        const images = media.filter(
+                          (m) =>
+                            (m.kind || 'image') === 'image' ||
+                            m.kind === 'gif' ||
+                            /\.(jpe?g|png|gif|webp)/i.test(m.url || m.sourceUrl || ''),
+                        );
+                        const documents = media.filter((m) => m.kind === 'document');
+                        const videos = media.filter((m) => m.kind === 'video');
+                        const otherMedia = media.filter(
+                          (m) =>
+                            !images.includes(m) && !documents.includes(m) && !videos.includes(m),
+                        );
+                        const reactions =
+                          post.metrics.reactionBreakdown?.length
+                            ? post.metrics.reactionBreakdown
+                            : post.engagement?.reactions || [];
+                        const authorName =
+                          post.author?.name ||
+                          (typeof post.author?.publicIdentifier === 'string'
+                            ? post.author.publicIdentifier
+                            : null);
                         return (
                           <article key={post.id} className="py-5 first:pt-0">
+                            {post.headerText ? (
+                              <p className="mb-2 text-xs text-zinc-500">{post.headerText}</p>
+                            ) : null}
+                            {authorName || post.author?.headline ? (
+                              <div className="mb-2 flex items-center gap-2">
+                                {post.author?.avatarUrl ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={post.author.avatarUrl}
+                                    alt=""
+                                    className="h-8 w-8 rounded-full object-cover"
+                                  />
+                                ) : null}
+                                <div className="min-w-0">
+                                  {authorName ? (
+                                    <p className="truncate text-sm font-medium text-zinc-900">
+                                      {post.author?.linkedinUrl ? (
+                                        <a
+                                          href={post.author.linkedinUrl}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="hover:text-brand-main"
+                                        >
+                                          {authorName}
+                                        </a>
+                                      ) : (
+                                        authorName
+                                      )}
+                                    </p>
+                                  ) : null}
+                                  {post.author?.headline ? (
+                                    <p className="truncate text-xs text-zinc-500">
+                                      {post.author.headline}
+                                    </p>
+                                  ) : null}
+                                </div>
+                              </div>
+                            ) : null}
+
                             <p className="text-xs text-zinc-400">
                               {post.publishedAt
                                 ? new Date(post.publishedAt).toLocaleDateString(undefined, {
@@ -470,65 +903,178 @@ export default function ResearchStudioPage() {
                                     day: 'numeric',
                                   })
                                 : 'Unknown date'}
-                              <span className="mx-1.5 text-zinc-300">·</span>
-                              {formatMetric(post.metrics.likes)} likes
-                              <span className="mx-1.5 text-zinc-300">·</span>
-                              {formatMetric(post.metrics.comments)} comments
-                              <span className="mx-1.5 text-zinc-300">·</span>
-                              {formatMetric(post.metrics.reposts)} shares
+                              {post.postedAgoText ? (
+                                <>
+                                  <span className="mx-1.5 text-zinc-300">·</span>
+                                  {post.postedAgoText}
+                                </>
+                              ) : null}
                             </p>
-                            <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">
+
+                            <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-500">
+                              <span>{formatMetric(post.metrics.likes ?? post.metrics.reactions)} likes</span>
+                              <span>{formatMetric(post.metrics.comments)} comments</span>
+                              <span>
+                                {formatMetric(post.metrics.shares ?? post.metrics.reposts)} shares
+                              </span>
+                              {post.metrics.impressions != null ? (
+                                <span>{formatMetric(post.metrics.impressions)} impressions</span>
+                              ) : null}
+                            </div>
+
+                            {reactions.length > 0 ? (
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {reactions.map((r) => (
+                                  <span
+                                    key={`${post.id}-${r.type}`}
+                                    className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] text-zinc-600"
+                                  >
+                                    <span className="font-medium text-zinc-800">
+                                      {reactionLabel(r.type)}
+                                    </span>
+                                    {formatMetric(r.count)}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : null}
+
+                            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">
                               {post.bodyText || post.abstractSummary || (
                                 <span className="text-zinc-400">No text captured for this post.</span>
                               )}
                             </p>
-                            {media.length ? (
-                              <div className="mt-3 flex flex-wrap gap-2">
-                                {media.slice(0, 4).map((m, i) => {
+
+                            {post.contentAttributes && post.contentAttributes.length > 0 ? (
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {post.contentAttributes
+                                  .filter((a) => a.hyperlink || a.text || a.type)
+                                  .slice(0, 12)
+                                  .map((a, i) =>
+                                    a.hyperlink ? (
+                                      <a
+                                        key={i}
+                                        href={a.hyperlink}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="rounded border border-zinc-200 px-1.5 py-0.5 text-[11px] text-brand-main hover:underline"
+                                      >
+                                        {a.text || a.type || 'link'}
+                                      </a>
+                                    ) : (
+                                      <span
+                                        key={i}
+                                        className="rounded border border-zinc-200 px-1.5 py-0.5 text-[11px] text-zinc-500"
+                                      >
+                                        {a.text || a.type}
+                                      </span>
+                                    ),
+                                  )}
+                              </div>
+                            ) : null}
+
+                            {images.length ? (
+                              <div
+                                className={cn(
+                                  'mt-3 grid gap-2',
+                                  images.length === 1
+                                    ? 'grid-cols-1'
+                                    : images.length === 2
+                                      ? 'grid-cols-2'
+                                      : 'grid-cols-2 sm:grid-cols-3',
+                                )}
+                              >
+                                {images.map((m, i) => {
                                   const src = m.url || m.sourceUrl!;
-                                  const isImage =
-                                    (m.kind || 'image') === 'image' ||
-                                    (m.kind || '') === 'gif' ||
-                                    /\.(jpe?g|png|gif|webp)/i.test(src);
-                                  return isImage ? (
+                                  return (
                                     <a
                                       key={i}
                                       href={src}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="block overflow-hidden rounded-md border border-zinc-200"
+                                      className="block overflow-hidden rounded-md border border-zinc-200 bg-zinc-50"
                                     >
                                       {/* eslint-disable-next-line @next/next/no-img-element */}
                                       <img
                                         src={src}
                                         alt=""
-                                        className="h-20 w-28 object-cover"
+                                        className={cn(
+                                          'w-full object-cover',
+                                          images.length === 1 ? 'max-h-80' : 'h-36',
+                                        )}
                                       />
-                                    </a>
-                                  ) : (
-                                    <a
-                                      key={i}
-                                      href={src}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-50"
-                                    >
-                                      {m.kind || 'media'}
                                     </a>
                                   );
                                 })}
                               </div>
                             ) : null}
-                            {post.sourceUrl ? (
-                              <a
-                                href={post.sourceUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="mt-2 inline-block text-xs font-medium text-zinc-500 hover:text-brand-main"
-                              >
-                                View source
-                              </a>
+
+                            {videos.length ? (
+                              <div className="mt-3 space-y-2">
+                                {videos.map((m, i) => {
+                                  const src = m.url || m.sourceUrl!;
+                                  return (
+                                    <div
+                                      key={i}
+                                      className="overflow-hidden rounded-md border border-zinc-200 bg-black/5"
+                                    >
+                                      <video
+                                        src={src}
+                                        controls
+                                        className="max-h-72 w-full"
+                                        preload="metadata"
+                                      />
+                                    </div>
+                                  );
+                                })}
+                              </div>
                             ) : null}
+
+                            {documents.length || otherMedia.length ? (
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {[...documents, ...otherMedia].map((m, i) => {
+                                  const src = m.url || m.sourceUrl!;
+                                  return (
+                                    <a
+                                      key={i}
+                                      href={src}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-700 hover:bg-zinc-100"
+                                    >
+                                      <span className="font-medium capitalize">
+                                        {m.kind || 'media'}
+                                      </span>
+                                      <span className="max-w-[160px] truncate text-zinc-500">
+                                        {m.name || 'Open'}
+                                      </span>
+                                    </a>
+                                  );
+                                })}
+                              </div>
+                            ) : null}
+
+                            <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
+                              {post.sourceUrl || post.shareLinkedinUrl ? (
+                                <a
+                                  href={post.sourceUrl || post.shareLinkedinUrl || '#'}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="font-medium text-zinc-500 hover:text-brand-main"
+                                >
+                                  View on LinkedIn
+                                </a>
+                              ) : null}
+                              {post.entityId ? (
+                                <span className="font-mono text-[10px] text-zinc-400">
+                                  id {post.entityId}
+                                </span>
+                              ) : null}
+                              {post.shareUrn ? (
+                                <span className="max-w-[220px] truncate font-mono text-[10px] text-zinc-400">
+                                  {post.shareUrn}
+                                </span>
+                              ) : null}
+                            </div>
                           </article>
                         );
                       })}
