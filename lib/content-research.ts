@@ -18,6 +18,9 @@ export type ResearchProject = {
   selfMarkdown?: string | null;
   selfMarkdownUpdatedAt?: string | null;
   settings?: Record<string, unknown>;
+  /** Project-level engagement gates (also mirrored in settings). */
+  minLikes?: number;
+  minComments?: number;
   profiles?: ReferenceProfile[];
   readiness?: {
     readinessState: string;
@@ -182,6 +185,14 @@ export async function syncProfile(projectId: string, profileId: string) {
     `/api/content-research/research-projects/${projectId}/profiles/${profileId}/sync`,
   );
   return data.data;
+}
+
+export async function updateEngagementFilters(
+  projectId: string,
+  body: { minLikes: number; minComments: number },
+) {
+  const { data } = await api.patch(`/api/content-research/research-projects/${projectId}`, body);
+  return data.data as ResearchProject & { pruned?: { deleted: number } };
 }
 
 export async function refreshResearch(projectId: string, force = false) {

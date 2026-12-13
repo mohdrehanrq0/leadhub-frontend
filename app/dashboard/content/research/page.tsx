@@ -15,6 +15,7 @@ import {
   pasteProfile,
   saveStudioSelfMarkdown,
   syncProfile,
+  updateEngagementFilters,
   type ResearchProject,
   type StudioProfileDetail,
   type StudioReadiness,
@@ -206,10 +207,15 @@ export default function ResearchStudioPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [aboutMd, setAboutMd] = useState(DEFAULT_ABOUT_MD);
   const [savingAbout, setSavingAbout] = useState(false);
+  const [minLikes, setMinLikes] = useState(0);
+  const [minComments, setMinComments] = useState(0);
+  const [savingFilters, setSavingFilters] = useState(false);
 
   const reload = useCallback(async () => {
     const s = await getResearchStudio();
     setStudio(s);
+    setMinLikes(Number(s.minLikes ?? s.settings?.minLikes ?? 0) || 0);
+    setMinComments(Number(s.minComments ?? s.settings?.minComments ?? 0) || 0);
     setAboutMd(s.selfMarkdown?.trim() ? s.selfMarkdown : DEFAULT_ABOUT_MD);
     const r = await getStudioReadiness();
     setReadiness(r);
@@ -401,6 +407,69 @@ export default function ResearchStudioPage() {
                 {adding ? '…' : 'Add'}
               </button>
             </form>
+
+            <div className="space-y-2 border-b border-zinc-200 p-3">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">
+                Engagement filter
+              </p>
+              <p className="text-[11px] leading-snug text-zinc-500">
+                Keep posts with at least this many likes and comments. Saving removes posts below the bar.
+              </p>
+              <div className="flex gap-2">
+                <label className="min-w-0 flex-1">
+                  <span className="mb-1 block text-[11px] text-zinc-500">Min likes</span>
+                  <input
+                    type="number"
+                    min={0}
+                    className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                    value={minLikes}
+                    onChange={(e) => setMinLikes(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                  />
+                </label>
+                <label className="min-w-0 flex-1">
+                  <span className="mb-1 block text-[11px] text-zinc-500">Min comments</span>
+                  <input
+                    type="number"
+                    min={0}
+                    className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                    value={minComments}
+                    onChange={(e) =>
+                      setMinComments(Math.max(0, Math.floor(Number(e.target.value) || 0)))
+                    }
+                  />
+                </label>
+              </div>
+              <button
+                type="button"
+                disabled={savingFilters}
+                className={cn(btnOutline, 'w-full px-3 py-1.5 text-xs')}
+                onClick={async () => {
+                  setSavingFilters(true);
+                  try {
+                    const data = await updateEngagementFilters(studio.id, {
+                      minLikes,
+                      minComments,
+                    });
+                    const deleted = data.pruned?.deleted ?? 0;
+                    toast.success(
+                      deleted > 0
+                        ? `Filters saved — removed ${deleted} post${deleted === 1 ? '' : 's'}`
+                        : 'Filters saved',
+                    );
+                    await reload();
+                    if (selectedProfileId) {
+                      setProfileDetail(await getStudioProfileDetail(selectedProfileId));
+                    }
+                  } catch (err: any) {
+                    toast.error(err?.response?.data?.message || 'Failed to save filters');
+                  } finally {
+                    setSavingFilters(false);
+                  }
+                }}
+              >
+                {savingFilters ? 'Saving…' : 'Apply filters'}
+              </button>
+            </div>
 
             <ul className="max-h-[min(70vh,640px)] overflow-y-auto">
               {profiles.length === 0 ? (
