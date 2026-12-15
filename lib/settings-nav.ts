@@ -1,6 +1,5 @@
 import {
   IconBook,
-  IconBuilding,
   IconBuildingSkyscraper,
   IconCode,
   IconKey,
@@ -25,13 +24,6 @@ export type SettingsNavItem = {
 };
 
 const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
-  {
-    name: 'Workspace',
-    href: '/dashboard/settings/workspace',
-    icon: IconBuilding,
-    description: 'Create and manage workspaces. Each workspace has its own leads, credits, and saved profiles.',
-    enabled: true,
-  },
   {
     name: 'Company Profile',
     href: '/dashboard/settings/company',
@@ -108,7 +100,7 @@ export const SETTINGS_NAV: SettingsNavItem[] = ALL_SETTINGS_NAV.filter((item) =>
   ({ enabled: _enabled, ...item }) => item,
 );
 
-export const SETTINGS_DEFAULT_HREF = SETTINGS_NAV[0]?.href ?? '/dashboard/settings/workspace';
+export const SETTINGS_DEFAULT_HREF = SETTINGS_NAV[0]?.href ?? '/dashboard/settings/company';
 
 export function isSettingsPath(pathname: string): boolean {
   return pathname === '/dashboard/settings' || pathname.startsWith('/dashboard/settings/');
@@ -127,8 +119,8 @@ export function getActiveSettingsItem(pathname: string): SettingsNavItem {
     SETTINGS_NAV[0] ?? {
       name: 'Settings',
       href: SETTINGS_DEFAULT_HREF,
-      icon: IconBuilding,
-      description: 'Manage your LeadHub workspace and account.',
+      icon: IconBuildingSkyscraper,
+      description: 'Manage your LeadHub account.',
     }
   );
 }

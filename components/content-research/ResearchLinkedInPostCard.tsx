@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import type { StudioProfileDetail } from '@/lib/content-research';
+import { normalizeLinkedInMediaUrl } from '@/lib/linkedin-media-url';
 
 type ContentAttr = NonNullable<StudioProfileDetail['posts'][0]['contentAttributes']>[number];
 
@@ -15,24 +16,19 @@ type AuthorView = {
   linkedinUrl: string | null;
 };
 
-function formatRelativePostTime(publishedAt: string | null | undefined): string | null {
+/** e.g. "Dec 14, 2026, 4:49 PM" — absolute date + 12-hour time. */
+function formatAbsolutePostTime(publishedAt: string | null | undefined): string | null {
   if (!publishedAt) return null;
-  const t = Date.parse(publishedAt);
-  if (!Number.isFinite(t)) return null;
-  const sec = Math.max(0, Math.floor((Date.now() - t) / 1000));
-  if (sec < 60) return 'Just now';
-  const min = Math.floor(sec / 60);
-  if (min < 60) return `${min}m`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h`;
-  const day = Math.floor(hr / 24);
-  if (day < 7) return `${day}d`;
-  if (day < 28) return `${Math.floor(day / 7)}w`;
+  const d = new Date(publishedAt);
+  if (Number.isNaN(d.getTime())) return null;
   try {
-    return new Date(publishedAt).toLocaleDateString(undefined, {
+    return d.toLocaleString(undefined, {
       month: 'short',
       day: 'numeric',
-      year: new Date(publishedAt).getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
     });
   } catch {
     return null;
@@ -164,11 +160,12 @@ function CdnImage({
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  if (failed || !src) return null;
+  const fixed = normalizeLinkedInMediaUrl(src) || src;
+  if (failed || !fixed) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={fixed}
       alt={alt || ''}
       referrerPolicy="no-referrer"
       className={className}
@@ -184,15 +181,26 @@ export function resolvePostAuthor(
 ): AuthorView {
   return {
     name: (() => {
-      const junk = (s: string | null | undefined) =>
-        !s?.trim() || /^(feed post|all activity|posts|recent activity|linkedin)$/i.test(s.trim());
+      const junk = (s: string | null | undefined) => {
+        const t = (s || '').trim();
+        if (!t) return true;
+        if (/^(feed post|all activity|posts|recent activity|linkedin|linkedin profile)$/i.test(t))
+          return true;
+        if (!/\s/.test(t) && t.length > 18) return true;
+        if (/^[a-z0-9]+(?:\s+[a-z0-9]+)+$/.test(t) && t === t.toLowerCase()) return true;
+        return false;
+      };
       if (!junk(post.author?.name)) return post.author!.name!;
       if (!junk(person.displayName)) return person.displayName!;
       if (!junk(profile.displayName)) return profile.displayName;
       return post.author?.name || person.displayName || profile.displayName || null;
     })(),
     headline: post.author?.headline || person.headline || null,
-    avatarUrl: post.author?.avatarUrl || person.avatarUrl || null,
+    avatarUrl:
+      normalizeLinkedInMediaUrl(post.author?.avatarUrl || person.avatarUrl) ||
+      post.author?.avatarUrl ||
+      person.avatarUrl ||
+      null,
     linkedinUrl: post.author?.linkedinUrl || profile.profileUrl || null,
   };
 }
@@ -200,14 +208,29 @@ export function resolvePostAuthor(
 export type ResearchLinkedInPostCardProps = {
   post: ResearchPostView;
   author: AuthorView;
+  /** LinkedIn vs X — drives selected-post colors. */
+  platform?: string | null;
   defaultExpanded?: boolean;
+  selectable?: boolean;
+  selected?: boolean;
+  onSelectedChange?: (selected: boolean) => void;
 };
+
+function isXPlatform(platform: string | null | undefined): boolean {
+  const p = (platform || '').toLowerCase();
+  return p === 'x' || p === 'twitter';
+}
 
 export function ResearchLinkedInPostCard({
   post,
   author,
+  platform,
   defaultExpanded = false,
+  selectable = false,
+  selected = false,
+  onSelectedChange,
 }: ResearchLinkedInPostCardProps) {
+  const xProfile = isXPlatform(platform);
   const [expanded, setExpanded] = useState(defaultExpanded);
 
   const bodyRaw = post.bodyText || post.abstractSummary || '';
@@ -230,15 +253,38 @@ export function ResearchLinkedInPostCard({
   const comments = post.metrics.comments;
   const reposts = post.metrics.shares ?? post.metrics.reposts;
 
-  const timeLabel = useMemo(() => {
-    if (post.postedAgoText?.trim()) return post.postedAgoText.trim();
-    return formatRelativePostTime(post.publishedAt);
-  }, [post.postedAgoText, post.publishedAt]);
+  const resolvedPublishedAt = useMemo(() => {
+    if (post.publishedAt) return post.publishedAt;
+    if (typeof post.postedAtTimestamp === 'number' && Number.isFinite(post.postedAtTimestamp)) {
+      const ms =
+        post.postedAtTimestamp > 1e11 ? post.postedAtTimestamp : post.postedAtTimestamp * 1000;
+      try {
+        return new Date(ms).toISOString();
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }, [post.publishedAt, post.postedAtTimestamp]);
+
+  const timeLabel = useMemo(
+    () => formatAbsolutePostTime(resolvedPublishedAt),
+    [resolvedPublishedAt],
+  );
 
   const postUrl = post.sourceUrl || post.shareLinkedinUrl || null;
 
   return (
-    <article className="overflow-hidden bg-white">
+    <article
+      className={cn(
+        'overflow-hidden bg-white transition-colors',
+        selectable &&
+          selected &&
+          (xProfile
+            ? 'bg-zinc-900/[0.05] ring-1 ring-inset ring-zinc-900/20'
+            : 'bg-[#0a66c2]/[0.05] ring-1 ring-inset ring-[#0a66c2]/25'),
+      )}
+    >
       {post.headerText ? (
         <p className="border-b border-zinc-100 bg-zinc-50 px-4 py-2 text-xs text-zinc-600">
           {post.headerText}
@@ -246,6 +292,22 @@ export function ResearchLinkedInPostCard({
       ) : null}
 
       <header className="flex items-start gap-3 p-4 pb-2">
+        {selectable ? (
+          <label className="mt-1 flex shrink-0 cursor-pointer items-center">
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={(e) => onSelectedChange?.(e.target.checked)}
+              className={cn(
+                'h-4 w-4 rounded focus:ring-offset-0',
+                xProfile
+                  ? 'border-zinc-400 text-zinc-900 focus:ring-zinc-900/25'
+                  : 'border-zinc-300 text-[#0a66c2] focus:ring-[#0a66c2]/30',
+              )}
+              aria-label="Select post"
+            />
+          </label>
+        ) : null}
         <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-zinc-100">
           <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-zinc-600">
             {(author.name || '?').slice(0, 2).toUpperCase()}
@@ -255,6 +317,18 @@ export function ResearchLinkedInPostCard({
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
+          <div className="mb-0.5 flex flex-wrap items-center gap-2">
+            <span
+              className={cn(
+                'rounded px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide',
+                xProfile
+                  ? 'bg-zinc-900 text-white'
+                  : 'bg-[#0a66c2]/10 text-[#0a66c2]',
+              )}
+            >
+              {xProfile ? 'X' : 'LinkedIn'}
+            </span>
+          </div>
           {author.name ? (
             <p className="truncate text-sm font-semibold leading-snug text-zinc-900">
               {author.linkedinUrl ? (
@@ -262,7 +336,10 @@ export function ResearchLinkedInPostCard({
                   href={author.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#0a66c2] hover:underline"
+                  className={cn(
+                    'hover:underline',
+                    xProfile ? 'hover:text-zinc-700' : 'hover:text-[#0a66c2]',
+                  )}
                 >
                   {author.name}
                 </a>
@@ -276,22 +353,14 @@ export function ResearchLinkedInPostCard({
           ) : null}
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-zinc-500">
             {timeLabel ? (
-              <time dateTime={post.publishedAt || undefined}>{timeLabel}</time>
-            ) : post.publishedAt ? (
-              <time dateTime={post.publishedAt}>
-                {new Date(post.publishedAt).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
-              </time>
+              <time dateTime={resolvedPublishedAt || undefined}>{timeLabel}</time>
             ) : (
               <span>Unknown date</span>
             )}
             <span className="text-zinc-300">·</span>
             <span>
-              {formatMetric(likes)} likes · {formatMetric(comments)} comments · {formatMetric(reposts)}{' '}
-              shares
+              {formatMetric(likes)} likes · {formatMetric(comments)} comments ·{' '}
+              {formatMetric(reposts)} shares
             </span>
           </p>
         </div>

@@ -56,16 +56,16 @@ export function parkedRedirectFor(pathname: string): string | null {
       pathname.startsWith('/dashboard/settings/outreach-templates') ||
       pathname.startsWith('/dashboard/settings/founder-profile')
     ) {
-      return '/dashboard/settings/workspace';
+      return '/dashboard/settings/company';
     }
   }
 
   if (!EXTENSION_CONNECTION_ENABLED && pathname.startsWith('/dashboard/settings/extension')) {
-    return '/dashboard/settings/workspace';
+    return '/dashboard/settings/company';
   }
 
   if (!AGENT_BUILDER_UI && pathname.startsWith('/dashboard/settings/enrichment-agents')) {
-    return '/dashboard/settings/workspace';
+    return '/dashboard/settings/company';
   }
 
   if (!CAMPAIGNS_UI && pathname.startsWith('/dashboard/campaigns')) {

@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import GetLogo from '@/components/common/getLogo';
-import { WorkspaceSwitcher } from '@/components/layout/WorkspaceSwitcher';
 import {
   IconBook2,
   IconArticle,
@@ -27,6 +26,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { CAMPAIGNS_UI, CONTENT_RESEARCH_UI, CONTENT_UI, LISTS_UI } from '@/lib/features';
+import { SETTINGS_DEFAULT_HREF } from '@/lib/settings-nav';
 
 type User = {
   firstName?: string;
@@ -39,8 +39,6 @@ type MainSidebarProps = {
   onClose: () => void;
   user: User;
   onLogout: () => void;
-  activeWorkspaceId: string | null;
-  onWorkspaceChange: (id: string) => void;
 };
 
 const SIDEBAR_COLLAPSED_KEY = 'sidebar-collapsed';
@@ -104,8 +102,6 @@ export function MainSidebar({
   onClose,
   user,
   onLogout,
-  activeWorkspaceId,
-  onWorkspaceChange,
 }: MainSidebarProps) {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -417,14 +413,6 @@ export function MainSidebar({
               </button>
             </div>
 
-            <div className={cn('mb-4', showExpandedChrome ? 'px-3' : 'px-2')}>
-              <WorkspaceSwitcher
-                activeWorkspaceId={activeWorkspaceId}
-                onWorkspaceChange={onWorkspaceChange}
-                compact={!showExpandedChrome}
-              />
-            </div>
-
             <nav
               className={cn(
                 'sidebar-scrollbar no-scrollbar flex-1 overflow-y-auto py-4',
@@ -455,7 +443,7 @@ export function MainSidebar({
                   </div>
                 ) : null}
                 <Link
-                  href="/dashboard/settings/workspace"
+                  href={SETTINGS_DEFAULT_HREF}
                   className="ml-1 rounded-lg p-1.5 text-sidebar-muted transition-all hover:bg-sidebar-hover hover:text-sidebar-text"
                   title="Settings"
                 >

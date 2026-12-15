@@ -9,22 +9,99 @@ import {
   ResearchLinkedInPostCard,
   resolvePostAuthor,
 } from '@/components/content-research/ResearchLinkedInPostCard';
+import { ContentPackGuideModal } from '@/components/content-research/ContentPackGuideModal';
 import {
   attestExtensionSync,
-  downloadStudioConnectPack,
+  deleteProfile,
+  downloadStudioContentPack,
   getResearchStudio,
   getStudioProfileDetail,
   getStudioReadiness,
+  importWorkspaceProfileIntoStudio,
+  listStudioSyncRuns,
   pasteProfile,
   saveStudioSelfMarkdown,
   syncProfile,
   updateEngagementFilters,
   type ResearchProject,
+  type ResearchSyncRun,
   type StudioProfileDetail,
   type StudioReadiness,
 } from '@/lib/content-research';
+import { flushResearchOutbox } from '@/lib/flush-research-outbox';
+import { normalizeLinkedInMediaUrl } from '@/lib/linkedin-media-url';
 
 type TabId = 'profiles' | 'about';
+type PostPageSize = 5 | 10 | 20;
+
+type StudioPost = StudioProfileDetail['posts'][number];
+
+function postLikes(p: StudioPost): number {
+  return Number(p.metrics?.likes ?? p.metrics?.reactions ?? 0) || 0;
+}
+function postComments(p: StudioPost): number {
+  return Number(p.metrics?.comments ?? 0) || 0;
+}
+function postReshares(p: StudioPost): number {
+  return Number(p.metrics?.shares ?? p.metrics?.reposts ?? 0) || 0;
+}
+function postPublishedMs(p: StudioPost): number | null {
+  if (p.publishedAt) {
+    const t = Date.parse(p.publishedAt);
+    if (Number.isFinite(t)) return t;
+  }
+  if (typeof p.postedAtTimestamp === 'number' && Number.isFinite(p.postedAtTimestamp)) {
+    return p.postedAtTimestamp > 1e11 ? p.postedAtTimestamp : p.postedAtTimestamp * 1000;
+  }
+  return null;
+}
+
+function csvEscape(value: unknown): string {
+  const s = value == null ? '' : String(value);
+  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
+function exportPostsCsv(
+  posts: StudioPost[],
+  meta: { profileName: string; profileUrl?: string | null },
+) {
+  const header = [
+    'id',
+    'publishedAt',
+    'likes',
+    'comments',
+    'reshares',
+    'sourceUrl',
+    'body',
+    'profileName',
+    'profileUrl',
+  ];
+  const rows = posts.map((p) =>
+    [
+      p.id,
+      p.publishedAt || '',
+      postLikes(p),
+      postComments(p),
+      postReshares(p),
+      p.sourceUrl || p.shareLinkedinUrl || '',
+      (p.bodyText || p.abstractSummary || '').replace(/\s+/g, ' ').trim(),
+      meta.profileName,
+      meta.profileUrl || '',
+    ]
+      .map(csvEscape)
+      .join(','),
+  );
+  const blob = new Blob([[header.join(','), ...rows].join('\n')], {
+    type: 'text/csv;charset=utf-8',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `research-posts-${meta.profileName.replace(/\s+/g, '-').slice(0, 40) || 'export'}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 const DEFAULT_ABOUT_MD = `# About me
 
@@ -55,11 +132,109 @@ const GATE_SHORT: Record<string, string> = {
   reference_profiles: 'Profiles',
 };
 
+/** Studio engagement gate — likes below this are not allowed. */
+const MIN_LIKES_FLOOR = 50;
+
+const PENDING_SYNC = new Set(['awaiting_extension', 'queued', 'running']);
+
+function isXPlatform(platform: string | null | undefined): boolean {
+  const p = (platform || '').toLowerCase();
+  return p === 'x' || p === 'twitter';
+}
+
+function platformLabel(platform: string | null | undefined): string {
+  return isXPlatform(platform) ? 'X' : 'LinkedIn';
+}
+
+/** Distinct LinkedIn (blue) vs X (ink) chrome for selection + badges. */
+function platformChrome(platform: string | null | undefined) {
+  if (isXPlatform(platform)) {
+    return {
+      railSelected: 'border-zinc-900 bg-zinc-900/[0.06] ring-1 ring-inset ring-zinc-900/15',
+      railIdle: 'border-transparent hover:bg-zinc-50/80',
+      avatarSelected: 'bg-zinc-900 text-white',
+      avatarIdle: 'bg-zinc-100 text-zinc-700',
+      badge: 'border-zinc-800 bg-zinc-900 text-white',
+    };
+  }
+  return {
+    railSelected: 'border-[#0a66c2] bg-[#0a66c2]/[0.06] ring-1 ring-inset ring-[#0a66c2]/20',
+    railIdle: 'border-transparent hover:bg-zinc-50/80',
+    avatarSelected: 'bg-[#0a66c2]/15 text-[#0a66c2]',
+    avatarIdle: 'bg-zinc-100 text-zinc-700',
+    badge: 'border-[#0a66c2]/30 bg-[#0a66c2]/10 text-[#0a66c2]',
+  };
+}
+
+function latestSyncForProfile(
+  runs: ResearchSyncRun[],
+  profileId: string,
+): ResearchSyncRun | null {
+  return runs.find((r) => r.referenceProfileId === profileId) || null;
+}
+
+/** Button / rail label for scrape lifecycle. */
+function scrapeActionLabel(opts: {
+  queuing?: boolean;
+  syncStatus?: string | null;
+  sourceStatus?: string | null;
+  idleLabel?: string;
+}): string {
+  if (opts.queuing) return 'Queuing…';
+  const sync = (opts.syncStatus || '').toLowerCase();
+  if (sync === 'awaiting_extension' || sync === 'queued') return 'Queued';
+  if (sync === 'running') return 'Scraping…';
+  const source = (opts.sourceStatus || '').toLowerCase();
+  if (source === 'validating') return 'Scraping…';
+  if (source === 'error') return opts.idleLabel === 'Add' ? 'Add' : 'Retry scrape';
+  return opts.idleLabel || 'Re-scrape';
+}
+
+function isScrapeBusy(opts: {
+  queuing?: boolean;
+  syncStatus?: string | null;
+  sourceStatus?: string | null;
+}): boolean {
+  if (opts.queuing) return true;
+  const sync = (opts.syncStatus || '').toLowerCase();
+  if (PENDING_SYNC.has(sync)) return true;
+  return (opts.sourceStatus || '').toLowerCase() === 'validating';
+}
+
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return '?';
   if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
   return `${parts[0]![0] || ''}${parts[1]![0] || ''}`.toUpperCase();
+}
+
+/** LinkedIn CDN tokens expire/revoke → 403 InvalidToken; fall back to initials. */
+function ResearchAvatar({
+  src,
+  name,
+  className,
+  imgClassName,
+}: {
+  src: string | null | undefined;
+  name: string;
+  className?: string;
+  imgClassName?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const fixed = normalizeLinkedInMediaUrl(src) || src || null;
+  if (!fixed || failed) {
+    return <span className={className}>{initials(name)}</span>;
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={fixed}
+      alt=""
+      referrerPolicy="no-referrer"
+      className={imgClassName || 'h-full w-full object-cover'}
+      onError={() => setFailed(true)}
+    />
+  );
 }
 
 function asRecordArray(value: unknown): Record<string, unknown>[] {
@@ -76,7 +251,22 @@ function isJunkName(s: string | null | undefined): boolean {
   const t = (s || '').trim();
   if (!t || t.length < 2) return true;
   if (!/\s/.test(t) && t.length > 14) return true;
-  return /^(feed post|all activity|posts|recent activity|linkedin|activity|profile)$/i.test(t);
+  if (/^(feed post|all activity|posts|recent activity|linkedin|activity|profile|linkedin profile)$/i.test(t))
+    return true;
+  // Provisional all-lowercase slug-derived names
+  if (/^[a-z0-9]+(?:\s+[a-z0-9]+)+$/.test(t) && t === t.toLowerCase()) return true;
+  return false;
+}
+
+function shortProfileUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    const path = u.pathname.replace(/\/+$/, '');
+    return `${u.host}${path}`;
+  } catch {
+    return url.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  }
 }
 
 function looksLikePersonName(s: string | null | undefined): boolean {
@@ -144,19 +334,35 @@ function personFields(raw: Record<string, unknown> | undefined) {
     rawHeadline !== displayName
       ? rawHeadline
       : null;
-  const location = str('location');
+  const locationRaw = str('location');
+  // Profile header never shows About/summary essays (post-like copy often lands there).
   const aboutRaw = str('about') || str('summary');
-  const about = aboutRaw && !looksLikePostBody(aboutRaw) ? aboutRaw : null;
-  const avatarUrl =
+  const about =
+    aboutRaw && aboutRaw.length >= 8 && !/^(about|summary)$/i.test(aboutRaw) ? aboutRaw : null;
+  const avatarUrlRaw =
     str('avatarUrl') ||
     firstString(p, ['pictureUrl', 'photoUrl', 'imageUrl', 'profilePictureUrl', 'picture']);
+  const avatarUrl = normalizeLinkedInMediaUrl(avatarUrlRaw) || avatarUrlRaw;
   const followerCount = num('followerCount');
   const connectionCount = str('connectionCount');
-  const followersText =
+  const followersRaw =
     str('followersText') ||
     (followerCount != null ? `${followerCount.toLocaleString()} followers` : null);
-  const connectionsText =
+  const connectionsRaw =
     str('followingText') || (connectionCount ? `${connectionCount} connections` : null);
+  // Reject post-body / essay leakage into compact header fields.
+  const location =
+    locationRaw && !looksLikePostBody(locationRaw) && locationRaw.length <= 120
+      ? locationRaw
+      : null;
+  const followersText =
+    followersRaw && !looksLikePostBody(followersRaw) && followersRaw.length <= 80
+      ? followersRaw
+      : null;
+  const connectionsText =
+    connectionsRaw && !looksLikePostBody(connectionsRaw) && connectionsRaw.length <= 80
+      ? connectionsRaw
+      : null;
   const experience = asRecordArray(p.experience);
   const education = asRecordArray(p.education);
   const licenses = asRecordArray(p.licenses);
@@ -245,16 +451,20 @@ function profileIdentity(
   person: ReturnType<typeof personFields>,
   posts?: StudioProfileDetail['posts'],
 ) {
-  const author = posts?.find((p) => p.author?.name || p.author?.avatarUrl)?.author;
+  const author = posts?.find((p) => {
+    const n = p.author?.name;
+    return (n && !isJunkName(n)) || p.author?.avatarUrl;
+  })?.author;
   const nameCandidates = [
     person.displayName,
     author?.name,
     looksLikePersonName(person.headline) ? person.headline : null,
-    profile?.displayName,
+    !isJunkName(profile?.displayName) ? profile?.displayName : null,
     titleFromSlug(profile?.profileUrl),
   ];
   const name =
-    nameCandidates.find((s) => s && !isJunkName(s) && !looksLikePostBody(s))?.trim() || 'Profile';
+    nameCandidates.find((s) => s && !isJunkName(s) && !looksLikePostBody(s))?.trim() ||
+    'Profile';
 
   let headline = person.headline;
   if (!headline || headline === name || looksLikePersonName(headline) || looksLikePostBody(headline)) {
@@ -262,8 +472,19 @@ function profileIdentity(
   }
   if (headline === name) headline = null;
 
-  const avatarUrl = person.avatarUrl || author?.avatarUrl || null;
-  return { name, headline, avatarUrl };
+  const avatarUrl =
+    normalizeLinkedInMediaUrl(person.avatarUrl || author?.avatarUrl) ||
+    person.avatarUrl ||
+    author?.avatarUrl ||
+    null;
+  const profileUrl =
+    profile?.profileUrl ||
+    (typeof person.handle === 'string' && profile?.platform === 'linkedin'
+      ? `https://www.linkedin.com/in/${person.handle}`
+      : null) ||
+    author?.linkedinUrl ||
+    null;
+  return { name, headline, avatarUrl, profileUrl };
 }
 
 export default function ResearchStudioPage() {
@@ -278,19 +499,47 @@ export default function ResearchStudioPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [aboutMd, setAboutMd] = useState(DEFAULT_ABOUT_MD);
   const [savingAbout, setSavingAbout] = useState(false);
-  const [minLikes, setMinLikes] = useState(0);
+  const [minLikes, setMinLikes] = useState(MIN_LIKES_FLOOR);
   const [minComments, setMinComments] = useState(0);
   const [savingFilters, setSavingFilters] = useState(false);
+  const [deletingProfile, setDeletingProfile] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [packGuideOpen, setPackGuideOpen] = useState(false);
+  const [importingBrand, setImportingBrand] = useState(false);
+  const [attesting, setAttesting] = useState(false);
+  const [queuingScrapeId, setQueuingScrapeId] = useState<string | null>(null);
+  const [exportingCsv, setExportingCsv] = useState(false);
+  const [uploadingAbout, setUploadingAbout] = useState(false);
+  const [syncRuns, setSyncRuns] = useState<ResearchSyncRun[]>([]);
+
+  // Per-profile post list: pagination, engagement/date filters, selection
+  const [postPageSize, setPostPageSize] = useState<PostPageSize>(5);
+  const [postPage, setPostPage] = useState(0);
+  const [filterDateFrom, setFilterDateFrom] = useState('');
+  const [filterDateTo, setFilterDateTo] = useState('');
+  const [filterMinLikes, setFilterMinLikes] = useState(0);
+  const [filterMinComments, setFilterMinComments] = useState(0);
+  const [filterMinReshares, setFilterMinReshares] = useState(0);
+  const [selectedPostIds, setSelectedPostIds] = useState<Set<string>>(() => new Set());
 
   const reload = useCallback(async () => {
     const s = await getResearchStudio();
     setStudio(s);
-    setMinLikes(Number(s.minLikes ?? s.settings?.minLikes ?? 0) || 0);
+    setMinLikes(
+      Math.max(
+        MIN_LIKES_FLOOR,
+        Number(s.minLikes ?? s.settings?.minLikes ?? MIN_LIKES_FLOOR) || MIN_LIKES_FLOOR,
+      ),
+    );
     setMinComments(Number(s.minComments ?? s.settings?.minComments ?? 0) || 0);
     setAboutMd(s.selfMarkdown?.trim() ? s.selfMarkdown : DEFAULT_ABOUT_MD);
-    const r = await getStudioReadiness();
+    const [r, runs] = await Promise.all([
+      getStudioReadiness(),
+      listStudioSyncRuns(s.id).catch(() => [] as ResearchSyncRun[]),
+    ]);
     setReadiness(r);
-    return { studio: s, readiness: r };
+    setSyncRuns(runs);
+    return { studio: s, readiness: r, syncRuns: runs };
   }, []);
 
   useEffect(() => {
@@ -310,6 +559,45 @@ export default function ResearchStudioPage() {
     [studio],
   );
 
+  const anyScrapePending = useMemo(() => {
+    if (queuingScrapeId) return true;
+    if (profiles.some((p) => p.sourceStatus === 'validating')) return true;
+    return syncRuns.some((r) => PENDING_SYNC.has((r.status || '').toLowerCase()));
+  }, [profiles, syncRuns, queuingScrapeId]);
+
+  // Poll while scrapes are queued / running so buttons flip Queued → Scraping → idle.
+  useEffect(() => {
+    if (!CONTENT_RESEARCH_UI || !studio?.id || !anyScrapePending) return;
+    let cancelled = false;
+    const tick = async () => {
+      try {
+        const [s, runs] = await Promise.all([
+          getResearchStudio(),
+          listStudioSyncRuns(studio.id).catch(() => [] as ResearchSyncRun[]),
+        ]);
+        if (cancelled) return;
+        setStudio(s);
+        setSyncRuns(runs);
+        if (selectedProfileId) {
+          const d = await getStudioProfileDetail(selectedProfileId);
+          if (!cancelled) setProfileDetail(d);
+        }
+        const r = await getStudioReadiness();
+        if (!cancelled) setReadiness(r);
+      } catch {
+        /* ignore transient poll errors */
+      }
+    };
+    const id = window.setInterval(tick, 5000);
+    // Nudge the extension once when we enter a pending scrape state.
+    void flushResearchOutbox(2500);
+    void tick();
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [anyScrapePending, studio?.id, selectedProfileId]);
+
   // Default-select first profile whenever the list changes and nothing valid is selected
   useEffect(() => {
     if (!profiles.length) {
@@ -326,11 +614,39 @@ export default function ResearchStudioPage() {
       setProfileDetail(null);
       return;
     }
+    // Reset list controls when switching profiles
+    setPostPage(0);
+    setSelectedPostIds(new Set());
+    setFilterDateFrom('');
+    setFilterDateTo('');
+    setFilterMinLikes(0);
+    setFilterMinComments(0);
+    setFilterMinReshares(0);
+    setPostPageSize(5);
+
     let cancelled = false;
     setDetailLoading(true);
     getStudioProfileDetail(selectedProfileId)
       .then((d) => {
-        if (!cancelled) setProfileDetail(d);
+        if (cancelled) return;
+        setProfileDetail(d);
+        // Keep sidebar in sync when detail heals name/avatar from post authors.
+        setStudio((prev) => {
+          if (!prev?.profiles) return prev;
+          return {
+            ...prev,
+            profiles: prev.profiles.map((p) =>
+              p.id === d.profile.id
+                ? {
+                    ...p,
+                    displayName: d.profile.displayName,
+                    profileUrl: d.profile.profileUrl ?? p.profileUrl,
+                    personProfile: d.profile.personProfile,
+                  }
+                : p,
+            ),
+          };
+        });
       })
       .catch((err) => {
         if (!cancelled) toast.error(err?.response?.data?.message || 'Failed to load profile');
@@ -342,6 +658,42 @@ export default function ResearchStudioPage() {
       cancelled = true;
     };
   }, [selectedProfileId]);
+
+  const filteredPosts = useMemo(() => {
+    const posts = profileDetail?.posts || [];
+    const fromMs = filterDateFrom ? Date.parse(`${filterDateFrom}T00:00:00`) : null;
+    const toMs = filterDateTo ? Date.parse(`${filterDateTo}T23:59:59.999`) : null;
+    return posts.filter((p) => {
+      if (filterMinLikes > 0 && postLikes(p) < filterMinLikes) return false;
+      if (filterMinComments > 0 && postComments(p) < filterMinComments) return false;
+      if (filterMinReshares > 0 && postReshares(p) < filterMinReshares) return false;
+      if (fromMs != null || toMs != null) {
+        const published = postPublishedMs(p);
+        if (published == null) return false;
+        if (fromMs != null && Number.isFinite(fromMs) && published < fromMs) return false;
+        if (toMs != null && Number.isFinite(toMs) && published > toMs) return false;
+      }
+      return true;
+    });
+  }, [
+    profileDetail?.posts,
+    filterDateFrom,
+    filterDateTo,
+    filterMinLikes,
+    filterMinComments,
+    filterMinReshares,
+  ]);
+
+  const postPageCount = Math.max(1, Math.ceil(filteredPosts.length / postPageSize) || 1);
+  const safePostPage = Math.min(postPage, postPageCount - 1);
+  const pagedPosts = useMemo(() => {
+    const start = safePostPage * postPageSize;
+    return filteredPosts.slice(start, start + postPageSize);
+  }, [filteredPosts, safePostPage, postPageSize]);
+
+  useEffect(() => {
+    if (postPage > postPageCount - 1) setPostPage(Math.max(0, postPageCount - 1));
+  }, [postPage, postPageCount]);
 
   if (!CONTENT_RESEARCH_UI) {
     return <div className="p-6 text-sm text-zinc-500">Research Studio is parked.</div>;
@@ -363,20 +715,40 @@ export default function ResearchStudioPage() {
   const school = fieldStr(person.education[0] || {}, 'school', 'name');
 
   return (
-    <div className="flex min-h-full flex-col">
-      <header className="flex flex-wrap items-start justify-between gap-4 pb-4">
+    <div className="mx-auto flex min-h-full w-full max-w-[1400px] flex-col">
+      <header className="flex flex-wrap items-start justify-between gap-4 pb-5">
         <div className="flex flex-col gap-0.5">
           <h1 className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-[20px] sm:leading-7">
             Research Studio
           </h1>
           <p className="text-[13px] leading-5 text-zinc-500">
-            Curate creator profiles and your positioning context for Claude/MCP.
+            Watchlist → filtered research → one Content Pack for Claude/ChatGPT + live MCP.
+          </p>
+          {readiness?.syncStatus ? (
+            <p
+              className={cn(
+                'mt-1 text-[12px] leading-5',
+                readiness.syncStatus.isStale ||
+                  readiness.syncStatus.freshness === 'waiting_for_extension'
+                  ? 'text-amber-700'
+                  : 'text-emerald-700',
+              )}
+              title={readiness.syncPromise || readiness.syncStatus.promise}
+            >
+              <span className="font-medium">{readiness.syncStatus.label}</span>
+              {' · '}
+              {readiness.syncStatus.detail}
+            </p>
+          ) : null}
+          <p className="mt-0.5 max-w-xl text-[11px] leading-4 text-zinc-400">
+            {readiness?.syncPromise ||
+              'Refreshes daily when your LeadHub extension is connected. Optional TinyFish cloud backfill is separate.'}
           </p>
         </div>
         <button
           type="button"
           className={cn(
-            'rounded-md px-4 py-2 text-sm font-medium transition-colors',
+            'rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60',
             connectReady
               ? 'bg-brand-main text-white hover:opacity-90'
               : 'cursor-not-allowed bg-zinc-100 text-zinc-400 opacity-70',
@@ -384,21 +756,33 @@ export default function ResearchStudioPage() {
           disabled={!connectReady}
           title={
             connectReady
-              ? 'Download connection pack'
+              ? 'Open setup guide and download Content Pack'
               : 'Complete Extension, About you, and Profiles first'
           }
-          onClick={async () => {
-            try {
-              await downloadStudioConnectPack(`${studio.slug}-connect.zip`);
-              toast.success('Connect pack downloaded');
-            } catch (err: any) {
-              toast.error(err?.response?.data?.message || 'Connect failed — finish required steps');
-            }
-          }}
+          onClick={() => setPackGuideOpen(true)}
         >
-          Connect
+          Download Content Pack
         </button>
       </header>
+
+      <ContentPackGuideModal
+        open={packGuideOpen}
+        downloading={connecting}
+        onClose={() => {
+          if (!connecting) setPackGuideOpen(false);
+        }}
+        onDownload={async () => {
+          setConnecting(true);
+          try {
+            await downloadStudioContentPack(`${studio.slug}-content-pack.zip`);
+            toast.success('Content Pack downloaded');
+          } catch (err: any) {
+            toast.error(err?.response?.data?.message || 'Download failed — finish required steps');
+          } finally {
+            setConnecting(false);
+          }
+        }}
+      />
 
       <div className="flex flex-wrap items-center gap-3 pb-4">
         {(readiness?.gates || []).map((g) => (
@@ -419,18 +803,22 @@ export default function ResearchStudioPage() {
         {!studio.extensionSyncAttestedAt ? (
           <button
             type="button"
-            className="text-[11px] font-medium text-brand-main underline underline-offset-2 hover:opacity-80"
+            disabled={attesting}
+            className="text-[11px] font-medium text-brand-main underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
             onClick={async () => {
+              setAttesting(true);
               try {
                 await attestExtensionSync(studio.id);
                 toast.success('Extension attested');
                 await reload();
               } catch (err: any) {
                 toast.error(err?.response?.data?.message || 'Attestation failed');
+              } finally {
+                setAttesting(false);
               }
             }}
           >
-            Attest extension
+            {attesting ? 'Attesting…' : 'Attest extension'}
           </button>
         ) : null}
       </div>
@@ -459,42 +847,75 @@ export default function ResearchStudioPage() {
       </nav>
 
       {tab === 'profiles' ? (
-        <div className="flex min-w-0 flex-1 flex-col items-stretch gap-6 pt-6 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-1 flex-col items-stretch gap-6 pt-6 lg:flex-row lg:items-start lg:gap-8">
           {/* Left rail — Stitch asymmetric master-detail */}
-          <aside className="flex w-full shrink-0 flex-col gap-5 lg:sticky lg:top-0 lg:w-[260px] lg:self-start">
+          <aside className="flex w-full shrink-0 flex-col gap-5 rounded-lg border border-zinc-200/80 bg-white p-4 lg:sticky lg:top-0 lg:w-[280px] lg:self-start">
             <form
               className="flex items-center overflow-hidden rounded-md border border-zinc-200 bg-white transition-all focus-within:border-brand-main focus-within:ring-2 focus-within:ring-brand-main/15"
               onSubmit={async (e) => {
                 e.preventDefault();
                 setAdding(true);
                 try {
-                  const { profile } = await pasteProfile(studio.id, {
+                  const pasted = await pasteProfile(studio.id, {
                     profileUrl: profileUrl.trim(),
                   });
-                  toast.success('Profile added — fetching up to 200 posts');
+                  const profile = pasted.profile;
+                  setQueuingScrapeId(profile.id);
                   setProfileUrl('');
+
+                  // Guarantee scrape starts — retry enqueue if paste didn't queue one.
+                  let sync = pasted.sync;
+                  if (!sync?.id) {
+                    try {
+                      sync = await syncProfile(studio.id, profile.id);
+                    } catch (syncErr: any) {
+                      toast.error(
+                        syncErr?.response?.data?.message ||
+                          pasted.syncError ||
+                          'Profile added, but scrape did not start',
+                      );
+                    }
+                  }
+
+                  const syncStatus = String(sync?.status || '').toLowerCase();
+                  toast.success(
+                    syncStatus === 'queued' || syncStatus === 'awaiting_extension'
+                      ? 'Profile added — scrape queued'
+                      : syncStatus === 'running'
+                        ? 'Profile added — scraping…'
+                        : sync
+                          ? 'Profile added — scrape started'
+                          : 'Profile added',
+                  );
+
+                  // Wake Research Studio scrape drain (LI + X) — not campaign outbox.
+                  void flushResearchOutbox(3500);
+                  window.setTimeout(() => void flushResearchOutbox(3500), 4000);
+
                   await reload();
                   setSelectedProfileId(profile.id);
                 } catch (err: any) {
                   toast.error(err?.response?.data?.message || 'Add failed');
                 } finally {
+                  setQueuingScrapeId(null);
                   setAdding(false);
                 }
               }}
             >
               <input
-                className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-0"
+                className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-0 disabled:opacity-60"
                 placeholder="Paste LinkedIn or X profile URL..."
                 value={profileUrl}
                 onChange={(e) => setProfileUrl(e.target.value)}
+                disabled={adding}
                 required
               />
               <button
                 type="submit"
                 disabled={adding}
-                className="shrink-0 border-l border-zinc-200 px-3 py-2 text-xs font-medium text-brand-main hover:bg-zinc-50"
+                className="shrink-0 border-l border-zinc-200 px-3 py-2 text-xs font-medium text-brand-main hover:bg-zinc-50 disabled:opacity-50"
               >
-                {adding ? '…' : 'Add'}
+                {adding ? 'Queuing…' : 'Add'}
               </button>
             </form>
 
@@ -510,10 +931,17 @@ export default function ResearchStudioPage() {
                   <span className="text-[11px] font-medium text-zinc-500">Min likes</span>
                   <input
                     type="number"
-                    min={0}
+                    min={MIN_LIKES_FLOOR}
                     className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-[13px] text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
                     value={minLikes}
-                    onChange={(e) => setMinLikes(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                    onChange={(e) =>
+                      setMinLikes(
+                        Math.max(
+                          MIN_LIKES_FLOOR,
+                          Math.floor(Number(e.target.value) || MIN_LIKES_FLOOR),
+                        ),
+                      )
+                    }
                   />
                 </label>
                 <label className="flex flex-col gap-1">
@@ -532,7 +960,7 @@ export default function ResearchStudioPage() {
               <button
                 type="button"
                 disabled={savingFilters}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
                 onClick={async () => {
                   setSavingFilters(true);
                   try {
@@ -571,6 +999,9 @@ export default function ResearchStudioPage() {
                   const count = readiness?.profiles.find((r) => r.id === p.id)?.postCount ?? 0;
                   const selected = selectedProfileId === p.id;
                   const railPerson = personFields(p.personProfile);
+                  // Rail labels must stay stable — never pass selected profileDetail.posts
+                  // here. That was swapping names when a row became selected (author.name
+                  // from posts overrode displayName / handle).
                   const railId = profileIdentity(
                     {
                       ...p,
@@ -579,47 +1010,72 @@ export default function ResearchStudioPage() {
                       historicalImportLimit: 200,
                     } as StudioProfileDetail['profile'],
                     railPerson,
-                    selectedProfileId === p.id ? profileDetail?.posts : undefined,
                   );
                   const railName = railId.name;
+                  const railSync = latestSyncForProfile(syncRuns, p.id);
+                  const railBusy = isScrapeBusy({
+                    queuing: queuingScrapeId === p.id,
+                    syncStatus: railSync?.status,
+                    sourceStatus: p.sourceStatus,
+                  });
+                  const railScrape = scrapeActionLabel({
+                    queuing: queuingScrapeId === p.id,
+                    syncStatus: railSync?.status,
+                    sourceStatus: p.sourceStatus,
+                    idleLabel: `${count} posts`,
+                  });
+                  const chrome = platformChrome(p.platform);
                   return (
                     <button
                       key={p.id}
                       type="button"
                       onClick={() => setSelectedProfileId(p.id)}
                       className={cn(
-                        'flex w-full items-center gap-3 border-l-2 px-3.5 py-3 text-left transition-colors',
-                        selected
-                          ? 'border-brand-main bg-zinc-50'
-                          : 'border-transparent hover:bg-zinc-50/60',
+                        'flex w-full items-center gap-3 border-l-[3px] px-3.5 py-3 text-left transition-colors',
+                        selected ? chrome.railSelected : chrome.railIdle,
                       )}
                     >
                       <span
                         className={cn(
                           'flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-medium',
-                          selected ? 'bg-blue-100 text-blue-900' : 'bg-zinc-100 text-zinc-700',
+                          selected ? chrome.avatarSelected : chrome.avatarIdle,
                         )}
                       >
-                        {railId.avatarUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={railId.avatarUrl}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          initials(railName)
-                        )}
+                        <ResearchAvatar
+                          src={railId.avatarUrl}
+                          name={railName}
+                          className="flex h-full w-full items-center justify-center"
+                        />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-zinc-900">
                           {railName}
                         </span>
-                        <span className="flex items-center gap-1.5 text-[13px] capitalize text-zinc-500">
-                          <span>{p.platform}</span>
+                        {shortProfileUrl(railId.profileUrl || p.profileUrl) ? (
+                          <span className="block truncate text-[11px] text-zinc-400">
+                            {shortProfileUrl(railId.profileUrl || p.profileUrl)}
+                          </span>
+                        ) : null}
+                        <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-zinc-500">
+                          <span
+                            className={cn(
+                              'rounded px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide',
+                              chrome.badge,
+                            )}
+                          >
+                            {platformLabel(p.platform)}
+                          </span>
                           <span className="text-zinc-300">·</span>
-                          <span>{count} posts</span>
+                          <span
+                            className={cn(
+                              railBusy ? 'font-medium text-amber-700' : '',
+                              p.sourceStatus === 'error' && !railBusy ? 'font-medium text-red-600' : '',
+                            )}
+                          >
+                            {railBusy || p.sourceStatus === 'error'
+                              ? railScrape
+                              : `${count} posts`}
+                          </span>
                         </span>
                       </span>
                     </button>
@@ -630,7 +1086,7 @@ export default function ResearchStudioPage() {
           </aside>
 
           {/* Main pane */}
-          <section className="flex min-h-[420px] min-w-0 flex-1 flex-col gap-6">
+          <section className="flex min-h-[420px] min-w-0 flex-1 flex-col gap-6 rounded-lg border border-zinc-200/80 bg-white p-5 sm:p-6">
             {detailLoading ? (
               <p className="text-sm text-zinc-500">Loading profile…</p>
             ) : !selectedProfileId || !profileDetail || !identity ? (
@@ -641,134 +1097,452 @@ export default function ResearchStudioPage() {
               <div className="flex min-w-0 flex-col gap-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2 text-[13px] text-zinc-500">
-                    <span className="rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-medium capitalize text-zinc-600">
-                      {profileDetail.profile.platform}
+                    <span
+                      className={cn(
+                        'rounded-md border px-2 py-0.5 text-[11px] font-semibold tracking-wide',
+                        platformChrome(profileDetail.profile.platform).badge,
+                      )}
+                    >
+                      {platformLabel(profileDetail.profile.platform)} profile
                     </span>
-                    <span>
-                      {profileDetail.postCount} posts
-                    </span>
-                    {profileDetail.profile.profileUrl ? (
-                      <a
-                        href={profileDetail.profile.profileUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-medium text-brand-main hover:underline"
-                      >
-                        Open profile
-                      </a>
-                    ) : null}
+                    <span>{profileDetail.postCount} posts</span>
+                    {(() => {
+                      const run = latestSyncForProfile(syncRuns, profileDetail.profile.id);
+                      const busy = isScrapeBusy({
+                        queuing: queuingScrapeId === profileDetail.profile.id,
+                        syncStatus: run?.status,
+                        sourceStatus: profileDetail.profile.sourceStatus,
+                      });
+                      const failed =
+                        !busy &&
+                        ((run?.status || '').toLowerCase() === 'failed' ||
+                          profileDetail.profile.sourceStatus === 'error');
+                      if (!busy && !failed) return null;
+                      const label = scrapeActionLabel({
+                        queuing: queuingScrapeId === profileDetail.profile.id,
+                        syncStatus: run?.status,
+                        sourceStatus: profileDetail.profile.sourceStatus,
+                      });
+                      return (
+                        <span
+                          className={cn(
+                            'rounded-md border px-2 py-0.5 text-[11px] font-medium',
+                            failed
+                              ? 'border-red-200 bg-red-50 text-red-700'
+                              : 'border-amber-200 bg-amber-50 text-amber-800',
+                          )}
+                          title={failed ? run?.errorMessage || undefined : undefined}
+                        >
+                          {label}
+                        </span>
+                      );
+                    })()}
                   </div>
-                  <button
-                    type="button"
-                    className="rounded-md border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
-                    onClick={async () => {
-                      try {
-                        await syncProfile(studio.id, profileDetail.profile.id);
-                        toast.success('Re-scrape queued');
-                        await reload();
-                        setProfileDetail(await getStudioProfileDetail(profileDetail.profile.id));
-                      } catch (err: any) {
-                        toast.error(err?.response?.data?.message || 'Sync failed');
-                      }
-                    }}
-                  >
-                    Re-scrape
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(() => {
+                      const pid = profileDetail.profile.id;
+                      const run = latestSyncForProfile(syncRuns, pid);
+                      const busy = isScrapeBusy({
+                        queuing: queuingScrapeId === pid,
+                        syncStatus: run?.status,
+                        sourceStatus: profileDetail.profile.sourceStatus,
+                      });
+                      const label = scrapeActionLabel({
+                        queuing: queuingScrapeId === pid,
+                        syncStatus: run?.status,
+                        sourceStatus: profileDetail.profile.sourceStatus,
+                      });
+                      return (
+                        <button
+                          type="button"
+                          disabled={busy || deletingProfile}
+                          className="rounded-md border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
+                          onClick={async () => {
+                            setQueuingScrapeId(pid);
+                            try {
+                              const runRes = await syncProfile(studio.id, pid);
+                              const st = (runRes?.status || '').toLowerCase();
+                              toast.success(
+                                st === 'running'
+                                  ? 'Scraping…'
+                                  : st === 'awaiting_extension' || st === 'queued'
+                                    ? 'Re-scrape queued'
+                                    : 'Re-scrape started',
+                              );
+                              void flushResearchOutbox(3500);
+                              window.setTimeout(() => void flushResearchOutbox(3500), 4000);
+                              await reload();
+                              setProfileDetail(await getStudioProfileDetail(pid));
+                            } catch (err: any) {
+                              toast.error(err?.response?.data?.message || 'Sync failed');
+                            } finally {
+                              setQueuingScrapeId(null);
+                            }
+                          }}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })()}
+                    <button
+                      type="button"
+                      disabled={deletingProfile || queuingScrapeId === profileDetail.profile.id}
+                      className="rounded-md border border-red-200 bg-white px-3.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                      onClick={async () => {
+                        const label =
+                          identity.name ||
+                          profileDetail.profile.displayName ||
+                          'this profile';
+                        if (
+                          !window.confirm(
+                            `Delete “${label}” and all scraped posts for it? This cannot be undone.`,
+                          )
+                        ) {
+                          return;
+                        }
+                        setDeletingProfile(true);
+                        try {
+                          await deleteProfile(studio.id, profileDetail.profile.id);
+                          toast.success('Profile deleted');
+                          setSelectedProfileId(null);
+                          setProfileDetail(null);
+                          await reload();
+                        } catch (err: any) {
+                          toast.error(err?.response?.data?.message || 'Delete failed');
+                        } finally {
+                          setDeletingProfile(false);
+                        }
+                      }}
+                    >
+                      {deletingProfile ? 'Deleting…' : 'Delete profile'}
+                    </button>
+                  </div>
                 </div>
 
-                {/* LinkedIn-style identity card */}
-                <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
-                  <div className="relative h-24 bg-[#70B5F9] sm:h-28">
-                    {person.coverPictureUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={person.coverPictureUrl}
-                        alt=""
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
+                {/* Profile identity card — no cover */}
+                <div className="rounded-xl border border-zinc-200 bg-white px-5 py-5 sm:px-6">
+                  <div className="flex items-start gap-4">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-zinc-100 text-base font-semibold text-zinc-600 sm:h-[72px] sm:w-[72px]">
+                      <ResearchAvatar
+                        src={identity.avatarUrl}
+                        name={identity.name}
+                        className="flex h-full w-full items-center justify-center"
                       />
-                    ) : null}
-                  </div>
-                  <div className="px-5 pb-5 sm:px-6">
-                    <div className="-mt-10 flex items-end justify-between gap-4">
-                      <div className="h-[88px] w-[88px] overflow-hidden rounded-full border-[3px] border-white bg-zinc-100">
-                        {identity.avatarUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={identity.avatarUrl}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <span className="flex h-full w-full items-center justify-center text-lg font-semibold text-zinc-600">
-                            {initials(identity.name)}
-                          </span>
-                        )}
-                      </div>
                     </div>
-                    <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <h2 className="text-xl font-semibold leading-7 tracking-tight text-zinc-900">
                           {identity.name}
                         </h2>
-                        {identity.headline ? (
-                          <p className="mt-0.5 max-w-[42rem] text-sm leading-5 text-zinc-600">
-                            {identity.headline}
-                          </p>
+                        {(identity.profileUrl || profileDetail.profile.profileUrl) ? (
+                          <a
+                            href={identity.profileUrl || profileDetail.profile.profileUrl || '#'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-main hover:underline"
+                            title={
+                              identity.profileUrl ||
+                              profileDetail.profile.profileUrl ||
+                              undefined
+                            }
+                          >
+                            <span className="max-w-[16rem] truncate sm:max-w-[22rem]">
+                              {shortProfileUrl(
+                                identity.profileUrl || profileDetail.profile.profileUrl,
+                              )}
+                            </span>
+                            <span aria-hidden className="shrink-0 text-zinc-400">
+                              ↗
+                            </span>
+                          </a>
                         ) : null}
-                        {person.location ? (
-                          <p className="mt-1 text-[13px] text-zinc-500">{person.location}</p>
-                        ) : null}
-                        <p className="mt-1 text-[13px] text-zinc-600">
-                          {[person.followersText, person.connectionsText].filter(Boolean).join(' · ') ||
-                            null}
-                        </p>
                       </div>
+                      {identity.headline ? (
+                        <p className="mt-0.5 max-w-[42rem] text-sm leading-5 text-zinc-600">
+                          {identity.headline}
+                        </p>
+                      ) : null}
+                      {person.location ? (
+                        <p className="mt-1 text-[13px] text-zinc-500">{person.location}</p>
+                      ) : null}
+                      <p className="mt-1 text-[13px] text-zinc-600">
+                        {[person.followersText, person.connectionsText].filter(Boolean).join(' · ') ||
+                          null}
+                      </p>
                       {(currentCompany || school) ? (
-                        <div className="hidden min-w-[180px] shrink-0 flex-col gap-2 pt-1 sm:flex">
-                          {currentCompany ? (
-                            <p className="text-[13px] font-medium text-zinc-800">{currentCompany}</p>
-                          ) : null}
-                          {school ? (
-                            <p className="text-[13px] font-medium text-zinc-800">{school}</p>
-                          ) : null}
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-medium text-zinc-800">
+                          {currentCompany ? <span>{currentCompany}</span> : null}
+                          {school ? <span>{school}</span> : null}
                         </div>
                       ) : null}
+                      {!person.hasAny && !identity.avatarUrl ? (
+                        <p className="mt-3 text-sm text-zinc-400">
+                          Person details will appear after the next successful scrape.
+                        </p>
+                      ) : null}
                     </div>
-                    {!person.hasAny ? (
-                      <p className="mt-3 text-sm text-zinc-400">
-                        Person details will appear after the next successful scrape.
-                      </p>
-                    ) : null}
                   </div>
                 </div>
 
-                {/* Posts feed — LinkedIn-style cards */}
-                <div className="flex flex-col">
-                  <div className="flex items-center justify-between pb-3">
-                    <h3 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-                      Scraped Posts
-                    </h3>
+                {/* Posts feed — filter, paginate, select, export */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h3 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                        Scraped Posts
+                      </h3>
+                      <p className="mt-0.5 text-[12px] text-zinc-500">
+                        Showing {pagedPosts.length} of {filteredPosts.length}
+                        {filteredPosts.length !== profileDetail.posts.length
+                          ? ` (filtered from ${profileDetail.posts.length})`
+                          : ''}
+                        {selectedPostIds.size > 0 ? ` · ${selectedPostIds.size} selected` : ''}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="flex items-center gap-1.5 text-[12px] text-zinc-600">
+                        <span>Per page</span>
+                        <select
+                          className="rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-[13px] text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                          value={postPageSize}
+                          onChange={(e) => {
+                            setPostPageSize(Number(e.target.value) as PostPageSize);
+                            setPostPage(0);
+                          }}
+                        >
+                          <option value={5}>5</option>
+                          <option value={10}>10</option>
+                          <option value={20}>20</option>
+                        </select>
+                      </label>
+                      <button
+                        type="button"
+                        className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
+                        disabled={filteredPosts.length === 0}
+                        onClick={() =>
+                          setSelectedPostIds(new Set(filteredPosts.map((p) => p.id)))
+                        }
+                      >
+                        Select all
+                      </button>
+                      <button
+                        type="button"
+                        className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
+                        disabled={selectedPostIds.size === 0}
+                        onClick={() => setSelectedPostIds(new Set())}
+                      >
+                        Deselect
+                      </button>
+                      <button
+                        type="button"
+                        className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-brand-main hover:bg-zinc-50 disabled:opacity-40"
+                        disabled={selectedPostIds.size === 0 || exportingCsv}
+                        onClick={() => {
+                          const selected = filteredPosts.filter((p) => selectedPostIds.has(p.id));
+                          if (!selected.length) {
+                            toast.error('Select at least one post to export');
+                            return;
+                          }
+                          setExportingCsv(true);
+                          try {
+                            exportPostsCsv(selected, {
+                              profileName: identity.name,
+                              profileUrl:
+                                identity.profileUrl || profileDetail.profile.profileUrl,
+                            });
+                            toast.success(
+                              `Exported ${selected.length} post${selected.length === 1 ? '' : 's'}`,
+                            );
+                          } finally {
+                            window.setTimeout(() => setExportingCsv(false), 400);
+                          }
+                        }}
+                      >
+                        {exportingCsv ? 'Exporting…' : 'Export CSV'}
+                      </button>
+                    </div>
                   </div>
+
+                  <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-zinc-200 bg-white p-3 sm:grid-cols-3 lg:grid-cols-6">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-zinc-500">From</span>
+                      <input
+                        type="date"
+                        className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-[13px] text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                        value={filterDateFrom}
+                        onChange={(e) => {
+                          setFilterDateFrom(e.target.value);
+                          setPostPage(0);
+                        }}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-zinc-500">To</span>
+                      <input
+                        type="date"
+                        className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-[13px] text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                        value={filterDateTo}
+                        onChange={(e) => {
+                          setFilterDateTo(e.target.value);
+                          setPostPage(0);
+                        }}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-zinc-500">Min likes</span>
+                      <input
+                        type="number"
+                        min={0}
+                        className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-[13px] text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                        value={filterMinLikes}
+                        onChange={(e) => {
+                          setFilterMinLikes(Math.max(0, Math.floor(Number(e.target.value) || 0)));
+                          setPostPage(0);
+                        }}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-zinc-500">Min comments</span>
+                      <input
+                        type="number"
+                        min={0}
+                        className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-[13px] text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                        value={filterMinComments}
+                        onChange={(e) => {
+                          setFilterMinComments(Math.max(0, Math.floor(Number(e.target.value) || 0)));
+                          setPostPage(0);
+                        }}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-[11px] font-medium text-zinc-500">Min reshares</span>
+                      <input
+                        type="number"
+                        min={0}
+                        className="w-full rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-[13px] text-zinc-900 focus:border-brand-main focus:outline-none focus:ring-2 focus:ring-brand-main/15"
+                        value={filterMinReshares}
+                        onChange={(e) => {
+                          setFilterMinReshares(Math.max(0, Math.floor(Number(e.target.value) || 0)));
+                          setPostPage(0);
+                        }}
+                      />
+                    </label>
+                    <div className="flex items-end">
+                      <button
+                        type="button"
+                        className="w-full rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                        onClick={() => {
+                          setFilterDateFrom('');
+                          setFilterDateTo('');
+                          setFilterMinLikes(0);
+                          setFilterMinComments(0);
+                          setFilterMinReshares(0);
+                          setPostPage(0);
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    </div>
+                  </div>
+
                   {profileDetail.posts.length === 0 ? (
+                    <div className="rounded-lg border border-zinc-200 bg-white p-6 text-sm text-zinc-500">
+                      {(() => {
+                        const run = latestSyncForProfile(syncRuns, profileDetail.profile.id);
+                        const busy = isScrapeBusy({
+                          queuing: queuingScrapeId === profileDetail.profile.id,
+                          syncStatus: run?.status,
+                          sourceStatus: profileDetail.profile.sourceStatus,
+                        });
+                        const failed =
+                          !busy &&
+                          ((run?.status || '').toLowerCase() === 'failed' ||
+                            profileDetail.profile.sourceStatus === 'error');
+                        const errText = (run?.errorMessage || '').trim();
+                        if (busy) {
+                          return (
+                            <p>
+                              {scrapeActionLabel({
+                                queuing: queuingScrapeId === profileDetail.profile.id,
+                                syncStatus: run?.status,
+                                sourceStatus: profileDetail.profile.sourceStatus,
+                              })}{' '}
+                              Keep the extension signed in on LinkedIn/X.
+                            </p>
+                          );
+                        }
+                        if (failed) {
+                          return (
+                            <div className="space-y-2">
+                              <p className="font-medium text-red-700">Scrape failed</p>
+                              <p className="text-red-600/90">
+                                {errText ||
+                                  'No posts were captured. Keep the extension signed in on X, reload the extension, then Retry scrape.'}
+                              </p>
+                            </div>
+                          );
+                        }
+                        return (
+                          <p>No posts yet. Keep the extension signed in, or Re-scrape.</p>
+                        );
+                      })()}
+                    </div>
+                  ) : filteredPosts.length === 0 ? (
                     <p className="rounded-lg border border-zinc-200 bg-white p-6 text-sm text-zinc-500">
-                      No posts yet. Keep the extension signed in, or Re-scrape.
+                      No posts match these filters. Clear filters or widen the range.
                     </p>
                   ) : (
-                    <div className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white">
-                      {profileDetail.posts.map((post) => (
-                        <ResearchLinkedInPostCard
-                          key={post.id}
-                          post={post}
-                          author={resolvePostAuthor(post, profileDetail.profile, {
-                            displayName: identity.name,
-                            headline: identity.headline,
-                            avatarUrl: identity.avatarUrl,
-                          })}
-                        />
-                      ))}
-                    </div>
+                    <>
+                      <div className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+                        {pagedPosts.map((post) => (
+                          <ResearchLinkedInPostCard
+                            key={post.id}
+                            post={post}
+                            platform={profileDetail.profile.platform}
+                            selectable
+                            selected={selectedPostIds.has(post.id)}
+                            onSelectedChange={(checked) => {
+                              setSelectedPostIds((prev) => {
+                                const next = new Set(prev);
+                                if (checked) next.add(post.id);
+                                else next.delete(post.id);
+                                return next;
+                              });
+                            }}
+                            author={resolvePostAuthor(post, profileDetail.profile, {
+                              displayName: identity.name,
+                              headline: identity.headline,
+                              avatarUrl: identity.avatarUrl,
+                            })}
+                          />
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[12px] text-zinc-500">
+                          Page {safePostPage + 1} of {postPageCount}
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
+                            disabled={safePostPage <= 0}
+                            onClick={() => setPostPage((p) => Math.max(0, p - 1))}
+                          >
+                            Previous
+                          </button>
+                          <button
+                            type="button"
+                            className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
+                            disabled={safePostPage >= postPageCount - 1}
+                            onClick={() =>
+                              setPostPage((p) => Math.min(postPageCount - 1, p + 1))
+                            }
+                          >
+                            Next
+                          </button>
+                        </div>
+                      </div>
+                    </>
                   )}
                 </div>
 
@@ -1026,30 +1800,67 @@ export default function ResearchStudioPage() {
                   Your Positioning Context
                 </h2>
                 <p className="mt-1 text-sm leading-[22px] text-zinc-500">
-                  Markdown for name, voice, positioning, and proof — required for Connect.
+                  Source of truth for brand files in the Content Pack. Import workspace profile once if empty.
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <label className="cursor-pointer rounded-md border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50">
-                  Upload .md
+                <button
+                  type="button"
+                  disabled={importingBrand || savingAbout}
+                  className="rounded-md border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-50"
+                  onClick={async () => {
+                    setImportingBrand(true);
+                    try {
+                      const result = await importWorkspaceProfileIntoStudio();
+                      if (result.imported) {
+                        setAboutMd(result.selfMarkdown);
+                        toast.success('Imported workspace profile into About you');
+                        await reload();
+                      } else {
+                        toast.message('About you already has content — left unchanged');
+                      }
+                    } catch (err: any) {
+                      toast.error(err?.response?.data?.message || 'Import failed');
+                    } finally {
+                      setImportingBrand(false);
+                    }
+                  }}
+                >
+                  {importingBrand ? 'Importing…' : 'Import workspace profile'}
+                </button>
+                <label
+                  className={cn(
+                    'rounded-md border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50',
+                    uploadingAbout ? 'pointer-events-none opacity-50' : 'cursor-pointer',
+                  )}
+                >
+                  {uploadingAbout ? 'Loading…' : 'Upload .md'}
                   <input
                     type="file"
                     accept=".md,text/markdown,text/plain"
                     className="hidden"
+                    disabled={uploadingAbout || savingAbout}
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
-                      const text = await file.text();
-                      setAboutMd(text);
-                      toast.success('MD loaded — save to store');
-                      e.target.value = '';
+                      setUploadingAbout(true);
+                      try {
+                        const text = await file.text();
+                        setAboutMd(text);
+                        toast.success('MD loaded — save to store');
+                      } catch {
+                        toast.error('Failed to read file');
+                      } finally {
+                        setUploadingAbout(false);
+                        e.target.value = '';
+                      }
                     }}
                   />
                 </label>
                 <button
                   type="button"
                   className={btnPrimary}
-                  disabled={savingAbout}
+                  disabled={savingAbout || uploadingAbout}
                   onClick={async () => {
                     setSavingAbout(true);
                     try {

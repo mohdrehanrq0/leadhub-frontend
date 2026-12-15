@@ -37,10 +37,10 @@ export default function ResearchTeamPage() {
           — campaign presets for client work.
         </p>
         <p>
-          <Link href="/dashboard/settings/workspace" className="font-medium text-brand-main hover:underline">
-            Workspace settings
+          <Link href="/dashboard/settings/company" className="font-medium text-brand-main hover:underline">
+            Company profile
           </Link>{' '}
-          — members and roles.
+          — company details and ICP.
         </p>
         <p>
           <Link href="/dashboard/settings/developer-api" className="font-medium text-brand-main hover:underline">

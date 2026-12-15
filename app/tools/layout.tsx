@@ -10,7 +10,7 @@ import { spinnerClass } from '../../components/ui/styles';
 import { AUTH_SIGNUP_UI } from '../../lib/features';
 
 export default function ToolsLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout, activeWorkspaceId, setActiveWorkspaceId } = useAuth();
+  const { user, loading, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  // Logged-in user: proper workspace shell with MainSidebar
+  // Logged-in user: app shell with MainSidebar
   if (user) {
     return (
       <div className="flex h-screen min-h-0 bg-bg-100">
@@ -37,8 +37,6 @@ export default function ToolsLayout({ children }: { children: React.ReactNode })
           onClose={() => setIsSidebarOpen(false)}
           user={user}
           onLogout={logout}
-          activeWorkspaceId={activeWorkspaceId}
-          onWorkspaceChange={setActiveWorkspaceId}
         />
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <header className="flex items-center border-b border-gray-200 bg-bg-200 px-4 py-3 md:hidden">

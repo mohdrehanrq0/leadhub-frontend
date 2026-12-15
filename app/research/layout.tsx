@@ -9,8 +9,7 @@ import { spinnerClass } from '../../components/ui/styles';
 import { parkedRedirectFor } from '../../lib/parked-routes';
 
 export default function ResearchLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout, onboardingStep, onboardingLoading, activeWorkspaceId, setActiveWorkspaceId } =
-    useAuth();
+  const { user, loading, logout, onboardingStep, onboardingLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -65,8 +64,6 @@ export default function ResearchLayout({ children }: { children: React.ReactNode
         onClose={() => setIsSidebarOpen(false)}
         user={user}
         onLogout={logout}
-        activeWorkspaceId={activeWorkspaceId}
-        onWorkspaceChange={setActiveWorkspaceId}
       />
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex items-center border-b border-gray-200 bg-bg-200 px-4 py-3 md:hidden">

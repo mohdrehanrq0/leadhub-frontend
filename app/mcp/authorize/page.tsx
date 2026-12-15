@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AuthSplitLayout } from '../../../components/layout/AuthSplitLayout';
-import { authFieldClass, btnOutline, btnPrimary, spinnerClass } from '../../../components/ui/styles';
+import { btnOutline, btnPrimary, spinnerClass } from '../../../components/ui/styles';
 import { useAuth } from '../../../context/AuthContext';
 import api from '../../../lib/api';
 
@@ -17,7 +17,6 @@ function McpAuthorizeForm() {
   const request = searchParams.get('request') ?? '';
 
   const [clientName, setClientName] = useState<string>('An AI assistant');
-  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [workspaceId, setWorkspaceId] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState<'approve' | 'deny' | null>(null);
@@ -45,8 +44,11 @@ function McpAuthorizeForm() {
         const res = await api.get<ContextResponse>('/api/mcp-oauth/context', { params: { request } });
         if (cancelled) return;
         setClientName(res.data.data.clientName);
-        setWorkspaces(res.data.data.workspaces);
-        setWorkspaceId(res.data.data.workspaces[0]?.id ?? '');
+        const firstWorkspaceId = res.data.data.workspaces[0]?.id ?? '';
+        setWorkspaceId(firstWorkspaceId);
+        if (!firstWorkspaceId) {
+          setError('Your LeadHub account is not ready yet. Finish signup, then try connecting again.');
+        }
       } catch (err: unknown) {
         if (cancelled) return;
         const message =
@@ -104,33 +106,11 @@ function McpAuthorizeForm() {
               <div className="space-y-2 text-sm text-slate-600">
                 <p>This connection will be able to:</p>
                 <ul className="list-disc space-y-1 pl-5">
-                  <li>View and search posts and articles in the workspace you choose</li>
+                  <li>View and search your posts and articles</li>
                   <li>Create, edit, schedule, and cancel posts and articles</li>
                   <li>Upload images and documents for those posts</li>
                 </ul>
               </div>
-
-              {workspaces.length === 0 ? (
-                <p className="text-sm text-slate-600">
-                  You are not a member of any workspace yet. Create or join one in LeadHub first.
-                </p>
-              ) : (
-                <label className="block">
-                  <span className="mb-1 block text-sm font-medium text-slate-700">Workspace</span>
-                  <select
-                    className={authFieldClass}
-                    value={workspaceId}
-                    onChange={(e) => setWorkspaceId(e.target.value)}
-                    disabled={submitting !== null}
-                  >
-                    {workspaces.map((ws) => (
-                      <option key={ws.id} value={ws.id}>
-                        {ws.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
 
               <div className="grid grid-cols-2 gap-3">
                 <button

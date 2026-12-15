@@ -52,11 +52,25 @@ export type StudioGate = {
   detail?: string;
 };
 
+export type StudioSyncStatus = {
+  freshness: 'fresh' | 'stale' | 'never_synced' | 'waiting_for_extension';
+  label: string;
+  detail: string;
+  lastSuccessfulSyncAt: string | null;
+  isStale: boolean;
+  staleAfterHours: number;
+  dailyRefreshEnabled: boolean;
+  promise: string;
+  tinyfishNote?: string;
+};
+
 export type StudioReadiness = {
   studioId: string;
   connectReady: boolean;
   gates: StudioGate[];
   selfMarkdownLength: number;
+  syncStatus?: StudioSyncStatus;
+  syncPromise?: string;
   profiles: Array<{
     id: string;
     displayName: string;
@@ -155,16 +169,27 @@ export async function getStudioProfileDetail(profileId: string) {
 }
 
 export async function downloadStudioConnectPack(filenameHint?: string) {
-  const res = await api.get('/api/content-research/studio/connect-pack', {
+  return downloadStudioContentPack(filenameHint);
+}
+
+/** Unified Claude/ChatGPT Content Pack (skill + brand + research; full post text always included). */
+export async function downloadStudioContentPack(filenameHint?: string) {
+  const res = await api.get('/api/content-research/studio/content-pack', {
     responseType: 'blob',
   });
   const blob = new Blob([res.data], { type: 'application/zip' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filenameHint || 'research-studio-connect.zip';
+  a.download = filenameHint || 'leadhub-content-pack.zip';
   a.click();
   URL.revokeObjectURL(url);
+}
+
+/** Import workspace company/products into About you once (skips if markdown already set). */
+export async function importWorkspaceProfileIntoStudio() {
+  const { data } = await api.post('/api/content-research/studio/import-workspace-profile');
+  return data.data as { imported: boolean; selfMarkdown: string };
 }
 
 export async function attestExtensionSync(id: string) {
@@ -177,14 +202,48 @@ export async function pasteProfile(projectId: string, body: { profileUrl: string
     `/api/content-research/research-projects/${projectId}/profiles/paste`,
     body,
   );
-  return data.data as { profile: ReferenceProfile; sync: unknown };
+  return data.data as {
+    profile: ReferenceProfile;
+    sync: { id: string; status: string; referenceProfileId?: string | null } | null;
+    syncError?: string | null;
+  };
 }
 
 export async function syncProfile(projectId: string, profileId: string) {
   const { data } = await api.post(
     `/api/content-research/research-projects/${projectId}/profiles/${profileId}/sync`,
   );
-  return data.data;
+  return data.data as {
+    id: string;
+    status: string;
+    referenceProfileId?: string | null;
+    runType?: string;
+  };
+}
+
+export type ResearchSyncRun = {
+  id: string;
+  status: string;
+  referenceProfileId?: string | null;
+  runType?: string | null;
+  errorMessage?: string | null;
+  createdAt?: string;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  completedAt?: string | null;
+};
+
+export async function listStudioSyncRuns(projectId: string) {
+  const { data } = await api.get(`/api/content-research/research-projects/${projectId}/sync-runs`);
+  return (data.data || []) as ResearchSyncRun[];
+}
+
+/** Permanently deletes the profile and all scraped posts/media for it. */
+export async function deleteProfile(projectId: string, profileId: string) {
+  const { data } = await api.delete(
+    `/api/content-research/research-projects/${projectId}/profiles/${profileId}`,
+  );
+  return data.data as { ok: boolean; deletedProfileId: string };
 }
 
 export async function updateEngagementFilters(

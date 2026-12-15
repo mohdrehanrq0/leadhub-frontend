@@ -368,7 +368,7 @@ export default function ExtensionSettingsPage() {
         const connected = await sendToExtensionRuntime({ kind: 'connect', token });
         if (connected.ok) {
           connectedViaBridge = true;
-          toast.success('Extension connected to this workspace.');
+          toast.success('Extension connected.');
         } else {
           // SW was reached — do not also try the content-script bridge.
           connectedViaBridge = true;
@@ -399,7 +399,7 @@ export default function ExtensionSettingsPage() {
               resolve(false);
               return;
             }
-            toast.success('Extension connected to this workspace.');
+            toast.success('Extension connected.');
             resolve(true);
           }
           window.addEventListener('message', onMessage);
@@ -489,7 +489,7 @@ export default function ExtensionSettingsPage() {
           </li>
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">2</span>
-            Click <strong>Connect extension</strong>. With the extension installed, LeadHub connects this workspace in one click. If the extension is missing, a one-time token is shown to paste into the popup.
+            Click <strong>Connect extension</strong>. With the extension installed, LeadHub connects in one click. If the extension is missing, a one-time token is shown to paste into the popup.
           </li>
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">3</span>

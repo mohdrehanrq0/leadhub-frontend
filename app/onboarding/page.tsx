@@ -59,7 +59,7 @@ export default function OnboardingPage() {
       });
       await api.post("/api/onboarding/complete");
       await refreshOnboardingStatus();
-      toast.success("Workspace is ready.");
+      toast.success("You're all set.");
       router.replace("/dashboard/prospect-lists");
     } catch (err: unknown) {
       const message =
@@ -92,7 +92,7 @@ export default function OnboardingPage() {
           Quick setup
         </p>
         <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-          Set up your workspace
+          Set up your account
         </h1>
         <p className="mt-2 text-sm text-slate-600">
           Enter your basic company details to get started.

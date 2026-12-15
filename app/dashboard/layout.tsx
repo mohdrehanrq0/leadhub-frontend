@@ -12,8 +12,7 @@ import { parkedRedirectFor } from '../../lib/parked-routes';
 import { watchExtensionAnnouncement } from '../../lib/extension-bridge';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout, onboardingStep, onboardingLoading, activeWorkspaceId, setActiveWorkspaceId } =
-    useAuth();
+  const { user, loading, logout, onboardingStep, onboardingLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -72,8 +71,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         onClose={() => setIsSidebarOpen(false)}
         user={user}
         onLogout={logout}
-        activeWorkspaceId={activeWorkspaceId}
-        onWorkspaceChange={setActiveWorkspaceId}
       />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -94,7 +91,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             isSettingsPath(pathname) ||
               pathname === '/dashboard/content/new' ||
               (/^\/dashboard\/content\/[^/]+$/.test(pathname) &&
-                pathname !== '/dashboard/content/articles') ||
+                pathname !== '/dashboard/content/articles' &&
+                pathname !== '/dashboard/content/research') ||
               pathname === '/dashboard/x-content/new' ||
               (/^\/dashboard\/x-content\/[^/]+$/.test(pathname) &&
                 pathname !== '/dashboard/x-content/articles')

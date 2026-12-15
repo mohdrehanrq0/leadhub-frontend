@@ -231,6 +231,22 @@ export default function SettingsDocsPage() {
               </p>
             </div>
           </div>
+
+          <div className="rounded-xl border border-settings-line bg-settings-canvas p-3.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-settings-muted">
+              Content Research tools (shipped)
+            </p>
+            <p className="mt-1 text-sm text-settings-ink">
+              <code className="text-xs">get_content_project</code>,{' '}
+              <code className="text-xs">list_tracked_creators</code>,{' '}
+              <code className="text-xs">get_creator_recent_posts</code>,{' '}
+              <code className="text-xs">get_brand_context</code>,{' '}
+              <code className="text-xs">list_content_opportunities</code>,{' '}
+              <code className="text-xs">save_content_opportunity</code>, plus convenience{' '}
+              <code className="text-xs">prepare_content_creation_context</code> /{' '}
+              <code className="text-xs">draft_linkedin_from_research</code>. Discover tools from the host — do not invent names. Download the Research Studio <strong>Content Pack</strong> for Claude/ChatGPT project setup.
+            </p>
+          </div>
         </div>
       </SettingsCard>
 
