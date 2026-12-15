@@ -9,14 +9,15 @@ import {
   IconFilter,
   IconPencil,
   IconSearch,
-  IconTrash,
   IconX,
 } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import api from '@/lib/api';
+import { downloadExportBlob, exportErrorMessage } from '@/lib/download-export';
 import type { LeadList, LeadRow } from '@/components/leads/types';
 import { ProspectDrawer } from '@/components/prospects/ProspectDrawer';
 import { ProspectMembersTable } from '@/components/prospects/ProspectMembersTable';
+import { ProspectSelectionBar } from '@/components/prospects/ProspectSelectionBar';
 import {
   countProspectFilters,
   errorMessage,
@@ -45,7 +46,9 @@ export default function ProspectListDetailPage() {
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [exporting, setExporting] = useState(false);
   const [sourcePostKey, setSourcePostKey] = useState<string | null>(null);
+  const [appliedQuery, setAppliedQuery] = useState('');
 
   const fetchAllMembers = useCallback(async () => {
     // Promote comment captures that were saved into this list but never became leads.
@@ -117,19 +120,67 @@ export default function ProspectListDetailPage() {
 
   const filtered = useMemo(
     () =>
-      filterProspects(leads, filter, query, extraFilter, {
+      filterProspects(leads, filter, appliedQuery, extraFilter, {
         postAuthor: activeSource?.author ?? null,
         postUrl: activeSource?.url || null,
         postSnippet: activeSource?.snippet ?? null,
         postMatchIds: activeSource?.matchIds ?? null,
       }),
-    [leads, filter, query, extraFilter, activeSource],
+    [leads, filter, appliedQuery, extraFilter, activeSource],
   );
   const selected = useMemo(
     () => leads.find((lead) => lead.id === selectedId) ?? null,
     [leads, selectedId],
   );
   const counts = useMemo(() => countProspectFilters(leads), [leads]);
+  const allFilteredSelected = useMemo(
+    () => filtered.length > 0 && filtered.every((lead) => checked.has(lead.id)),
+    [filtered, checked],
+  );
+  const allInListSelected = useMemo(
+    () => leads.length > 0 && leads.every((lead) => checked.has(lead.id)),
+    [leads, checked],
+  );
+
+  const applySearchFilter = () => {
+    setAppliedQuery(query.trim());
+  };
+
+  const selectFiltered = () => {
+    setChecked(new Set(filtered.map((lead) => lead.id)));
+    toast.success(`Selected ${filtered.length.toLocaleString()} filtered prospect(s).`);
+  };
+
+  const selectEverything = () => {
+    setChecked(new Set(leads.map((lead) => lead.id)));
+    toast.success(`Selected all ${leads.length.toLocaleString()} prospect(s) in this list.`);
+  };
+
+  const handleExport = async (format: 'csv' | 'xlsx') => {
+    const leadIds = [...checked];
+    if (leadIds.length === 0) {
+      toast.error('Select at least one prospect.');
+      return;
+    }
+    try {
+      setExporting(true);
+      const res = await api.post(
+        '/api/leads/export',
+        { leadIds, format },
+        { responseType: 'blob' },
+      );
+      const stamp = new Date().toISOString().slice(0, 10);
+      await downloadExportBlob(
+        res,
+        `leadhub-prospects-${stamp}.${format === 'xlsx' ? 'xlsx' : 'csv'}`,
+      );
+      toast.success(`Exported ${leadIds.length.toLocaleString()} prospect(s) as ${format.toUpperCase()}.`);
+    } catch (err) {
+      toast.error(await exportErrorMessage(err, 'Export failed.'));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const saveSettings = async () => {
     if (!name.trim()) return;
@@ -265,17 +316,22 @@ export default function ProspectListDetailPage() {
           )}
         </div>
 
-        {checked.size > 0 ? (
-          <button
-            type="button"
-            onClick={() => void removeProspects([...checked])}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 text-sm font-semibold text-rose-700 hover:bg-rose-100"
-          >
-            <IconTrash size={14} />
-            Remove {checked.size}
-          </button>
-        ) : null}
       </div>
+
+      <ProspectSelectionBar
+        selectedCount={checked.size}
+        filteredCount={filtered.length}
+        listCount={leads.length}
+        allFilteredSelected={allFilteredSelected}
+        allInListSelected={allInListSelected}
+        exporting={exporting}
+        onSelectFiltered={selectFiltered}
+        onSelectEverything={selectEverything}
+        onClear={() => setChecked(new Set())}
+        onExportCsv={() => void handleExport('csv')}
+        onExportXlsx={() => void handleExport('xlsx')}
+        onRemove={() => void removeProspects([...checked])}
+      />
 
       <div className="flex flex-wrap gap-x-1 border-b border-slate-200">
         {tabs.map((tab) => (
@@ -355,10 +411,39 @@ export default function ProspectListDetailPage() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') applySearchFilter();
+            }}
             placeholder="Search people, comments, post authors, or roles"
             className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-blue-300"
           />
         </div>
+
+        <button
+          type="button"
+          onClick={applySearchFilter}
+          className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Apply filter
+        </button>
+
+        <button
+          type="button"
+          disabled={filtered.length === 0 || allFilteredSelected}
+          onClick={selectFiltered}
+          className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        >
+          Select all filtered
+        </button>
+
+        <button
+          type="button"
+          disabled={leads.length === 0 || allInListSelected}
+          onClick={selectEverything}
+          className="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+        >
+          Select everything
+        </button>
 
         <div className="relative">
           <button
@@ -405,13 +490,16 @@ export default function ProspectListDetailPage() {
               >
                 Has email
               </button>
-              {extraFilter || filter !== 'all' ? (
+              {extraFilter || filter !== 'all' || appliedQuery || sourcePostKey ? (
                 <button
                   type="button"
                   className="block w-full border-t border-slate-100 px-3 py-2 text-left text-sm text-slate-500 hover:bg-slate-50"
                   onClick={() => {
                     setExtraFilter(null);
                     setFilter('all');
+                    setSourcePostKey(null);
+                    setQuery('');
+                    setAppliedQuery('');
                     setFilterMenuOpen(false);
                   }}
                 >

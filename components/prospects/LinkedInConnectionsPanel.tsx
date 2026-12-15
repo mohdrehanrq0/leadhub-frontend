@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   IconBrandLinkedin,
   IconBuilding,
+  IconDownload,
   IconLoader2,
   IconMail,
   IconPhone,
@@ -16,6 +17,7 @@ import {
 } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import api from '@/lib/api';
+import { downloadExportBlob, exportErrorMessage } from '@/lib/download-export';
 import {
   getLinkedInContactInfoSyncProgress,
   requestLinkedInConnectionsSync,
@@ -93,6 +95,7 @@ export function LinkedInConnectionsPanel() {
   const [lists, setLists] = useState<LeadList[]>([]);
   const [listId, setListId] = useState('');
   const [importing, setImporting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [contactProgress, setContactProgress] = useState<ContactInfoSyncProgress | null>(null);
   // Server-side usage ledger: the source of truth for today's contact-lookup limit.
@@ -227,6 +230,22 @@ export function LinkedInConnectionsPanel() {
     }
   };
 
+  /** Select every synced connection, ignoring the current filter. */
+  const selectEverything = async () => {
+    try {
+      setLoading(true);
+      const res = await api.get('/api/linkedin-connections/ids');
+      const ids = (res.data.data?.ids ?? []) as string[];
+      setSelected(new Set(ids));
+      if (ids.length === 0) toast.message('No LinkedIn connections synced yet.');
+      else toast.success(`Selected all ${ids.length.toLocaleString()} connections.`);
+    } catch (err) {
+      toast.error(errorMessage(err, 'Failed to select all connections.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const clearMatching = async () => {
     try {
       setLoading(true);
@@ -314,6 +333,34 @@ export function LinkedInConnectionsPanel() {
       toast.error(errorMessage(err, 'Failed to add connections to the list.'));
     } finally {
       setImporting(false);
+    }
+  };
+
+  const handleExport = async (format: 'csv' | 'xlsx') => {
+    const connectionIds = [...selected];
+    if (connectionIds.length === 0) {
+      toast.error('Select at least one connection.');
+      return;
+    }
+    try {
+      setExporting(true);
+      const res = await api.post(
+        '/api/linkedin-connections/export',
+        { connectionIds, format },
+        { responseType: 'blob' },
+      );
+      const stamp = new Date().toISOString().slice(0, 10);
+      await downloadExportBlob(
+        res,
+        `leadhub-linkedin-connections-${stamp}.${format === 'xlsx' ? 'xlsx' : 'csv'}`,
+      );
+      toast.success(
+        `Exported ${connectionIds.length.toLocaleString()} connection(s) as ${format.toUpperCase()}.`,
+      );
+    } catch (err) {
+      toast.error(await exportErrorMessage(err, 'Export failed.'));
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -703,7 +750,15 @@ export function LinkedInConnectionsPanel() {
           onClick={() => void selectAllMatching()}
           className="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-60"
         >
-          Select all matching
+          Select all filtered
+        </button>
+        <button
+          type="button"
+          disabled={loading || (syncStatus?.connectionCount ?? 0) === 0}
+          onClick={() => void selectEverything()}
+          className="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-60"
+        >
+          Select everything
         </button>
         <button
           type="button"
@@ -757,11 +812,29 @@ export function LinkedInConnectionsPanel() {
           </button>
           <button
             type="button"
-            disabled={importing || !listId}
+            disabled={importing || exporting || !listId}
             onClick={() => void importSelected()}
             className="inline-flex h-10 items-center rounded-xl bg-brand-main px-4 text-sm font-semibold text-white disabled:opacity-60"
           >
             {importing ? 'Adding…' : 'Add to prospect list'}
+          </button>
+          <button
+            type="button"
+            disabled={exporting || importing}
+            onClick={() => void handleExport('csv')}
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-800 disabled:opacity-60"
+          >
+            {exporting ? <IconLoader2 size={14} className="animate-spin" /> : <IconDownload size={14} />}
+            Export CSV
+          </button>
+          <button
+            type="button"
+            disabled={exporting || importing}
+            onClick={() => void handleExport('xlsx')}
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 text-sm font-semibold text-teal-800 disabled:opacity-60"
+          >
+            {exporting ? <IconLoader2 size={14} className="animate-spin" /> : <IconDownload size={14} />}
+            Export Excel
           </button>
         </div>
       ) : null}
