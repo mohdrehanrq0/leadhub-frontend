@@ -9,6 +9,33 @@ const api = axios.create({
   },
 });
 
+/** Pages guests may browse without being bounced to /login on 401. */
+function isPublicPath(pathname: string): boolean {
+  if (pathname === '/') return true;
+
+  const exact = new Set([
+    '/login',
+    '/signup',
+    '/verify-email',
+    '/forgot-password',
+    '/reset-password',
+    '/tools',
+    '/privacy',
+    '/terms',
+    '/refund-policy',
+    '/acceptable-use',
+    '/cookies',
+    '/dpa',
+    '/contact',
+  ]);
+  if (exact.has(pathname)) return true;
+
+  // Nested public marketing / docs surfaces
+  if (pathname.startsWith('/tools/')) return true;
+
+  return false;
+}
+
 // Request interceptor — attach active workspace ID from localStorage
 api.interceptors.request.use((config) => {
   if (typeof window !== 'undefined') {
@@ -20,17 +47,20 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Response interceptor — handle 401 by redirecting to login
+// Response interceptor — handle 401 by redirecting to login (protected routes only)
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const status = error.response?.status;
     const originalRequest = error.config;
 
-    // Avoid intercepting auth requests (login, refresh, signup) to prevent infinite loops
-    const isAuthRequest = originalRequest?.url?.includes('/api/auth/login') ||
-                          originalRequest?.url?.includes('/api/auth/refresh') ||
-                          originalRequest?.url?.includes('/api/auth/signup');
+    // Avoid intercepting auth form/refresh calls (prevents loops). Guests still hit /me on
+    // public pages — those 401s must not bounce to /login (see isPublicPath below).
+    const url = originalRequest?.url ?? '';
+    const isAuthRequest =
+      url.includes('/api/auth/login') ||
+      url.includes('/api/auth/refresh') ||
+      url.includes('/api/auth/signup');
 
     if (status === 401 && !isAuthRequest && !originalRequest?._retry && typeof window !== 'undefined') {
       originalRequest._retry = true;
@@ -44,9 +74,9 @@ api.interceptors.response.use(
         // Retry original request
         return api(originalRequest);
       } catch (refreshErr) {
-        // Prevent infinite redirect loop if we are already on login, signup, or verify-email pages
         const path = window.location.pathname;
-        if (path !== '/login' && path !== '/signup' && path !== '/verify-email') {
+        // Landing + other public pages must stay reachable while logged out
+        if (!isPublicPath(path)) {
           window.location.href = `/login?from=${encodeURIComponent(path)}`;
         }
         return Promise.reject(refreshErr);
