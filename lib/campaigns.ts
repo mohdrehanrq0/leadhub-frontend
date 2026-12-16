@@ -325,11 +325,15 @@ export function leadNextStep(lead: CampaignLeadRow): {
     };
   }
   if (lead.status === 'failed' || seq === 'error' || seq === 'restricted') {
+    const raw = lead.lastError || lead.stopReason || '';
+    const retrying = /^auto_retry:\d+/i.test(raw);
     return {
-      label: 'Failed',
+      label: retrying ? 'Retrying' : 'Failed',
       meta: null,
-      tone: 'danger',
-      hint: lead.lastError || lead.stopReason || 'Last LinkedIn action failed.',
+      tone: retrying ? 'wait' : 'danger',
+      hint: retrying
+        ? 'LinkedIn send hit a temporary error — LeadHub is retrying automatically.'
+        : raw || 'Last LinkedIn action failed.',
     };
   }
   // Only trust "Message sent" when a real DM was recorded — not completed+profile_changed.
@@ -382,23 +386,31 @@ export function leadNextStep(lead: CampaignLeadRow): {
   }
   if (seq === 'message_pending' || (lead.status === 'in_progress' && step === 'message')) {
     const due = check === 'Due now' || !check;
+    const retrying = /^auto_retry:\d+/i.test(lead.stopReason || '');
     return {
-      label: withStepName(due ? 'Waiting to message' : stepName || 'Waiting to message'),
+      label: withStepName(
+        retrying ? 'Retrying message' : due ? 'Waiting to message' : stepName || 'Waiting to message',
+      ),
       meta: delayMeta() ?? (due ? 'Due now' : 'Next'),
       tone: 'wait',
-      hint: stepName
-        ? `${stepName}. Connected — next campaign message when due.`
-        : 'Connected. Next action is your campaign message — not another invite. Not sent yet.',
+      hint: retrying
+        ? 'Temporary LinkedIn error — LeadHub retries automatically (up to 3 times).'
+        : stepName
+          ? `${stepName}. Connected — next campaign message when due.`
+          : 'Connected. Next action is your campaign message — not another invite. Not sent yet.',
     };
   }
   if (lead.status === 'waiting' && seq === 'message_pending') {
+    const retrying = /^auto_retry:\d+/i.test(lead.stopReason || '');
     return {
-      label: withStepName(stepName || 'Waiting for delay'),
+      label: withStepName(retrying ? 'Retrying message' : stepName || 'Waiting for delay'),
       meta: delayMeta(),
       tone: 'wait',
-      hint: stepName
-        ? `${stepName} · scheduled after delay.`
-        : 'Next sequence step is scheduled after a delay.',
+      hint: retrying
+        ? 'Temporary LinkedIn error — LeadHub retries automatically (up to 3 times).'
+        : stepName
+          ? `${stepName} · scheduled after delay.`
+          : 'Next sequence step is scheduled after a delay.',
     };
   }
   if (seq === 'extension_sending') {
@@ -435,11 +447,14 @@ export function leadNextStep(lead: CampaignLeadRow): {
     };
   }
   if (lead.status === 'queued' || seq === 'invitation_pending') {
+    const retrying = /^auto_retry:\d+/i.test(lead.stopReason || '');
     return {
-      label: 'Send invite',
+      label: retrying ? 'Retrying invite' : 'Send invite',
       meta: check,
-      tone: 'neutral',
-      hint: 'Blank connection request first. After it sends, we check again the next day, then send your message if connected.',
+      tone: retrying ? 'wait' : 'neutral',
+      hint: retrying
+        ? 'Temporary LinkedIn error — LeadHub retries automatically (up to 3 times).'
+        : 'Blank connection request first. After it sends, we check again the next day, then send your message if connected.',
     };
   }
   if (lead.status === 'in_progress') {
