@@ -5,12 +5,14 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api from '../../../lib/api';
 import { toast } from 'sonner';
+import { useAuth } from '../../../context/AuthContext';
 import { AuthSplitLayout } from '../../../components/layout/AuthSplitLayout';
 import { authFieldClass, btnPrimary, spinnerClass } from '../../../components/ui/styles';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
 
   const urlEmail = searchParams.get('email') || '';
   const urlToken = searchParams.get('token') || '';
@@ -30,6 +32,15 @@ function ResetPasswordForm() {
   const [resending, setResending] = useState(false);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  useEffect(() => {
+    if (authLoading || !user) return;
+    if (!user.emailVerifiedAt) {
+      router.replace(`/verify-email?email=${encodeURIComponent(user.email)}`);
+      return;
+    }
+    router.replace('/dashboard/prospect-lists');
+  }, [user, authLoading, router]);
 
   useEffect(() => {
     if (urlToken) {
@@ -180,6 +191,14 @@ function ResetPasswordForm() {
       setSubmitting(false);
     }
   };
+
+  if (authLoading || user) {
+    return (
+      <div className="flex h-64 w-full items-center justify-center">
+        <div className={spinnerClass} />
+      </div>
+    );
+  }
 
   return (
     <AuthSplitLayout

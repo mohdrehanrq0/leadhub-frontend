@@ -1,17 +1,36 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import api from '../../../lib/api';
 import { toast } from 'sonner';
+import { useAuth } from '../../../context/AuthContext';
 import { AuthSplitLayout } from '../../../components/layout/AuthSplitLayout';
-import { authFieldClass, btnPrimary } from '../../../components/ui/styles';
+import { authFieldClass, btnPrimary, spinnerClass } from '../../../components/ui/styles';
 
 export default function ForgotPasswordPage() {
+  const { user, loading } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (loading || !user) return;
+    if (!user.emailVerifiedAt) {
+      router.replace(`/verify-email?email=${encodeURIComponent(user.email)}`);
+      return;
+    }
+    router.replace('/dashboard/prospect-lists');
+  }, [user, loading, router]);
+
+  if (loading || user) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-bg-100">
+        <div className={spinnerClass} />
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
