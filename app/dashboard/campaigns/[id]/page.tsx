@@ -489,15 +489,39 @@ export default function CampaignDetailPage() {
                 Message 1st connections
                 {campaign.settings.source === 'people_search' ? ' · People Search' : ' · Synced connections'}
                 {' · '}
-                {campaign.leadsCount} lead{campaign.leadsCount === 1 ? '' : 's'} · up to 100 msgs/day
+                {campaign.leadsCount} lead{campaign.leadsCount === 1 ? '' : 's'}
+                {campaign.sendStatus
+                  ? ` · ${campaign.sendStatus.messagesUsed}/${campaign.sendStatus.messagesAllowed} msgs today`
+                  : ' · daily message cap'}
               </>
             ) : (
               <>
                 {campaign.leadsCount} lead{campaign.leadsCount === 1 ? '' : 's'} · drop after{' '}
                 {campaign.settings.dropTrackingDays} days
+                {campaign.sendStatus
+                  ? ` · ${campaign.sendStatus.connectsUsed}/${campaign.sendStatus.connectsAllowed} invites today`
+                  : null}
               </>
             )}
           </p>
+          {campaign.sendStatus ? (
+            <p className="text-xs text-slate-500">
+              Campaign actions today: {campaign.sendStatus.sentToday}
+              {' · '}
+              {campaign.sendStatus.inSendWindow ? 'Send window open' : 'Send window closed'}
+              {campaign.sendStatus.nextSendAt
+                ? ` · next send ${new Date(campaign.sendStatus.nextSendAt).toLocaleString([], {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })}`
+                : null}
+              {' · '}
+              {campaign.sendStatus.connectsRemaining} invites left · {campaign.sendStatus.messagesRemaining}{' '}
+              msgs left
+            </p>
+          ) : null}
           {campaign.settings.mode === 'message_1st' && campaign.settings.source === 'people_search' ? (
             <p className="max-w-2xl text-xs text-slate-400">
               {[

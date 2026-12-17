@@ -75,8 +75,27 @@ export type CampaignSummary = {
   updatedAt: string;
 };
 
+export type CampaignSendStatus = {
+  date: string;
+  timezone: string;
+  inSendWindow: boolean;
+  sendWindow: { start: number; end: number };
+  sentToday: number;
+  invitesToday: number;
+  messagesToday: number;
+  connectsUsed: number;
+  connectsAllowed: number;
+  connectsRemaining: number;
+  messagesUsed: number;
+  messagesAllowed: number;
+  messagesRemaining: number;
+  viewsRemaining: number;
+  nextSendAt: string | null;
+};
+
 export type CampaignDetail = CampaignSummary & {
   variables?: Array<{ key: string; label: string; example: string }>;
+  sendStatus?: CampaignSendStatus;
 };
 
 export type CampaignLeadRow = {
