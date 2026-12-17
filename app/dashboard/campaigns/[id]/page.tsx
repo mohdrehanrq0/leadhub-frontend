@@ -508,7 +508,16 @@ export default function CampaignDetailPage() {
             <p className="text-xs text-slate-500">
               Campaign actions today: {campaign.sendStatus.sentToday}
               {' · '}
-              {campaign.sendStatus.inSendWindow ? 'Send window open' : 'Send window closed'}
+              {campaign.sendStatus.wakeSessionActive && campaign.sendStatus.daySession
+                ? `Session open since ${new Date(campaign.sendStatus.daySession.wokeAt).toLocaleTimeString([], {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  })} (≈${campaign.sendStatus.daySession.sessionHours}h)`
+                : campaign.sendStatus.daySession && !campaign.sendStatus.daySession.active
+                  ? 'Session ended — opens again when extension wakes tomorrow'
+                  : campaign.sendStatus.inSendWindow
+                    ? 'Send window open'
+                    : 'Waiting for extension wake to start today'}
               {campaign.sendStatus.nextSendAt
                 ? ` · next send ${new Date(campaign.sendStatus.nextSendAt).toLocaleString([], {
                     month: 'short',

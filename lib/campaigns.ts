@@ -75,11 +75,21 @@ export type CampaignSummary = {
   updatedAt: string;
 };
 
+export type CampaignDaySession = {
+  ymd: string;
+  wokeAt: string;
+  sessionHours: number;
+  sessionEndsAt: string;
+  active: boolean;
+};
+
 export type CampaignSendStatus = {
   date: string;
   timezone: string;
   inSendWindow: boolean;
   sendWindow: { start: number; end: number };
+  daySession?: CampaignDaySession | null;
+  wakeSessionActive?: boolean;
   sentToday: number;
   invitesToday: number;
   messagesToday: number;
