@@ -79,6 +79,7 @@ export function requestLinkedInConnectionsSync(opts?: {
 export type ContactInfoPhase =
   | 'idle'
   | 'waiting_for_sync'
+  | 'waiting_for_campaign'
   | 'enriching'
   | 'taking_break'
   | 'daily_limit_reached'

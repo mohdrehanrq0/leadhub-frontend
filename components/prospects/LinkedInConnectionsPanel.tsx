@@ -469,12 +469,17 @@ export function LinkedInConnectionsPanel() {
       badgeLabel = 'Waiting for connections sync';
       badgeClass = 'bg-blue-50 text-blue-700 ring-blue-200';
       detail = 'Waiting for LinkedIn connections paging to finish so requests never run in parallel.';
+    } else if (phase === 'waiting_for_campaign') {
+      badgeLabel = 'Waiting for campaign';
+      badgeClass = 'bg-blue-50 text-blue-700 ring-blue-200';
+      detail =
+        'Campaign outreach is using LinkedIn right now. Connections sync and contact lookup resume automatically when the campaign is idle and today’s remaining lookup limit is available.';
     } else if (phase === 'daily_limit_reached') {
       badgeLabel = `Daily safety limit reached (${usedToday}/${dailyLimit})`;
       badgeClass = 'bg-indigo-50 text-indigo-700 ring-indigo-200';
       detail =
         pending > 0
-          ? `Enriched ${usedToday} profiles today to keep your LinkedIn account safe. ${pending.toLocaleString()} remaining will resume automatically tomorrow.`
+          ? `Enriched ${usedToday} profiles today to keep your LinkedIn account safe. ${pending.toLocaleString()} remaining resume automatically when the daily limit resets and the campaign is idle.`
           : `Enriched ${usedToday} profiles today. All connections are up to date.`;
     } else if (phase === 'cooldown') {
       badgeLabel = '24h safety cooldown';
@@ -558,10 +563,10 @@ export function LinkedInConnectionsPanel() {
               {lastSync?.error ? ` · ${lastSync.error}` : null}
             </p>
             <p className="mt-1 text-[11px] text-slate-400">
-              Auto-sync runs once when you first connect the extension, then daily to pull new
-              connections at the top. Each sync automatically fetches contact details (email, phone,
-              websites) and company info (company name, website, title, location) once per
-              connection — never re-fetching already enriched profiles.
+              Auto-sync runs when you first connect the extension, then daily for new connections.
+              Contact lookups keep going while today’s remaining limit is available, and wait while a
+              campaign is sending. Sync now is optional. Each connection is enriched once — already
+              fetched profiles are not re-fetched.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
