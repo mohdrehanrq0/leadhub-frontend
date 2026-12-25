@@ -29,6 +29,11 @@ import {
   type StudioReadiness,
 } from '@/lib/content-research';
 import { flushResearchOutbox } from '@/lib/flush-research-outbox';
+import {
+  getResearchScanMode,
+  setResearchScanMode,
+  type ResearchScanMode,
+} from '@/lib/research-scan-mode';
 import { normalizeLinkedInMediaUrl } from '@/lib/linkedin-media-url';
 
 type TabId = 'profiles' | 'about';
@@ -186,8 +191,18 @@ function scrapeActionLabel(opts: {
   if (sync === 'running') return 'Scraping…';
   const source = (opts.sourceStatus || '').toLowerCase();
   if (source === 'validating') return 'Scraping…';
-  if (source === 'error') return opts.idleLabel === 'Add' ? 'Add' : 'Retry scrape';
+  if (sync === 'needs_attention' || sync === 'partial') {
+    return opts.idleLabel === 'Add' ? 'Add' : 'Retry scrape';
+  }
+  if (source === 'error' || source === 'needs_attention' || source === 'unavailable') {
+    return opts.idleLabel === 'Add' ? 'Add' : 'Retry scrape';
+  }
   return opts.idleLabel || 'Re-scrape';
+}
+
+function isAttentionStatus(status?: string | null): boolean {
+  const s = (status || '').toLowerCase();
+  return s === 'error' || s === 'needs_attention' || s === 'unavailable' || s === 'partial';
 }
 
 function isScrapeBusy(opts: {
@@ -511,6 +526,8 @@ export default function ResearchStudioPage() {
   const [exportingCsv, setExportingCsv] = useState(false);
   const [uploadingAbout, setUploadingAbout] = useState(false);
   const [syncRuns, setSyncRuns] = useState<ResearchSyncRun[]>([]);
+  const [scanMode, setScanMode] = useState<ResearchScanMode>('silent');
+  const [savingScanMode, setSavingScanMode] = useState(false);
 
   // Per-profile post list: pagination, engagement/date filters, selection
   const [postPageSize, setPostPageSize] = useState<PostPageSize>(5);
@@ -548,6 +565,13 @@ export default function ResearchStudioPage() {
       .catch((err) => toast.error(err?.response?.data?.message || 'Failed to load Research Studio'))
       .finally(() => setLoading(false));
   }, [reload]);
+
+  useEffect(() => {
+    if (!CONTENT_RESEARCH_UI) return;
+    void getResearchScanMode()
+      .then(setScanMode)
+      .catch(() => undefined);
+  }, []);
 
   const profiles = useMemo(
     () =>
@@ -989,6 +1013,50 @@ export default function ResearchStudioPage() {
               </button>
             </div>
 
+            <div className="flex flex-col gap-2">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                Scan mode
+              </p>
+              <p className="text-[12px] leading-4 text-zinc-500">
+                Silent keeps your current tab. Assisted may briefly focus LinkedIn/X if the
+                background scan cannot hydrate.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {(['silent', 'assisted'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    disabled={savingScanMode}
+                    className={cn(
+                      'rounded-md border px-2.5 py-1.5 text-xs font-medium capitalize',
+                      scanMode === mode
+                        ? 'border-brand-main bg-brand-main/10 text-brand-main'
+                        : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50',
+                    )}
+                    onClick={async () => {
+                      if (mode === scanMode) return;
+                      setSavingScanMode(true);
+                      try {
+                        const next = await setResearchScanMode(mode);
+                        setScanMode(next);
+                        toast.success(
+                          next === 'assisted'
+                            ? 'Assisted scan on — tab may focus if needed'
+                            : 'Silent scan on — current tab stays put',
+                        );
+                      } catch {
+                        toast.error('Could not save scan mode. Reload the LeadHub extension.');
+                      } finally {
+                        setSavingScanMode(false);
+                      }
+                    }}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="flex max-h-[min(70vh,640px)] flex-col divide-y divide-zinc-200/60 overflow-y-auto">
               {profiles.length === 0 ? (
                 <p className="px-3.5 py-8 text-center text-[13px] text-zinc-500">
@@ -1069,10 +1137,12 @@ export default function ResearchStudioPage() {
                           <span
                             className={cn(
                               railBusy ? 'font-medium text-amber-700' : '',
-                              p.sourceStatus === 'error' && !railBusy ? 'font-medium text-red-600' : '',
+                              isAttentionStatus(p.sourceStatus) && !railBusy
+                                ? 'font-medium text-red-600'
+                                : '',
                             )}
                           >
-                            {railBusy || p.sourceStatus === 'error'
+                            {railBusy || isAttentionStatus(p.sourceStatus) || isAttentionStatus(railSync?.status)
                               ? railScrape
                               : `${count} posts`}
                           </span>
@@ -1116,7 +1186,8 @@ export default function ResearchStudioPage() {
                       const failed =
                         !busy &&
                         ((run?.status || '').toLowerCase() === 'failed' ||
-                          profileDetail.profile.sourceStatus === 'error');
+                          isAttentionStatus(run?.status) ||
+                          isAttentionStatus(profileDetail.profile.sourceStatus));
                       if (!busy && !failed) return null;
                       const label = scrapeActionLabel({
                         queuing: queuingScrapeId === profileDetail.profile.id,
@@ -1457,7 +1528,8 @@ export default function ResearchStudioPage() {
                         const failed =
                           !busy &&
                           ((run?.status || '').toLowerCase() === 'failed' ||
-                            profileDetail.profile.sourceStatus === 'error');
+                            isAttentionStatus(run?.status) ||
+                            isAttentionStatus(profileDetail.profile.sourceStatus));
                         const errText = (run?.errorMessage || '').trim();
                         if (busy) {
                           return (

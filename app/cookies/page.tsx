@@ -3,7 +3,7 @@ import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB } from '../../lib/legal';
 
 export const metadata = {
-  title: 'Cookie Policy — LeadHub',
+  title: 'Cookie Policy',
   description: 'Cookies, session storage, extension storage, and tracking technologies on LeadHub.',
 };
 
@@ -30,7 +30,11 @@ export default function CookiesPage() {
           </li>
           <li>
             <strong>Security and preference storage:</strong> local browser storage for UI
-            preferences and session continuity where needed.
+            preferences and session continuity where needed. For example,{' '}
+            <code>leadhub_workspace_id</code> remembers the selected workspace and{' '}
+            <code>leadhub_extension_id</code> helps the dashboard find the extension. These local
+            storage entries can persist between visits until removed or replaced. Clearing browser
+            storage does not delete workspace records on our servers.
           </li>
           <li>
             <strong>Chrome extension storage:</strong> the extension uses{' '}
@@ -49,8 +53,8 @@ export default function CookiesPage() {
       <LegalSection title="3. Analytics and advertising">
         <p>
           LeadHub does not currently load Google Analytics, PostHog, Mixpanel, Segment, or similar
-          marketing analytics SDKs on the website or extension. If that changes, this policy will
-          be updated.
+          marketing analytics SDKs on the website or extension. If that changes, this policy will be
+          updated.
         </p>
       </LegalSection>
 

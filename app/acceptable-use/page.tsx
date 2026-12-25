@@ -3,7 +3,7 @@ import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB } from '../../lib/legal';
 
 export const metadata = {
-  title: 'Acceptable Use Policy — LeadHub',
+  title: 'Acceptable Use Policy',
   description: 'Prohibited uses of LeadHub: spam, unlawful prospecting, abuse, and misuse.',
 };
 
@@ -48,6 +48,21 @@ export default function AcceptableUsePage() {
         </ul>
       </LegalSection>
 
+      <LegalSection title="Outreach and publishing">
+        <p>
+          Respect requests to stop contact. Remove the person from further outreach and check any
+          active sequences. A request for a guide in a comment does not give permission for
+          unrelated promotions.
+        </p>
+        <p>
+          Use only accounts you are authorized to manage. Do not bypass platform limits, simulate
+          engagement or republish another creator’s work without permission. Review{' '}
+          <a className="underline" href="https://www.linkedin.com/help/linkedin/answer/a1341543">
+            LinkedIn’s automation restrictions
+          </a>{' '}
+          before connecting an account.
+        </p>
+      </LegalSection>
       <LegalSection title="3. Professional prospect research">
         <p>
           LeadHub is designed for legitimate B2B research and list preparation. You remain
@@ -64,8 +79,8 @@ export default function AcceptableUsePage() {
       <LegalSection title="4. Enforcement">
         <p>
           We may investigate suspected violations, remove content, suspend or terminate accounts,
-          withhold unused balances pending review, and report unlawful activity to authorities
-          where appropriate.
+          withhold unused balances pending review, and report unlawful activity to authorities where
+          appropriate.
         </p>
       </LegalSection>
 

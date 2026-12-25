@@ -3,13 +3,38 @@ import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_NAV, LEGAL_OPERATOR_BLURB } from '../../lib/legal';
 
 export const metadata = {
-  title: 'Contact & Legal Information — LeadHub',
+  title: 'Contact & Legal Information',
   description: 'Legal and privacy contact information for LeadHub.',
 };
 
 export default function ContactPage() {
   return (
     <LegalShell title="Contact & Legal Information">
+      <LegalSection title="How can we help?">
+        <p>
+          Choose a topic to open a pre-addressed email. For account issues, include the workspace
+          name. For billing, add the payment reference. Remove private contact details from
+          screenshots and never send passwords or sign-in codes.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[
+            ['Product and beta access', 'beta'],
+            ['Privacy or deletion', 'privacy'],
+            ['Payment or refund', 'legal'],
+            ['Report abuse', 'legal'],
+            ['Data processing agreement', 'legal'],
+            ['Terms and policies', 'legal'],
+          ].map(([topic, inbox]) => (
+            <a
+              className="rounded-xl border border-blue-100 bg-blue-50 p-4 font-semibold text-blue-900 hover:bg-blue-100"
+              key={topic}
+              href={'mailto:' + inbox + '@leadhub.io?subject=' + encodeURIComponent(topic)}
+            >
+              {topic} ↗<span className="block text-sm font-normal">{inbox}@leadhub.io</span>
+            </a>
+          ))}
+        </div>
+      </LegalSection>
       <LegalSection title="Operator">
         <p>{LEGAL_OPERATOR_BLURB}</p>
         <ul className="list-disc space-y-2 pl-5">
@@ -34,29 +59,6 @@ export default function ContactPage() {
           </li>
           <li>
             <strong>Public address:</strong> Not published (privacy). Contact us by email.
-          </li>
-        </ul>
-      </LegalSection>
-
-      <LegalSection title="Email contacts">
-        <ul className="list-disc space-y-2 pl-5">
-          <li>
-            Legal:{' '}
-            <a className="font-medium text-slate-900 underline" href="mailto:legal@leadhub.io">
-              legal@leadhub.io
-            </a>
-          </li>
-          <li>
-            Privacy / data requests:{' '}
-            <a className="font-medium text-slate-900 underline" href="mailto:privacy@leadhub.io">
-              privacy@leadhub.io
-            </a>
-          </li>
-          <li>
-            Beta / product access:{' '}
-            <a className="font-medium text-slate-900 underline" href="mailto:beta@leadhub.io">
-              beta@leadhub.io
-            </a>
           </li>
         </ul>
       </LegalSection>

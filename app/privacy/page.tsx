@@ -3,13 +3,36 @@ import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB } from '../../lib/legal';
 
 export const metadata = {
-  title: 'Privacy Policy — LeadHub',
+  title: 'Privacy Policy',
   description: 'How LeadHub collects, uses, stores, and deletes personal data.',
 };
 
 export default function PrivacyPage() {
   return (
     <LegalShell title="Privacy Policy">
+      <LegalSection title="Data privacy notice">
+        <p>
+          LeadHub uses account details to provide access and handle billing. When a workspace adds
+          people to a campaign, LeadHub processes profile and contact details, message templates,
+          invitation status and reply activity to run the steps that workspace selects.
+        </p>
+        <p>
+          Research watchlists can include creator profiles, posts and engagement counts. If you
+          share a Content Pack with an AI service or authorize an MCP integration, review the data
+          you share and that service’s privacy terms first.
+        </p>
+        <p>
+          If someone added your profile and you do not have an account, you can still{' '}
+          <a
+            className="underline"
+            href="mailto:privacy@leadhub.io?subject=Profile%20privacy%20request"
+          >
+            request access, correction or deletion
+          </a>
+          . Include the relevant profile URL and, if known, the business that contacted you. Please
+          leave out passwords and private messages.
+        </p>
+      </LegalSection>
       <LegalSection title="1. Who operates LeadHub">
         <p>{LEGAL_OPERATOR_BLURB}</p>
         <p>
@@ -24,10 +47,10 @@ export default function PrivacyPage() {
       <LegalSection title="2. Scope">
         <p>
           This policy describes how LeadHub processes personal data when you use the website
-          (including leadhub.io and related app hosts), dashboard, public API, Chrome extension,
-          MCP integrations, and related services. It applies to account holders, workspace members,
-          and, where relevant, individuals whose professional information appears in research you
-          run. LinkedIn and X are independent platforms with their own privacy practices.
+          (including leadhub.io and related app hosts), dashboard, public API, Chrome extension, MCP
+          integrations, and related services. It applies to account holders, workspace members, and,
+          where relevant, individuals whose professional information appears in research you run.
+          LinkedIn and X are independent platforms with their own privacy practices.
         </p>
         <p>
           We prepare LeadHub for India&apos;s Digital Personal Data Protection Act, 2023 and the
@@ -61,8 +84,8 @@ export default function PrivacyPage() {
             sources, confidence, timestamps, and related artifacts.
           </li>
           <li>
-            <strong>Content drafts, posts, and uploads:</strong> LinkedIn/X drafts, articles,
-            media metadata, research knowledge, and campaign-related content.
+            <strong>Content drafts, posts, and uploads:</strong> LinkedIn/X drafts, articles, media
+            metadata, research knowledge, and campaign-related content.
           </li>
           <li>
             <strong>API keys, logs, and technical information:</strong> API key metadata (BYOK
@@ -70,8 +93,8 @@ export default function PrivacyPage() {
             signals, and security logs.
           </li>
           <li>
-            <strong>Billing and transaction records:</strong> plan status, credit balances,
-            payment history, and provider order references (Razorpay / Cryptomus).
+            <strong>Billing and transaction records:</strong> plan status, credit balances, payment
+            history, and provider order references (Razorpay / Cryptomus).
           </li>
         </ul>
       </LegalSection>
@@ -193,8 +216,7 @@ export default function PrivacyPage() {
         <p>
           We use workspace isolation, encrypted storage of sensitive keys, authenticated sessions
           (JWT), rate limits, CORS controls, and environment-managed secrets. No method of
-          transmission or storage is fully secure; please use strong passwords and protect API
-          keys.
+          transmission or storage is fully secure; please use strong passwords and protect API keys.
         </p>
       </LegalSection>
 
@@ -224,17 +246,17 @@ export default function PrivacyPage() {
           <Link href="/cookies" className="font-medium text-slate-900 underline">
             Cookie Policy
           </Link>{' '}
-          for authentication cookies, extension storage, and anti-abuse fingerprinting used by
-          guest Tools.
+          for authentication cookies, extension storage, and anti-abuse fingerprinting used by guest
+          Tools.
         </p>
       </LegalSection>
 
       <LegalSection title="15. Policy changes">
         <p>
           We may update this policy. Material changes will be reflected by updating the date and
-          policy version on this page. Where appropriate, we may notify account holders (for
-          example by email or in-product notice). Continued use after the effective date
-          constitutes acceptance of the updated policy where permitted by law.
+          policy version on this page. Where appropriate, we may notify account holders (for example
+          by email or in-product notice). Continued use after the effective date constitutes
+          acceptance of the updated policy where permitted by law.
         </p>
       </LegalSection>
 

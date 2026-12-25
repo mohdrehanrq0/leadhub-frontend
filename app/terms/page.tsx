@@ -3,7 +3,7 @@ import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB, PRO_MONTHLY_INR, PRO_MONTHLY_USD } from '../../lib/legal';
 
 export const metadata = {
-  title: 'Terms of Service — LeadHub',
+  title: 'Terms of Service',
   description: 'LeadHub terms of service: accounts, credits, Pro plan, liability, and use.',
 };
 
@@ -44,17 +44,20 @@ export default function TermsPage() {
 
       <LegalSection title="4. Service description">
         <p>
-          LeadHub provides B2B prospect research, list prep, content drafting/publishing helpers,
-          and related APIs. Outreach sending may be handled by LeadSnipper or your own tools.
-          Features may change, be feature-flagged, or be limited during beta.
+          LeadHub helps you organize LinkedIn contacts, run invitation and message sequences,
+          research creators, and prepare or schedule LinkedIn and X content. Configured actions,
+          including comment-triggered messages, can run through your signed-in browser without a
+          separate confirmation for each action. Review the recipients, conditions, text and
+          schedule before enabling a workflow. Features may change, be feature-flagged, or be
+          limited during beta.
         </p>
       </LegalSection>
 
       <LegalSection title="5. Free credits, paid credits, and LeadHub Pro">
         <p>
-          New accounts may receive promotional free credits subject to anti-abuse limits and
-          expiry shown in-product. Recipe and tool usage may consume credits according to the
-          active price list.
+          New accounts may receive promotional free credits subject to anti-abuse limits and expiry
+          shown in-product. Recipe and tool usage may consume credits according to the active price
+          list.
         </p>
         <p>
           <strong>LeadHub Pro</strong> is a paid plan billed at{' '}
@@ -86,17 +89,24 @@ export default function TermsPage() {
 
       <LegalSection title="7. AI-generated research and content">
         <p>
-          Research briefs, classifications, drafts, and related outputs may be incomplete,
-          outdated, or incorrect. You must verify facts before outreach or publication. Outputs are
-          provided “as is” without warranty of accuracy.
+          Research briefs, classifications, drafts, and related outputs may be incomplete, outdated,
+          or incorrect. You must verify facts before outreach or publication. Outputs are provided
+          “as is” without warranty of accuracy.
         </p>
       </LegalSection>
 
       <LegalSection title="8. LinkedIn and X platform disclaimers">
         <p>
+          <a className="underline" href="https://www.linkedin.com/help/linkedin/answer/a1341543">
+            LinkedIn prohibits third-party extensions that scrape or automate activity
+          </a>
+          . Using those features can lead to account restrictions. Daily limits do not grant
+          platform permission. Only use features permitted by the relevant platform.
+        </p>
+        <p>
           LeadHub is not affiliated with LinkedIn or X. You remain responsible for complying with
-          those platforms&apos; terms and for any account restrictions they impose. LeadHub does
-          not guarantee uninterrupted publishing or that your account will never face limitations.
+          those platforms&apos; terms and for any account restrictions they impose. LeadHub does not
+          guarantee uninterrupted publishing or that your account will never face limitations.
         </p>
       </LegalSection>
 
@@ -134,10 +144,9 @@ export default function TermsPage() {
 
       <LegalSection title="12. Availability and modifications">
         <p>
-          We aim for reliable service but do not guarantee uninterrupted availability. We may
-          modify features, pricing, or these Terms. Material Terms changes will update the policy
-          version; continued use after the effective date constitutes acceptance where permitted by
-          law.
+          We aim for reliable service but do not guarantee uninterrupted availability. We may modify
+          features, pricing, or these Terms. Material Terms changes will update the policy version;
+          continued use after the effective date constitutes acceptance where permitted by law.
         </p>
       </LegalSection>
 
@@ -150,11 +159,11 @@ export default function TermsPage() {
 
       <LegalSection title="14. Limitation of liability">
         <p>
-          To the maximum extent permitted by applicable law, LeadHub and its operator are not
-          liable for indirect, incidental, special, consequential, or punitive damages, or for loss
-          of profits, data, or business opportunities. Aggregate liability for claims relating to
-          the service is limited to the amounts you paid to LeadHub for the service in the three
-          months preceding the claim. Some jurisdictions do not allow certain limitations; those
+          To the maximum extent permitted by applicable law, LeadHub and its operator are not liable
+          for indirect, incidental, special, consequential, or punitive damages, or for loss of
+          profits, data, or business opportunities. Aggregate liability for claims relating to the
+          service is limited to the amounts you paid to LeadHub for the service in the three months
+          preceding the claim. Some jurisdictions do not allow certain limitations; those
           limitations apply only to the extent permitted.
         </p>
       </LegalSection>

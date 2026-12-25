@@ -3,7 +3,7 @@ import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB, PRO_MONTHLY_INR, PRO_MONTHLY_USD } from '../../lib/legal';
 
 export const metadata = {
-  title: 'Refund & Cancellation Policy — LeadHub',
+  title: 'Refund & Cancellation Policy',
   description: 'LeadHub refunds for Pro, credits, failed operations, and billing disputes.',
 };
 
@@ -32,12 +32,12 @@ export default function RefundPolicyPage() {
             30-day Pro period (prepaid checkout; Razorpay INR or Cryptomus intl).
           </li>
           <li>
-            <strong>Credit packs</strong> — optional prepaid credits for metered research/tools
-            when offered in-product.
+            <strong>Credit packs</strong> — optional prepaid credits for metered research/tools when
+            offered in-product.
           </li>
           <li>
-            <strong>Promotional free credits</strong> — signup or promo grants, which may expire
-            and are generally non-cash-refundable.
+            <strong>Promotional free credits</strong> — signup or promo grants, which may expire and
+            are generally non-cash-refundable.
           </li>
         </ul>
       </LegalSection>
@@ -45,8 +45,8 @@ export default function RefundPolicyPage() {
       <LegalSection title="3. Duplicate payment">
         <p>
           If you are charged twice for the same order due to a payment-provider or system error,
-          contact us with the order/payment references. Eligible duplicate charges will be
-          corrected by refund to the original payment method or by equivalent credit adjustment.
+          contact us with the order/payment references. Eligible duplicate charges will be corrected
+          by refund to the original payment method or by equivalent credit adjustment.
         </p>
       </LegalSection>
 
@@ -80,30 +80,29 @@ export default function RefundPolicyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Pro subscription cancellation">
+      <LegalSection title="7. How to stop renewing Pro">
         <p>
-          Pro is sold as a prepaid 30-day entitlement extension. You can choose not to renew by
-          simply not purchasing another period. Mid-period cancellations do not automatically
-          entitle you to a partial cash refund for unused days, except where required by applicable
-          law or where we agree in writing (for example proven non-delivery of the paid
-          entitlement).
+          Pro is prepaid for 30 days. To stop, simply skip the next purchase. Mid-period
+          cancellations do not automatically entitle you to a partial cash refund for unused days,
+          except where required by applicable law or where we agree in writing (for example proven
+          non-delivery of the paid entitlement).
         </p>
       </LegalSection>
 
       <LegalSection title="8. Unused purchased credits">
         <p>
-          Purchased credits remain in your workspace wallet until consumed, subject to any expiry
-          or plan terms disclosed at purchase or in-product. Cash refunds for unused purchased
-          credits are not automatic; requests are assessed case-by-case under applicable law and
-          the purchase terms shown at checkout.
+          Purchased credits remain in your workspace wallet until consumed, subject to any expiry or
+          plan terms disclosed at purchase or in-product. Cash refunds for unused purchased credits
+          are not automatic; requests are assessed case-by-case under applicable law and the
+          purchase terms shown at checkout.
         </p>
       </LegalSection>
 
       <LegalSection title="9. Account suspension">
         <p>
           If an account is suspended for Acceptable Use or Terms violations, unused balances may be
-          withheld pending review. Where suspension is not due to your breach, we will handle
-          unused balances consistently with this policy and applicable law.
+          withheld pending review. Where suspension is not due to your breach, we will handle unused
+          balances consistently with this policy and applicable law.
         </p>
       </LegalSection>
 
@@ -114,8 +113,10 @@ export default function RefundPolicyPage() {
             legal@leadhub.io
           </a>{' '}
           with your account email, workspace name, payment reference (Razorpay/Cryptomus), and a
-          short description. We aim to respond within a reasonable period. Payment providers may
-          also offer their own dispute mechanisms.
+          short description. If Pro did not activate, include the payment date and the access status
+          shown in Billing. Never send card numbers, passwords, one-time codes or wallet recovery
+          phrases. We aim to respond within a reasonable period. Payment providers may also offer
+          their own dispute mechanisms.
         </p>
       </LegalSection>
     </LegalShell>

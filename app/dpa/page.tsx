@@ -3,7 +3,7 @@ import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB } from '../../lib/legal';
 
 export const metadata = {
-  title: 'Data Processing Addendum — LeadHub',
+  title: 'Data Processing Addendum',
   description: 'LeadHub DPA for B2B customers: controller/processor roles and subprocessors.',
 };
 
@@ -33,8 +33,15 @@ export default function DpaPage() {
           <strong>controller</strong> (or equivalent under applicable law) determining the purposes
           of processing. LeadHub acts as a <strong>processor</strong> (or service provider) that
           processes that data on Customer&apos;s documented instructions as implemented through the
-          product (for example running research recipes, storing workspace data, and generating
-          drafts).
+          product (for example syncing a contact list, scheduling a post or checking campaign
+          replies).
+        </p>
+        <p>
+          Depending on the features Customer enables, the people involved may include prospects,
+          existing connections, creators, commenters and workspace members. Records may include
+          names, profile links, professional contact details, posts, campaign messages, engagement
+          and delivery status. Processing includes collecting, organizing, storing and transmitting
+          those records for the selected workflows. Section 7 addresses deletion and return.
         </p>
         <p>
           For LeadHub&apos;s own account, billing, security, and product-improvement data about
@@ -46,16 +53,14 @@ export default function DpaPage() {
         <p>Customer is responsible for:</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            Determining whether it has the necessary rights and lawful basis to provide prospect
-            and personal information to LeadHub.
+            Determining whether it has the necessary rights and lawful basis to provide prospect and
+            personal information to LeadHub.
           </li>
           <li>
-            Providing required notices to individuals and honoring applicable data-subject
-            requests that must be handled by Customer as controller.
+            Providing required notices to individuals and honoring applicable data-subject requests
+            that must be handled by Customer as controller.
           </li>
-          <li>
-            Configuring workspace access so only authorized personnel can view Customer data.
-          </li>
+          <li>Configuring workspace access so only authorized personnel can view Customer data.</li>
           <li>
             Complying with LinkedIn, X, email, and other third-party platform rules when using
             synced or published data.
@@ -75,8 +80,8 @@ export default function DpaPage() {
             isolation, access controls, encrypted sensitive keys, logging).
           </li>
           <li>
-            Assist Customer with reasonable deletion/export requests for workspace data that
-            LeadHub can access, subject to verification and product capabilities.
+            Assist Customer with reasonable deletion/export requests for workspace data that LeadHub
+            can access, subject to verification and product capabilities.
           </li>
           <li>
             Notify Customer without undue delay after becoming aware of a personal-data breach
