@@ -403,7 +403,7 @@ export function PostEditor({ postId }: Props) {
       if (when === 'now' || whenMode === 'now') {
         const flushed = await flushLinkedInOutbox(4500);
         if (flushed) {
-          toast.success('Publishing now via the LeadHub extension.');
+          toast.success('Publishing now via the GrowSeeker extension.');
         } else {
           // Extension offline / no ack — schedule ~1 minute ahead so the next poll picks it up.
           try {
@@ -418,11 +418,11 @@ export function PostEditor({ postId }: Props) {
             setScheduleTime(local.time);
             setWhenMode('schedule');
             toast.error(
-              'Extension is unreachable — scheduled for about one minute from now. Reload the LeadHub extension, refresh this tab, and keep LinkedIn open.',
+              'Extension is unreachable — scheduled for about one minute from now. Reload the GrowSeeker extension, refresh this tab, and keep LinkedIn open.',
             );
           } catch {
             toast.success(
-              'Queued to publish. Open LinkedIn with the LeadHub extension connected to send it.',
+              'Queued to publish. Open LinkedIn with the GrowSeeker extension connected to send it.',
             );
           }
         }
@@ -481,7 +481,7 @@ export function PostEditor({ postId }: Props) {
       toast.success(
         ok
           ? 'Asked the extension to refresh your LinkedIn profile.'
-          : 'Extension is unreachable — reload the extension, refresh this tab, and open LinkedIn with LeadHub connected.',
+          : 'Extension is unreachable — reload the extension, refresh this tab, and open LinkedIn with GrowSeeker connected.',
       );
     } finally {
       setSyncingIdentity(false);
@@ -1273,7 +1273,7 @@ export function PostEditor({ postId }: Props) {
                 </div>
               ) : (
                 <p className="text-[11px] text-slate-500">
-                  Publishes immediately via the LeadHub extension. If it isn’t connected, we schedule
+                  Publishes immediately via the GrowSeeker extension. If it isn’t connected, we schedule
                   about one minute from now.
                 </p>
               )}

@@ -704,7 +704,7 @@ export default function CapturesPage() {
             <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-text-300">
               {listFilter || debouncedQuery || tab !== 'all'
                 ? 'Try a different filter or clear your search.'
-                : 'Install the LeadHub browser extension, then click Save on any LinkedIn profile to capture them here.'}
+                : 'Install the GrowSeeker browser extension, then click Save on any LinkedIn profile to capture them here.'}
             </p>
           </div>
         ) : (
@@ -1094,7 +1094,7 @@ function CaptureTableRow({
               type="button"
               onClick={onAddToCrm}
               disabled={busy}
-              title="Add to LeadHub CRM"
+              title="Add to GrowSeeker CRM"
               className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-bold text-slate-600 transition hover:border-brand-main/40 hover:text-brand-main disabled:opacity-50"
             >
               CRM

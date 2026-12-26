@@ -24,7 +24,7 @@ function waitForXBridgeAck(timeoutMs: number): Promise<boolean> {
   });
 }
 
-/** Trigger immediate X outbox drain in the LeadHub Chrome extension. */
+/** Trigger immediate X outbox drain in the GrowSeeker Chrome extension. */
 export async function flushXOutbox(timeoutMs = 2500): Promise<boolean> {
   if (typeof window === 'undefined') return false;
   const runtime = await sendToExtensionRuntime({ kind: 'flush-x-outbox' });

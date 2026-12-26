@@ -645,7 +645,7 @@ export default function LeadsPage() {
       const match = /filename="?([^"]+)"?/i.exec(disposition);
       const filename =
         match?.[1] ??
-        `leadhub-leads-${new Date().toISOString().slice(0, 10)}.${format === 'xlsx' ? 'xlsx' : 'csv'}`;
+        `growseeker-leads-${new Date().toISOString().slice(0, 10)}.${format === 'xlsx' ? 'xlsx' : 'csv'}`;
 
       const blob = new Blob([res.data], { type: contentType });
       const url = URL.createObjectURL(blob);

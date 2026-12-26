@@ -1,11 +1,13 @@
+import { publicMetadata } from '../../lib/seo';
 import Link from 'next/link';
 import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_NAV, LEGAL_OPERATOR_BLURB } from '../../lib/legal';
 
-export const metadata = {
-  title: 'Contact & Legal Information',
-  description: 'Legal and privacy contact information for LeadHub.',
-};
+export const metadata = publicMetadata(
+  '/contact',
+  'Contact & Legal Information',
+  'Legal and privacy contact information for GrowSeeker.',
+);
 
 export default function ContactPage() {
   return (
@@ -28,9 +30,9 @@ export default function ContactPage() {
             <a
               className="rounded-xl border border-blue-100 bg-blue-50 p-4 font-semibold text-blue-900 hover:bg-blue-100"
               key={topic}
-              href={'mailto:' + inbox + '@leadhub.io?subject=' + encodeURIComponent(topic)}
+              href={'mailto:' + inbox + '@growseeker.com?subject=' + encodeURIComponent(topic)}
             >
-              {topic} ↗<span className="block text-sm font-normal">{inbox}@leadhub.io</span>
+              {topic} ↗<span className="block text-sm font-normal">{inbox}@growseeker.com</span>
             </a>
           ))}
         </div>
@@ -39,12 +41,12 @@ export default function ContactPage() {
         <p>{LEGAL_OPERATOR_BLURB}</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong>Product:</strong> LeadHub
+            <strong>Product:</strong> GrowSeeker
           </li>
           <li>
             <strong>Website:</strong>{' '}
-            <a className="font-medium text-slate-900 underline" href="https://leadhub.io">
-              https://leadhub.io
+            <a className="font-medium text-slate-900 underline" href="https://growseeker.com">
+              https://growseeker.com
             </a>
           </li>
           <li>

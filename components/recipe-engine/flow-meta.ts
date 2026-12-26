@@ -25,7 +25,7 @@ export const CATEGORY_LABEL: Record<FlowCategory, string> = {
   output: 'Output',
 };
 
-/** Soft LeadHub accents — blue brand + restrained category tints. */
+/** Soft GrowSeeker accents — blue brand + restrained category tints. */
 export const CATEGORY_ACCENT: Record<FlowCategory, { icon: string; selected: string }> = {
   source: { icon: 'bg-sky-50 text-sky-600', selected: 'border-brand-main ring-brand-main/20' },
   ai: { icon: 'bg-violet-50 text-violet-600', selected: 'border-violet-400 ring-violet-200' },

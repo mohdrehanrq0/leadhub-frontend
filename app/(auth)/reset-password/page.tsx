@@ -203,7 +203,7 @@ function ResetPasswordForm() {
   return (
     <AuthSplitLayout
       panelTitle="Regain control of your pipeline"
-      panelSubtitle="Update your password and continue closing deals with LeadHub."
+      panelSubtitle="Update your password and continue closing deals with GrowSeeker."
       title="Reset Password"
       subtitle={
         step === 'code'

@@ -69,7 +69,7 @@ export default function SignupPage() {
   return (
     <AuthSplitLayout
       panelTitle="Start generating better leads"
-      panelSubtitle="Create your LeadHub workspace and let AI find, enrich, and organize your pipeline."
+      panelSubtitle="Create your GrowSeeker workspace and let AI find, enrich, and organize your pipeline."
       title="Create account"
       subtitle="Get started in a few minutes"
     >

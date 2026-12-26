@@ -28,16 +28,17 @@ export type CreditPack = {
 };
 
 type Props = {
+  periodDays?: number;
   pack: CreditPack | null;
   open: boolean;
   onClose: () => void;
   onSuccess?: () => void;
 };
 
-export function CreditCheckoutModal({ pack, open, onClose, onSuccess }: Props) {
+export function CreditCheckoutModal({ pack, open, onClose, onSuccess, periodDays }: Props) {
   const { user } = useAuth();
   const isIndia = detectIsIndiaUser();
-  const displayCurrency: DisplayCurrency = isIndia ? 'INR' : 'USD';
+
   const methods = availablePaymentMethods(isIndia);
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(defaultPaymentMethod(isIndia));
@@ -49,6 +50,7 @@ export function CreditCheckoutModal({ pack, open, onClose, onSuccess }: Props) {
 
   if (!open || !pack) return null;
 
+  const displayCurrency: DisplayCurrency = paymentMethod === 'razorpay' ? 'INR' : 'USD';
   const priceLabel = formatPackPrice(pack.priceInrPaise, pack.priceUsdCents, displayCurrency);
 
   const handlePay = async () => {
@@ -71,10 +73,10 @@ export function CreditCheckoutModal({ pack, open, onClose, onSuccess }: Props) {
           amount: data.amount,
           currency: data.currency,
           orderId: data.orderId,
-          name: 'LeadHub',
+          name: 'GrowSeeker',
           description:
             pack.slug === 'pro-monthly' || pack.credits === 0
-              ? `${pack.name} — 30 days`
+              ? `${pack.name} — ${periodDays ?? 30} days`
               : `${pack.name} — ${pack.credits.toLocaleString()} credits`,
           email: data.email || user?.email,
           prefillName: data.name,
@@ -86,7 +88,7 @@ export function CreditCheckoutModal({ pack, open, onClose, onSuccess }: Props) {
             });
             toast.success(
               pack.slug === 'pro-monthly' || pack.credits === 0
-                ? 'LeadHub Pro is now active.'
+                ? 'GrowSeeker Pro is now active.'
                 : `${pack.credits.toLocaleString()} credits added to your wallet.`,
             );
             onSuccess?.();
@@ -115,14 +117,15 @@ export function CreditCheckoutModal({ pack, open, onClose, onSuccess }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card shadow-xl">
+      <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="text-lg font-bold text-text-100">Checkout</h2>
-            <p className="text-xs text-text-200">{pack.name} pack</p>
+            <p className="text-xs text-text-200">{periodDays ? 'GrowSeeker Pro' : pack.name + ' pack'}</p>
           </div>
           <button
             type="button"
+            aria-label="Close checkout"
             onClick={onClose}
             className="rounded-lg p-1.5 text-text-200 hover:bg-sidebar-hover"
           >
@@ -133,9 +136,9 @@ export function CreditCheckoutModal({ pack, open, onClose, onSuccess }: Props) {
         <div className="space-y-4 px-5 py-5">
           <div className="rounded-xl border border-border bg-background p-4">
             <div className="flex items-baseline justify-between">
-              <span className="text-sm text-text-200">Credits</span>
+              <span className="text-sm text-text-200">{periodDays ? 'Access period' : 'Credits'}</span>
               <span className="text-xl font-bold text-text-100">
-                {pack.credits.toLocaleString()}
+                {periodDays ? periodDays + ' days' : pack.credits.toLocaleString()}
               </span>
             </div>
             <div className="mt-2 flex items-baseline justify-between">
@@ -143,7 +146,9 @@ export function CreditCheckoutModal({ pack, open, onClose, onSuccess }: Props) {
               <span className="text-2xl font-bold text-primary">{priceLabel}</span>
             </div>
             <p className="mt-2 text-[11px] text-text-200">
-              1 enrichment = 1 credit. Credits are used only when enrichment completes successfully.
+              {periodDays
+                ? 'One-time payment. Pro does not renew automatically.'
+                : '1 enrichment = 1 credit. Credits are used only when enrichment completes successfully.'}
             </p>
           </div>
 
@@ -151,10 +156,12 @@ export function CreditCheckoutModal({ pack, open, onClose, onSuccess }: Props) {
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-200">
               Payment method
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className={methods.length > 1 ? 'grid grid-cols-2 gap-2' : 'grid'}>
               {methods.includes('razorpay') && (
                 <button
                   type="button"
+                  aria-pressed={paymentMethod === 'razorpay'}
+                  disabled={processing}
                   onClick={() => setPaymentMethod('razorpay')}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
                     paymentMethod === 'razorpay'
@@ -169,6 +176,8 @@ export function CreditCheckoutModal({ pack, open, onClose, onSuccess }: Props) {
               {methods.includes('cryptomus') && (
                 <button
                   type="button"
+                  aria-pressed={paymentMethod === 'cryptomus'}
+                  disabled={processing}
                   onClick={() => setPaymentMethod('cryptomus')}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
                     paymentMethod === 'cryptomus'

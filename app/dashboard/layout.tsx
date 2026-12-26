@@ -15,7 +15,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { user, loading, logout, onboardingStep, onboardingLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => watchExtensionAnnouncement(), []);
 
@@ -28,7 +28,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [user, loading, router, pathname]);
 
   useEffect(() => {
-    if (!loading && !onboardingLoading && user && user.emailVerifiedAt && onboardingStep && onboardingStep !== 'completed') {
+    if (
+      !loading &&
+      !onboardingLoading &&
+      user &&
+      user.emailVerifiedAt &&
+      onboardingStep &&
+      onboardingStep !== 'completed'
+    ) {
       router.replace('/onboarding');
     }
   }, [user, loading, onboardingLoading, onboardingStep, router]);
@@ -42,12 +49,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [user, loading, pathname, router]);
 
   useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 768px)');
     const handleResize = () => {
-      setIsSidebarOpen(window.innerWidth >= 768);
+      setIsSidebarOpen(desktop.matches);
     };
     handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    desktop.addEventListener('change', handleResize);
+    return () => desktop.removeEventListener('change', handleResize);
   }, []);
 
   if (
@@ -65,16 +73,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex h-screen min-h-0 bg-bg-100">
-      <MainSidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-        user={user}
-        onLogout={logout}
-      />
+    <div className="dashboard-shell flex h-dvh min-h-0 bg-[#f5f7fc]">
+      <div className="dashboard-navigation contents">
+        <MainSidebar
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+          user={user}
+          onLogout={logout}
+        />
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex items-center border-b border-gray-200 bg-bg-200 px-4 py-3 md:hidden">
+        <header className="dashboard-navigation flex items-center border-b border-gray-200 bg-bg-200 px-4 py-3 md:hidden">
           <button
             type="button"
             onClick={() => setIsSidebarOpen(true)}
@@ -83,11 +93,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           >
             <IconMenu2 className="h-5 w-5" />
           </button>
-          <span className="ml-3 font-semibold text-text-100">LeadHub</span>
+          <span className="ml-3 font-semibold text-text-100">GrowSeeker</span>
         </header>
         <main
           className={cn(
-            'thin-scrollbar min-w-0 flex-1 overflow-auto',
+            'thin-scrollbar min-w-0 focus-visible:outline-blue-500 flex-1 overflow-auto',
             isSettingsPath(pathname) ||
               pathname === '/dashboard/content/new' ||
               (/^\/dashboard\/content\/[^/]+$/.test(pathname) &&
@@ -97,7 +107,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               (/^\/dashboard\/x-content\/[^/]+$/.test(pathname) &&
                 pathname !== '/dashboard/x-content/articles')
               ? 'p-0'
-              : 'p-6',
+              : 'p-4 sm:p-6 xl:p-8',
           )}
         >
           {children}

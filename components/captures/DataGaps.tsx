@@ -58,7 +58,7 @@ export function DataGapsPanel({
         <div>
           <p className="text-sm font-semibold text-emerald-900">No data gaps</p>
           <p className="mt-0.5 text-xs leading-5 text-emerald-800">
-            {message ?? 'LinkedIn carried every field LeadHub needs for this company.'}
+            {message ?? 'LinkedIn carried every field GrowSeeker needs for this company.'}
           </p>
         </div>
       </div>

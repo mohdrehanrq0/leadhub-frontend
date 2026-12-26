@@ -22,11 +22,14 @@ export function getApiBaseUrl(): string {
     if (hostname === 'localhost' || hostname === '127.0.0.1') {
       return 'http://localhost:4001';
     }
+    if (hostname === 'growseeker.com' || hostname === 'www.growseeker.com') {
+      return 'https://api.growseeker.com';
+    }
     // Conventional split: app.example.com → api.example.com
     if (hostname.startsWith('app.')) {
       return normalizeApiOrigin(`${protocol}//api.${hostname.slice(4)}${port ? `:${port}` : ''}`);
     }
-    // LeadHub production: leadhub.leadsnipper.com → leadhub-api.leadsnipper.com
+    // Legacy production host
     if (hostname.startsWith('leadhub.')) {
       const parent = hostname.slice('leadhub.'.length);
       return normalizeApiOrigin(`${protocol}//leadhub-api.${parent}${port ? `:${port}` : ''}`);

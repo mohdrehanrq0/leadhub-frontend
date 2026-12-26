@@ -1,5 +1,5 @@
 /**
- * Talk to the LeadHub Chrome extension from the web app.
+ * Talk to the GrowSeeker Chrome extension from the web app.
  *
  * Two channels (tried in order):
  * 1. chrome.runtime.sendMessage via externally_connectable (needs extension id)

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
@@ -18,11 +18,9 @@ import {
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import api from '@/lib/api';
+import { CampaignOverview } from '@/components/campaigns/CampaignOverview';
 import { AddCampaignLeadsModal } from '@/components/campaigns/AddCampaignLeadsModal';
-import {
-  SequenceBuilder,
-  ensureSequence,
-} from '@/components/campaigns/SequenceBuilder';
+import { SequenceBuilder, ensureSequence } from '@/components/campaigns/SequenceBuilder';
 import { btnOutline, btnPrimary, cardClass, inputClass } from '@/components/ui/styles';
 import {
   activitySummary,
@@ -80,11 +78,16 @@ export default function CampaignDetailPage() {
   const [tab, setTab] = useState<Tab>('analytics');
   const [campaign, setCampaign] = useState<CampaignDetail | null>(null);
   const [analytics, setAnalytics] = useState<CampaignAnalytics | null>(null);
-  const [leads, setLeads] = useState<CampaignLeadRow[]>([]);
+  const [pageRows, setPageRows] = useState<CampaignLeadRow[]>([]);
   const [templateLeads, setTemplateLeads] = useState<CampaignLeadRow[]>([]);
   const [leadCounts, setLeadCounts] = useState<Record<string, number>>({ all: 0 });
   const [leadFilter, setLeadFilter] = useState<string>('all');
   const [leadQuery, setLeadQuery] = useState('');
+  const [leadPage, setLeadPage] = useState(0);
+  const [loadedPage, setLoadedPage] = useState('');
+  const [activityQuery, setActivityQuery] = useState('');
+  const [leadError, setLeadError] = useState('');
+  const latestRequest = useRef(0);
   const [activity, setActivity] = useState<CampaignActivity[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -120,13 +123,25 @@ export default function CampaignDetailPage() {
     setAnalytics(res.data.data);
   }, [campaignId]);
 
+  const pageKey = JSON.stringify([campaignId, leadFilter, leadPage]);
   const loadLeads = useCallback(async () => {
-    const res = await api.get(`/api/campaigns/${campaignId}/leads`, {
-      params: { status: leadFilter, q: leadQuery || undefined, limit: 100 },
-    });
-    setLeads(res.data.data?.leads ?? []);
-    setLeadCounts(res.data.data?.counts ?? { all: 0 });
-  }, [campaignId, leadFilter, leadQuery]);
+    const request = ++latestRequest.current;
+    try {
+      const res = await api.get(`/api/campaigns/${campaignId}/leads`, {
+        params: { status: leadFilter, offset: leadPage * 100, limit: 100 },
+      });
+      if (request !== latestRequest.current) return;
+      const counts = res.data.data?.counts ?? { all: 0 };
+      setLeadCounts(counts);
+      setPageRows(res.data.data?.leads ?? []);
+      setLoadedPage(pageKey);
+      setLeadError('');
+      if (leadPage > 0 && leadPage * 100 >= (counts[leadFilter] ?? 0)) setLeadPage(0);
+    } catch (error) {
+      if (request === latestRequest.current) setLeadError(pageKey);
+      throw error;
+    }
+  }, [campaignId, leadFilter, leadPage, pageKey]);
 
   const loadTemplateLeads = useCallback(async () => {
     const res = await api.get(`/api/campaigns/${campaignId}/leads`, {
@@ -146,18 +161,18 @@ export default function CampaignDetailPage() {
       try {
         setLoading(true);
         await loadCampaign();
-        await Promise.all([loadAnalytics(), loadLeads(), loadActivity(), loadTemplateLeads()]);
+        await Promise.all([loadAnalytics(), loadActivity(), loadTemplateLeads()]);
       } catch {
         toast.error('Failed to load campaign.');
       } finally {
         setLoading(false);
       }
     })();
-  }, [loadCampaign, loadAnalytics, loadLeads, loadActivity, loadTemplateLeads]);
+  }, [loadCampaign, loadAnalytics, loadActivity, loadTemplateLeads]);
 
   useEffect(() => {
     if (tab === 'leads') void loadLeads().catch(() => undefined);
-  }, [tab, leadFilter, leadQuery, loadLeads]);
+  }, [tab, loadLeads]);
 
   useEffect(() => {
     if (!canEditLeads) setSelectedLeadIds([]);
@@ -167,10 +182,7 @@ export default function CampaignDetailPage() {
     if (tab === 'settings') void loadTemplateLeads().catch(() => undefined);
   }, [tab, loadTemplateLeads]);
 
-  const editorLeads = useMemo(
-    () => templateLeads.map((lead) => toTemplateLead(lead)),
-    [templateLeads],
-  );
+  const editorLeads = useMemo(() => templateLeads.map((lead) => toTemplateLead(lead)), [templateLeads]);
 
   async function startCampaign() {
     setBusy(true);
@@ -185,7 +197,8 @@ export default function CampaignDetailPage() {
       await loadLeads();
     } catch (err) {
       toast.error(
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Could not start.',
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          'Could not start.',
       );
     } finally {
       setBusy(false);
@@ -196,7 +209,7 @@ export default function CampaignDetailPage() {
     const ok = await flushLinkedInOutbox(2500, campaignId);
     if (!ok) {
       toast.error(
-        'Extension is unreachable. Reload the LeadHub extension, refresh this tab (leadhub.leadsnipper.com or local), and keep a LinkedIn tab open.',
+        'Extension is unreachable. Reload the GrowSeeker extension, refresh this tab (growseeker.com or local), and keep a LinkedIn tab open.',
       );
       return;
     }
@@ -228,7 +241,8 @@ export default function CampaignDetailPage() {
       await loadAnalytics();
     } catch (err) {
       toast.error(
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Could not stop.',
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          'Could not stop.',
       );
     } finally {
       setBusy(false);
@@ -299,11 +313,7 @@ export default function CampaignDetailPage() {
 
   async function removeOneLead(leadId: string, leadName: string) {
     if (!canEditLeads) return;
-    if (
-      !window.confirm(
-        `Remove ${leadName} from this campaign? They will also leave the send queue.`,
-      )
-    ) {
+    if (!window.confirm(`Remove ${leadName} from this campaign? They will also leave the send queue.`)) {
       return;
     }
     setBusy(true);
@@ -383,16 +393,12 @@ export default function CampaignDetailPage() {
       if (isRunning || campaign?.status === 'completed') {
         await api.patch(`/api/campaigns/${campaignId}`, { name: name.trim() });
         toast.success(
-          isRunning
-            ? 'Name saved. Stop the campaign to edit the message template.'
-            : 'Name saved.',
+          isRunning ? 'Name saved. Stop the campaign to edit the message template.' : 'Name saved.',
         );
       } else {
-        const mode =
-          campaign?.settings.mode === 'message_1st' ? 'message_1st' : 'invite_then_message';
+        const mode = campaign?.settings.mode === 'message_1st' ? 'message_1st' : 'invite_then_message';
         const seq = ensureSequence(sequence ?? undefined, mode, template);
-        const firstBody =
-          seq.steps.find((s) => s.kind === 'message')?.bodyTemplate?.trim() || template;
+        const firstBody = seq.steps.find((s) => s.kind === 'message')?.bodyTemplate?.trim() || template;
         await api.patch(`/api/campaigns/${campaignId}`, {
           name: name.trim(),
           messageTemplate: firstBody,
@@ -404,7 +410,8 @@ export default function CampaignDetailPage() {
       await loadCampaign();
     } catch (err) {
       toast.error(
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Could not save.',
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          'Could not save.',
       );
     } finally {
       setBusy(false);
@@ -463,13 +470,32 @@ export default function CampaignDetailPage() {
     { id: 'settings', label: 'Settings' },
   ];
 
-  const waiting = analytics?.waiting ?? 0;
-  const dropped = analytics?.dropped ?? 0;
-  const completed = analytics?.completed ?? 0;
-  const total = analytics?.total ?? 0;
+  const leads =
+    loadedPage !== pageKey || leadError === pageKey
+      ? []
+      : pageRows.filter((lead) =>
+          [lead.name, lead.companyName, lead.title]
+            .join(' ')
+            .toLowerCase()
+            .includes(leadQuery.trim().toLowerCase()),
+        );
+  const pages = Math.max(1, Math.ceil((leadCounts[leadFilter] ?? 0) / 100));
+  const events = activity.filter((item) =>
+    [item.prospectName, activitySummary(item)]
+      .join(' ')
+      .toLowerCase()
+      .includes(activityQuery.trim().toLowerCase()),
+  );
+  function showLeads(filter: string) {
+    setLeadPage(0);
+    setLeadFilter(filter);
+    setLeadQuery('');
+    setSelectedLeadIds([]);
+    setTab('leads');
+  }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
+    <div className="mx-auto max-w-6xl space-y-6 animate-fade-in">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <Link
@@ -480,14 +506,20 @@ export default function CampaignDetailPage() {
           </Link>
           <div className="flex items-center gap-2">
             <span className={`h-2.5 w-2.5 rounded-full ${statusDotClass(campaign.status)}`} />
-            <h1 className="text-2xl font-semibold text-slate-900">{campaign.name}</h1>
-            <span className="text-sm capitalize text-slate-500">{statusLabel(campaign.status)}</span>
+            <h1 className="break-words text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+              {campaign.name}
+            </h1>
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium capitalize text-blue-800">
+              {statusLabel(campaign.status)}
+            </span>
           </div>
           <p className="text-sm text-slate-500">
             {campaign.settings.mode === 'message_1st' ? (
               <>
                 Message 1st connections
-                {campaign.settings.source === 'people_search' ? ' · People Search' : ' · Synced connections'}
+                {campaign.settings.source === 'people_search'
+                  ? ' · People Search'
+                  : ' · Synced connections'}
                 {' · '}
                 {campaign.leadsCount} lead{campaign.leadsCount === 1 ? '' : 's'}
                 {campaign.sendStatus
@@ -509,7 +541,9 @@ export default function CampaignDetailPage() {
               Campaign actions today: {campaign.sendStatus.sentToday}
               {' · '}
               {campaign.sendStatus.wakeSessionActive && campaign.sendStatus.daySession
-                ? `Session open since ${new Date(campaign.sendStatus.daySession.wokeAt).toLocaleTimeString([], {
+                ? `Session open since ${new Date(
+                    campaign.sendStatus.daySession.wokeAt,
+                  ).toLocaleTimeString([], {
                     hour: 'numeric',
                     minute: '2-digit',
                   })} (≈${campaign.sendStatus.daySession.sessionHours}h)`
@@ -527,17 +561,20 @@ export default function CampaignDetailPage() {
                   })}`
                 : null}
               {' · '}
-              {campaign.sendStatus.connectsRemaining} invites left · {campaign.sendStatus.messagesRemaining}{' '}
-              msgs left
+              {campaign.sendStatus.connectsRemaining} invites left ·{' '}
+              {campaign.sendStatus.messagesRemaining} msgs left
             </p>
           ) : null}
           {campaign.settings.mode === 'message_1st' && campaign.settings.source === 'people_search' ? (
             <p className="max-w-2xl text-xs text-slate-400">
               {[
                 campaign.settings.searchQuery?.title && `Title: ${campaign.settings.searchQuery.title}`,
-                campaign.settings.searchQuery?.location && `Location: ${campaign.settings.searchQuery.location}`,
-                campaign.settings.searchQuery?.company && `Company: ${campaign.settings.searchQuery.company}`,
-                campaign.settings.searchQuery?.keywords && `Keywords: ${campaign.settings.searchQuery.keywords}`,
+                campaign.settings.searchQuery?.location &&
+                  `Location: ${campaign.settings.searchQuery.location}`,
+                campaign.settings.searchQuery?.company &&
+                  `Company: ${campaign.settings.searchQuery.company}`,
+                campaign.settings.searchQuery?.keywords &&
+                  `Keywords: ${campaign.settings.searchQuery.keywords}`,
               ]
                 .filter(Boolean)
                 .join(' · ') || 'People Search filters'}
@@ -545,7 +582,12 @@ export default function CampaignDetailPage() {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={btnOutline} disabled={busy} onClick={() => void copyCampaign()}>
+          <button
+            type="button"
+            className={btnOutline}
+            disabled={busy}
+            onClick={() => void copyCampaign()}
+          >
             <IconCopy size={16} /> Copy
           </button>
           {canDeleteCampaign(campaign.status) ? (
@@ -560,7 +602,12 @@ export default function CampaignDetailPage() {
           ) : null}
           {campaign.status === 'active' ? (
             <>
-              <button type="button" className={btnOutline} disabled={busy} onClick={() => void nudgeExtension()}>
+              <button
+                type="button"
+                className={btnOutline}
+                disabled={busy}
+                onClick={() => void nudgeExtension()}
+              >
                 {campaign.settings.mode === 'message_1st' && campaign.settings.source === 'people_search'
                   ? 'Process search messages'
                   : 'Process next lead'}
@@ -591,14 +638,15 @@ export default function CampaignDetailPage() {
         </div>
       </div>
 
-      <div className="flex gap-1 border-b border-slate-200">
+      <div className="flex w-fit flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
+            aria-pressed={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`border-b-2 px-4 py-2.5 text-sm font-medium transition ${
-              tab === t.id ? 'border-brand-main text-brand-main' : 'border-transparent text-slate-500 hover:text-slate-800'
+            className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+              tab === t.id ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-50'
             }`}
           >
             {t.label}
@@ -606,86 +654,28 @@ export default function CampaignDetailPage() {
         ))}
       </div>
 
-      {tab === 'analytics' && analytics && (
-        <div className="space-y-4">
-          <div className={`${cardClass} space-y-3`}>
-            <div className="flex items-end justify-between gap-3">
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Overall progress</div>
-                <div className="mt-1 text-3xl font-semibold text-slate-900">{analytics.progress}%</div>
-              </div>
-              <div className="text-right text-sm text-slate-500">
-                {completed} of {total} leads completed
-              </div>
-            </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full bg-brand-main transition-all"
-                style={{ width: `${Math.max(0, Math.min(100, analytics.progress))}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-            {(campaign.settings.mode === 'message_1st'
-              ? [
-                  { label: 'Enrolled', value: String(total), hint: 'Harvested or listed' },
-                  { label: 'Sent', value: String(campaign.sentCount), hint: 'Messages delivered' },
-                  { label: 'Completed', value: String(completed), hint: 'Finished' },
-                  { label: 'Replied', value: String(analytics.replied), hint: 'Inbound LinkedIn reply' },
-                  { label: 'Failed', value: String(analytics.failed), hint: 'Needs attention' },
-                  { label: 'Queued', value: String(Math.max(0, total - completed - (analytics.failed ?? 0))), hint: 'Waiting to send' },
-                ]
-              : [
-                  { label: 'Accepted', value: String(analytics.accepted), hint: 'Connected on LinkedIn' },
-                  { label: 'Waiting', value: String(waiting), hint: 'Invite pending' },
-                  { label: 'Completed', value: String(completed), hint: 'Finished sequence' },
-                  { label: 'Replied', value: String(analytics.replied), hint: 'Inbound LinkedIn reply' },
-                  { label: 'Failed', value: String(analytics.failed), hint: 'Needs attention' },
-                  { label: 'Dropped', value: String(dropped), hint: 'Tracking window ended' },
-                ]
-            ).map((card) => (
-              <div key={card.label} className={cardClass}>
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{card.label}</div>
-                <div className="mt-1 text-2xl font-semibold text-slate-900">{card.value}</div>
-                <div className="mt-1 text-[11px] text-slate-400">{card.hint}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className={cardClass}>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold text-slate-800">Daily actions</h3>
-              <p className="text-xs text-slate-500">Extension sends and status checks by day</p>
-            </div>
-            {analytics.history.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
-                No actions yet. Start the campaign and keep the LeadHub execution tab open.
-              </div>
-            ) : (
-              <div className="flex h-48 items-end gap-2">
-                {analytics.history.map((point) => {
-                  const max = Math.max(...analytics.history.map((h) => h.actions), 1);
-                  const height = Math.max(10, Math.round((point.actions / max) * 140));
-                  return (
-                    <div key={point.date} className="group flex min-w-0 flex-1 flex-col items-center gap-2">
-                      <div className="text-[10px] font-semibold text-slate-500 opacity-0 transition group-hover:opacity-100">
-                        {point.actions}
-                      </div>
-                      <div
-                        className="w-full rounded-t-md bg-gradient-to-t from-brand-main to-brand-main/70"
-                        style={{ height }}
-                        title={`${point.date}: ${point.actions} actions`}
-                      />
-                      <span className="truncate text-[10px] text-slate-400">{point.date.slice(5)}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {tab === 'analytics' &&
+        (analytics ? (
+          <CampaignOverview
+            data={analytics}
+            direct={campaign.settings.mode === 'message_1st'}
+            sent={campaign.sentCount}
+            queued={leadCounts.queued ?? 0}
+            onLeads={showLeads}
+            onActivity={() => {
+              setActivityQuery('');
+              setTab('activity');
+            }}
+          />
+        ) : (
+          <button
+            type="button"
+            className={btnOutline}
+            onClick={() => void loadAnalytics().catch(() => toast.error('Could not load analytics.'))}
+          >
+            Retry loading analytics
+          </button>
+        ))}
 
       {tab === 'leads' && (
         <div className="space-y-3">
@@ -762,11 +752,12 @@ export default function CampaignDetailPage() {
               <button
                 key={f}
                 type="button"
-                onClick={() => setLeadFilter(f)}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-medium tracking-wide ${
+                aria-pressed={leadFilter === f}
+                onClick={() => showLeads(f)}
+                className={`rounded-lg px-3 py-2 text-xs font-medium tracking-wide ${
                   leadFilter === f
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white ring-1 ring-slate-200 text-slate-600 hover:bg-blue-50'
                 }`}
               >
                 {statusLabel(f)}
@@ -774,15 +765,52 @@ export default function CampaignDetailPage() {
               </button>
             ))}
             <input
-              className={`${inputClass} ml-auto h-8 max-w-[200px] text-xs`}
-              placeholder="Search"
+              className={`${inputClass} ml-auto max-w-[260px] text-sm`}
+              type="search"
+              aria-label="Search leads on this page"
+              placeholder="Search leads on this page"
               value={leadQuery}
-              onChange={(e) => setLeadQuery(e.target.value)}
+              onChange={(e) => {
+                setLeadQuery(e.target.value);
+                setSelectedLeadIds([]);
+              }}
             />
           </div>
 
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-            <table className="w-full table-fixed text-left text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span>
+              {leads.length} shown · {leadCounts[leadFilter] ?? 0} in filter
+            </span>
+            {pages > 1 && (
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  className={btnOutline}
+                  disabled={!leadPage}
+                  onClick={() => {
+                    setSelectedLeadIds([]);
+                    setLeadPage(leadPage - 1);
+                  }}
+                >
+                  Previous
+                </button>
+                Page {leadPage + 1} of {pages}
+                <button
+                  type="button"
+                  className={btnOutline}
+                  disabled={leadPage >= pages - 1}
+                  onClick={() => {
+                    setSelectedLeadIds([]);
+                    setLeadPage(leadPage + 1);
+                  }}
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <table className="w-full min-w-[760px] table-fixed text-left text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/80 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                 <tr>
                   {canEditLeads ? (
@@ -790,7 +818,9 @@ export default function CampaignDetailPage() {
                       <input
                         type="checkbox"
                         className="h-3.5 w-3.5 rounded border-slate-300"
-                        checked={leads.length > 0 && leads.every((l) => selectedLeadIds.includes(l.leadId))}
+                        checked={
+                          leads.length > 0 && leads.every((l) => selectedLeadIds.includes(l.leadId))
+                        }
                         onChange={(e) => {
                           if (e.target.checked) {
                             setSelectedLeadIds((prev) => [
@@ -819,7 +849,23 @@ export default function CampaignDetailPage() {
                       colSpan={canEditLeads ? 6 : 4}
                       className="px-4 py-10 text-center text-sm text-slate-400"
                     >
-                      No leads in this filter.
+                      {leadError === pageKey ? (
+                        <button
+                          type="button"
+                          className={btnOutline}
+                          onClick={() =>
+                            void loadLeads().catch(() => toast.error('Could not load leads.'))
+                          }
+                        >
+                          Retry loading leads
+                        </button>
+                      ) : loadedPage !== pageKey ? (
+                        'Loading leads…'
+                      ) : leadQuery ? (
+                        'No matches on this page.'
+                      ) : (
+                        'No leads in this filter.'
+                      )}
                     </td>
                   </tr>
                 ) : (
@@ -836,7 +882,14 @@ export default function CampaignDetailPage() {
                             : 'bg-slate-50 text-slate-700 ring-slate-100';
                     const checked = selectedLeadIds.includes(lead.leadId);
                     return (
-                      <tr key={lead.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
+                      <tr
+                        key={lead.id}
+                        className={
+                          checked
+                            ? 'bg-blue-50'
+                            : 'border-b border-slate-100 last:border-0 hover:bg-slate-50'
+                        }
+                      >
                         {canEditLeads ? (
                           <td className="px-3 py-2.5">
                             <input
@@ -864,11 +917,18 @@ export default function CampaignDetailPage() {
                         </td>
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2">
-                            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotClass(lead.status)}`} />
-                            <span className="truncate text-sm text-slate-800">{statusLabel(lead.status)}</span>
+                            <span
+                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotClass(lead.status)}`}
+                            />
+                            <span className="truncate text-sm text-slate-800">
+                              {statusLabel(lead.status)}
+                            </span>
                           </div>
                           {lead.lastError ? (
-                            <div className="mt-0.5 truncate text-[11px] text-rose-600" title={lead.lastError}>
+                            <div
+                              className="mt-0.5 truncate text-[11px] text-rose-600"
+                              title={lead.lastError}
+                            >
                               {lead.lastError}
                             </div>
                           ) : null}
@@ -881,7 +941,9 @@ export default function CampaignDetailPage() {
                               {next.label}
                             </span>
                             {next.meta ? (
-                              <span className="shrink-0 text-[11px] tabular-nums text-slate-400">{next.meta}</span>
+                              <span className="shrink-0 text-[11px] tabular-nums text-slate-400">
+                                {next.meta}
+                              </span>
                             ) : null}
                           </div>
                         </td>
@@ -920,23 +982,40 @@ export default function CampaignDetailPage() {
         <div className="space-y-3">
           {activity.length === 0 ? (
             <div className={`${cardClass} text-sm text-slate-500`}>
-              No activity yet. When the extension sends invites or checks connections, the timeline will show here.
+              No activity yet. When the extension sends invites or checks connections, the timeline will
+              show here.
             </div>
           ) : (
             <div className={`${cardClass} !p-0`}>
               <div className="border-b border-slate-100 px-5 py-4">
-                <h3 className="text-sm font-semibold text-slate-900">Campaign log</h3>
+                <h3 className="text-sm font-semibold text-slate-900">Activity timeline</h3>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Connection checks, invites, waits, and messages from the LeadHub execution tab.
+                  Review recent connection checks, invitations and messages.
                 </p>
               </div>
-              <ol className="divide-y divide-slate-100">
-                {activity.map((item) => {
+              <div className="flex flex-wrap items-center gap-3 px-5 py-3">
+                <input
+                  type="search"
+                  value={activityQuery}
+                  onChange={(e) => setActivityQuery(e.target.value)}
+                  className={inputClass + ' max-w-md'}
+                  placeholder="Find a person or event"
+                  aria-label="Search loaded activity"
+                />
+                <span className="text-xs text-slate-500">
+                  {events.length} of {activity.length} recent events
+                </span>
+              </div>
+              {!events.length && <p className="p-5 text-sm text-slate-500">No matching events.</p>}
+              <ol className="ml-9 border-l border-slate-200 pb-3">
+                {events.map((item) => {
                   const summary = activitySummary(item);
                   const { Icon, tone } = activityAccent(summary);
                   return (
-                    <li key={item.id} className="flex items-start gap-3 px-5 py-4">
-                      <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${tone}`}>
+                    <li key={item.id} className="-ml-[18px] flex items-start gap-3 py-4 pr-5">
+                      <div
+                        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${tone}`}
+                      >
                         <Icon size={16} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -977,10 +1056,13 @@ export default function CampaignDetailPage() {
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-600">Campaign name</label>
+                <label htmlFor="campaign-name" className="text-xs font-semibold text-slate-600">
+                  Campaign name
+                </label>
                 <div className="flex gap-2">
                   <input
                     className={inputClass}
+                    id="campaign-name"
                     value={name}
                     disabled={campaign.status === 'archived'}
                     onChange={(e) => setName(e.target.value)}
@@ -1001,19 +1083,26 @@ export default function CampaignDetailPage() {
                   <label className="text-xs font-semibold text-slate-600">Mode</label>
                   <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
                     Message 1st ·{' '}
-                    {campaign.settings.source === 'people_search' ? 'People Search' : 'Synced connections'}
+                    {campaign.settings.source === 'people_search'
+                      ? 'People Search'
+                      : 'Synced connections'}
                   </p>
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-600">Drop tracking after (days)</label>
+                  <label htmlFor="tracking-days" className="text-xs font-semibold text-slate-600">
+                    Invitation tracking window (days)
+                  </label>
                   <input
                     type="number"
                     min={1}
                     max={90}
                     className={inputClass}
+                    id="tracking-days"
                     value={dropDays}
-                    disabled={isRunning || campaign.status === 'completed'}
+                    disabled={
+                      isRunning || campaign.status === 'completed' || campaign.status === 'archived'
+                    }
                     onChange={(e) => setDropDays(Number(e.target.value) || 6)}
                   />
                 </div>
@@ -1038,7 +1127,10 @@ export default function CampaignDetailPage() {
                   ) : null}
                 </ul>
                 {campaign.settings.searchUrl ? (
-                  <p className="break-all text-[11px] text-slate-400" title={campaign.settings.searchUrl}>
+                  <p
+                    className="break-all text-[11px] text-slate-400"
+                    title={campaign.settings.searchUrl}
+                  >
                     Auto URL: {campaign.settings.searchUrl}
                   </p>
                 ) : null}
@@ -1050,25 +1142,26 @@ export default function CampaignDetailPage() {
             {sequence ? (
               <SequenceBuilder
                 value={sequence}
-                mode={
-                  campaign.settings.mode === 'message_1st'
-                    ? 'message_1st'
-                    : 'invite_then_message'
-                }
-                disabled={isRunning || campaign.status === 'completed'}
+                mode={campaign.settings.mode === 'message_1st' ? 'message_1st' : 'invite_then_message'}
+                disabled={isRunning || campaign.status === 'completed' || campaign.status === 'archived'}
                 leads={editorLeads}
                 onNeedLeads={() => setTab('leads')}
                 onChange={(next) => {
                   setSequence(next);
-                  const first =
-                    next.steps.find((s) => s.kind === 'message')?.bodyTemplate ?? template;
+                  const first = next.steps.find((s) => s.kind === 'message')?.bodyTemplate ?? template;
                   setTemplate(first);
                 }}
               />
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="sticky bottom-2 z-10 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">
+            <span className="mr-auto text-sm font-medium text-slate-600">
+              {sequence?.steps.length ?? 0} steps ·{' '}
+              {campaign.settings.mode === 'message_1st'
+                ? 'Existing connections'
+                : 'Invite and follow up'}
+            </span>
             <button
               type="button"
               className={btnPrimary}
@@ -1094,7 +1187,13 @@ export default function CampaignDetailPage() {
           campaignId={campaignId}
           onClose={() => setAddLeadsOpen(false)}
           onAdded={async () => {
-            await Promise.all([loadCampaign(), loadAnalytics(), loadLeads(), loadTemplateLeads(), loadActivity()]);
+            await Promise.all([
+              loadCampaign(),
+              loadAnalytics(),
+              loadLeads(),
+              loadTemplateLeads(),
+              loadActivity(),
+            ]);
           }}
         />
       ) : null}

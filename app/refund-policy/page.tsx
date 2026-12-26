@@ -1,11 +1,13 @@
+import { publicMetadata } from '../../lib/seo';
 import Link from 'next/link';
 import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB, PRO_MONTHLY_INR, PRO_MONTHLY_USD } from '../../lib/legal';
 
-export const metadata = {
-  title: 'Refund & Cancellation Policy',
-  description: 'LeadHub refunds for Pro, credits, failed operations, and billing disputes.',
-};
+export const metadata = publicMetadata(
+  '/refund-policy',
+  'Refund & Cancellation Policy',
+  'GrowSeeker refunds for Pro, credits, failed operations, and billing disputes.',
+);
 
 export default function RefundPolicyPage() {
   return (
@@ -14,8 +16,8 @@ export default function RefundPolicyPage() {
         <p>{LEGAL_OPERATOR_BLURB}</p>
         <p>
           Billing questions:{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:legal@leadhub.io">
-            legal@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:legal@growseeker.com">
+            legal@growseeker.com
           </a>
           . This policy supplements the{' '}
           <Link href="/terms" className="font-medium text-slate-900 underline">
@@ -28,7 +30,7 @@ export default function RefundPolicyPage() {
       <LegalSection title="2. Products covered">
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong>LeadHub Pro</strong> — {PRO_MONTHLY_USD} USD / {PRO_MONTHLY_INR} INR for a
+            <strong>GrowSeeker Pro</strong> — {PRO_MONTHLY_USD} USD / {PRO_MONTHLY_INR} INR for a
             30-day Pro period (prepaid checkout; Razorpay INR or Cryptomus intl).
           </li>
           <li>
@@ -52,7 +54,7 @@ export default function RefundPolicyPage() {
 
       <LegalSection title="4. Failed operations that consumed credits">
         <p>
-          When a research or tool operation fails before billable completion, LeadHub generally
+          When a research or tool operation fails before billable completion, GrowSeeker generally
           releases reserved credits or does not capture the reservation. If credits were charged in
           error for a clearly failed operation, we will release or refund those credits to your
           workspace wallet after review.
@@ -61,12 +63,12 @@ export default function RefundPolicyPage() {
 
       <LegalSection title="5. Wrong-person results">
         <p>
-          For find-contacts and related flows, LeadHub provides an in-product{' '}
+          For find-contacts and related flows, GrowSeeker provides an in-product{' '}
           <strong>wrong person</strong> feedback path that can automatically refund matched credits
           subject to rate limits and review (for example high refund rates may require manual
           review). Use the product feedback controls first; escalate to{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:legal@leadhub.io">
-            legal@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:legal@growseeker.com">
+            legal@growseeker.com
           </a>{' '}
           if needed.
         </p>
@@ -109,8 +111,8 @@ export default function RefundPolicyPage() {
       <LegalSection title="10. How to request a billing correction">
         <p>
           Email{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:legal@leadhub.io">
-            legal@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:legal@growseeker.com">
+            legal@growseeker.com
           </a>{' '}
           with your account email, workspace name, payment reference (Razorpay/Cryptomus), and a
           short description. If Pro did not activate, include the payment date and the access status

@@ -475,8 +475,8 @@ export default function NewCampaignPage() {
         window.setTimeout(() => flushLinkedInOutbox(), 8_000);
         toast.success(
           isSearchSource
-            ? 'Campaign started. Keep LinkedIn open — LeadHub will message 1st connections from your search.'
-            : 'Campaign started. Keep LinkedIn open — the LeadHub extension processes leads under daily caps.',
+            ? 'Campaign started. Keep LinkedIn open — GrowSeeker will message 1st connections from your search.'
+            : 'Campaign started. Keep LinkedIn open — the GrowSeeker extension processes leads under daily caps.',
         );
       } else {
         toast.success('Campaign saved as draft.');
@@ -608,7 +608,7 @@ export default function NewCampaignPage() {
               </div>
               <p className="text-xs text-slate-500">
                 {message1stSource === 'people_search'
-                  ? 'Next: title, location, company, and keywords. LeadHub builds the LinkedIn search (1st connections) for you.'
+                  ? 'Next: title, location, company, and keywords. GrowSeeker builds the LinkedIn search (1st connections) for you.'
                   : 'Next: pick people from your synced LinkedIn connections (no list step).'}
               </p>
             </div>
@@ -634,7 +634,7 @@ export default function NewCampaignPage() {
       {step === 'filters' && (
         <div className={`${cardClass} space-y-4`}>
           <p className="text-sm text-slate-600">
-            1st-degree network is always applied. Add any combination of filters — LeadHub builds the LinkedIn
+            1st-degree network is always applied. Add any combination of filters — GrowSeeker builds the LinkedIn
             People Search URL.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">

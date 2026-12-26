@@ -16,7 +16,7 @@ import { CompanyWebsitePanel } from './CompanyWebsitePanel';
 import { GapValue } from './DataGaps';
 
 /**
- * The employer LeadHub walked to from the captured profile.
+ * The employer GrowSeeker walked to from the captured profile.
  *
  * Every value renders through {@link GapValue} so a blank cell always explains
  * itself rather than showing an unexplained dash.

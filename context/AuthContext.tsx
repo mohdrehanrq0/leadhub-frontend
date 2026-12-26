@@ -11,7 +11,7 @@ export interface User {
   firstName?: string;
   lastName?: string;
   emailVerifiedAt?: string | null;
-  /** LeadHub product/platform admin — not workspace admin. */
+  /** GrowSeeker product/platform admin — not workspace admin. */
   isPlatformAdmin?: boolean;
 }
 

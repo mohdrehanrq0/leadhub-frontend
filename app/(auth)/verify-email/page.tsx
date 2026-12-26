@@ -142,7 +142,7 @@ function VerifyEmailContent() {
     setErrorMessage('');
     try {
       await verifyEmailOtp(email, otp);
-      toast.success('Email verified successfully! Welcome to LeadHub.');
+      toast.success('Email verified successfully! Welcome to GrowSeeker.');
       // verifyEmailOtp in AuthContext handles navigation to /onboarding or /dashboard
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Invalid verification code.';
@@ -179,7 +179,7 @@ function VerifyEmailContent() {
     return (
       <AuthSplitLayout
         panelTitle="Verifying your account"
-        panelSubtitle="Confirming your address to unlock LeadHub search, enrichment, and CRM."
+        panelSubtitle="Confirming your address to unlock GrowSeeker search, enrichment, and CRM."
         title="Email Verification"
         subtitle="Confirming your credentials..."
       >
@@ -198,7 +198,7 @@ function VerifyEmailContent() {
         panelTitle="Verification complete"
         panelSubtitle="Your email is confirmed. Getting your workspace ready..."
         title="Email Verified"
-        subtitle="Welcome to LeadHub"
+        subtitle="Welcome to GrowSeeker"
       >
         <div className="py-6 text-center space-y-4">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-2xl font-bold text-emerald-600 shadow-sm">
@@ -215,7 +215,7 @@ function VerifyEmailContent() {
   return (
     <AuthSplitLayout
       panelTitle="Verify your email"
-      panelSubtitle="Enter the 6-digit verification code sent to your email to unlock LeadHub."
+      panelSubtitle="Enter the 6-digit verification code sent to your email to unlock GrowSeeker."
       title="Verify Email"
       subtitle="Enter your 6-digit verification code"
     >

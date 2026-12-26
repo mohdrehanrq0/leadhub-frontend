@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="LeadHub">
-<defs><linearGradient id="sky" x2=".85" y2="1"><stop stop-color="#498bff"/><stop offset="1" stop-color="#193edf"/></linearGradient></defs>
-<rect width="40" height="40" rx="11" fill="url(#sky)"/>
-<path fill="white" d="M7 10a3 3 0 016 0v15h11l-7 7v-1h-3a7 7 0 01-7-7zM33 30a3 3 0 01-6 0V15H16l7-7v1h3a7 7 0 017 7z"/>
-<circle cx="20" cy="20" r="3" fill="#a5f5ff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="GrowSeeker">
+  <rect width="180" height="180" rx="38" fill="#1736eb"/>
+  <path fill="white" d="M128 51A58 58 0 1 0 126 137V97H103V123A35 35 0 1 1 112 67Z"/>
+  <path fill="#45ffba" d="M69 104L86 87H117L131 73L123 65L153 62L150 92L142 84L122 104Z"/>
 </svg>

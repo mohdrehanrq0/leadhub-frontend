@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useReducer, useRef } from 'react';
 import Link from 'next/link';
 import {
+  IconUsers,
   IconBrandLinkedin,
   IconBuilding,
   IconDownload,
@@ -84,7 +85,7 @@ export function LinkedInConnectionsPanel() {
   const [rows, setRows] = useState<ConnectionRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
   const [query, setQuery] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
@@ -105,59 +106,92 @@ export function LinkedInConnectionsPanel() {
 
   const limit = 100;
 
-  const fetchStatus = useCallback(async () => {
-    try {
-      const res = await api.get('/api/linkedin-connections/sync-status');
-      setSyncStatus(res.data.data ?? null);
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  const [refreshKey, refresh] = useReducer((n: number) => n + 1, 0);
+  const [loadError, setLoadError] = useState(false);
+  const filterKey = JSON.stringify([page, appliedQuery, appliedHeadline, contactFilter]);
+  const [loadedKey, setLoadedKey] = useState('');
+  const pendingRequests = useRef(new Set<AbortController>());
+  const waitingForRows = loading || loadedKey !== filterKey;
+  useEffect(() => {
+    const request = new AbortController();
+    const pending = pendingRequests.current;
+    pending.add(request);
+    api
+      .get('/api/linkedin-connections/sync-status', { signal: request.signal })
+      .then((res) => {
+        if (!request.signal.aborted) setSyncStatus(res.data.data ?? null);
+      })
+      .catch(() => {
+        /* Retain the last known sync state during network interruptions. */
+      })
+      .finally(() => pending.delete(request));
+    return () => {
+      pending.delete(request);
+      request.abort();
+    };
+  }, [refreshKey]);
 
-  const fetchConnections = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await api.get('/api/linkedin-connections', {
+  useEffect(() => {
+    const request = new AbortController();
+    const pending = pendingRequests.current;
+    pending.add(request);
+    api
+      .get('/api/linkedin-connections', {
+        signal: request.signal,
         params: {
           page,
           limit,
-          q: appliedQuery.trim() || undefined,
-          headline: appliedHeadline.trim() || undefined,
+          q: appliedQuery || undefined,
+          headline: appliedHeadline || undefined,
           contactFilter: contactFilter !== 'all' ? contactFilter : undefined,
         },
-      });
-      const data = res.data.data;
-      setRows(data?.items ?? []);
-      setTotal(data?.total ?? 0);
-    } catch (err) {
-      toast.error(errorMessage(err, 'Failed to load LinkedIn connections.'));
-    } finally {
-      setLoading(false);
-    }
-  }, [page, appliedQuery, appliedHeadline, contactFilter]);
+      })
+      .then((res) => {
+        if (request.signal.aborted) return;
+        const data = res.data.data;
+        setRows(data?.items ?? []);
+        setTotal(data?.total ?? 0);
+        setLoadError(false);
+      })
+      .catch((err) => {
+        if (request.signal.aborted) return;
+        setLoadError(true);
+        toast.error(errorMessage(err, 'Failed to load LinkedIn connections.'));
+      })
+      .finally(() => {
+        if (!request.signal.aborted) setLoadedKey(filterKey);
+      })
+      .finally(() => pending.delete(request));
+    return () => {
+      pending.delete(request);
+      request.abort();
+    };
+  }, [page, appliedQuery, appliedHeadline, contactFilter, filterKey, refreshKey]);
 
-  const fetchLists = useCallback(async () => {
-    try {
-      const res = await api.get('/api/lists');
-      const data = (res.data.data ?? []) as LeadList[];
-      setLists(data);
-      if (!listId && data[0]?.id) setListId(data[0].id);
-    } catch {
-      /* ignore */
-    }
-  }, [listId]);
+  const fetchLists = useCallback(
+    (signal?: AbortSignal) =>
+      api
+        .get('/api/lists', { signal })
+        .then((res) => {
+          if (signal?.aborted) return;
+          const data = (res.data.data ?? []) as LeadList[];
+          setLists(data);
+          setListId((current) => current || data[0]?.id || '');
+        })
+        .catch(() => {
+          /* Lists are optional for browsing connections. */
+        }),
+    [],
+  );
 
   useEffect(() => {
-    void fetchStatus();
-    void fetchLists();
+    const request = new AbortController();
+    void fetchLists(request.signal);
     void getLinkedInContactInfoSyncProgress().then((p) => {
-      if (p) setContactProgress(p);
+      if (p && !request.signal.aborted) setContactProgress(p);
     });
-  }, [fetchStatus, fetchLists]);
-
-  useEffect(() => {
-    void fetchConnections();
-  }, [fetchConnections]);
+    return () => request.abort();
+  }, [fetchLists]);
 
   useEffect(() => {
     // Poll live enrichment & sync status every 5s so state transitions (sync -> enriching -> break -> daily limit) show immediately.
@@ -166,22 +200,14 @@ export function LinkedInConnectionsPanel() {
         if (p) setContactProgress(p);
       });
       if (
-        syncing ||
-        syncStatus?.last_sync?.status === 'running' ||
-        contactProgress?.status === 'running'
+        !pendingRequests.current.size &&
+        (syncing || syncStatus?.last_sync?.status === 'running' || contactProgress?.status === 'running')
       ) {
-        void fetchStatus();
-        void fetchConnections();
+        refresh();
       }
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [
-    syncing,
-    syncStatus?.last_sync?.status,
-    contactProgress?.status,
-    fetchStatus,
-    fetchConnections,
-  ]);
+  }, [syncing, syncStatus?.last_sync?.status, contactProgress?.status]);
 
   const allSelectedOnPage = useMemo(
     () => rows.length > 0 && rows.every((row) => selected.has(row.id)),
@@ -284,12 +310,9 @@ export function LinkedInConnectionsPanel() {
       } else {
         toast.success(opts?.headlineFilter ? 'Filtered extract started.' : 'Connections sync started.');
       }
-      await fetchStatus();
-      await fetchConnections();
     } finally {
       setSyncing(false);
-      await fetchStatus();
-      await fetchConnections();
+      refresh();
     }
   };
 
@@ -297,8 +320,7 @@ export function LinkedInConnectionsPanel() {
     const res = await stopLinkedInContactInfoSync();
     if (res.progress) setContactProgress(res.progress);
     toast.message('Contact & company enrichment stopped.');
-    await fetchStatus();
-    await fetchConnections();
+    refresh();
   };
 
   const importSelected = async () => {
@@ -325,9 +347,7 @@ export function LinkedInConnectionsPanel() {
         attached += data.attached ?? 0;
         created += data.created ?? 0;
       }
-      toast.success(
-        `Added ${attached} people to the list${created ? ` (${created} new leads)` : ''}.`,
-      );
+      toast.success(`Added ${attached} people to the list${created ? ` (${created} new leads)` : ''}.`);
       setSelected(new Set());
     } catch (err) {
       toast.error(errorMessage(err, 'Failed to add connections to the list.'));
@@ -352,7 +372,7 @@ export function LinkedInConnectionsPanel() {
       const stamp = new Date().toISOString().slice(0, 10);
       await downloadExportBlob(
         res,
-        `leadhub-linkedin-connections-${stamp}.${format === 'xlsx' ? 'xlsx' : 'csv'}`,
+        `growseeker-linkedin-connections-${stamp}.${format === 'xlsx' ? 'xlsx' : 'csv'}`,
       );
       toast.success(
         `Exported ${connectionIds.length.toLocaleString()} connection(s) as ${format.toUpperCase()}.`,
@@ -414,23 +434,19 @@ export function LinkedInConnectionsPanel() {
     const totalConn = syncStatus?.connectionCount ?? 0;
     const fetched = syncStatus?.contactInfoFetchedCount ?? 0;
     const pending = syncStatus?.contactInfoPendingCount ?? 0;
-    const coveragePct = totalConn > 0 ? Math.min(100, Math.round((fetched / totalConn) * 100)) : 0;
+    const coveragePct = totalConn > 0 ? Math.min(100, Math.floor((fetched / totalConn) * 1000) / 10) : 0;
     const lookupRow = usage?.metrics.connection_contact_lookups;
     const dailyLimit = lookupRow?.dailyLimit ?? contactProgress?.dailyLimit ?? 0;
     const usedToday = lookupRow?.todayUsed ?? contactProgress?.usedToday ?? 0;
     const lookupReason = lookupRow?.reason ?? 'Loading today’s contact-lookup usage…';
-    const dailyPct = dailyLimit > 0 ? Math.min(100, Math.round((usedToday / dailyLimit) * 100)) : 0;
+    const dailyPct = dailyLimit > 0 ? Math.min(100, Math.floor((usedToday / dailyLimit) * 1000) / 10) : 0;
 
     const rawPhase = contactProgress?.phase ?? contactProgress?.status ?? 'idle';
-    const phase =
-      rawPhase === 'completed' && pending === 0 && totalConn > 0
-        ? 'all_done'
-        : rawPhase;
+    const phase = rawPhase === 'completed' && pending === 0 && totalConn > 0 ? 'all_done' : rawPhase;
 
-    const nextInSec =
-      contactProgress?.nextTickAt
-        ? Math.max(0, Math.round((Date.parse(contactProgress.nextTickAt) - nowMs) / 1000))
-        : null;
+    const nextInSec = contactProgress?.nextTickAt
+      ? Math.max(0, Math.round((Date.parse(contactProgress.nextTickAt) - nowMs) / 1000))
+      : null;
     const nextInLabel =
       nextInSec == null
         ? null
@@ -442,9 +458,9 @@ export function LinkedInConnectionsPanel() {
     let badgeClass = 'bg-slate-100 text-slate-600 ring-slate-200';
     let detail =
       pending > 0
-        ? `${pending.toLocaleString()} connection(s) queued — enriches automatically at a human-safe pace${dailyLimit > 0 ? ` (up to ${dailyLimit}/day)` : ''}.`
+        ? `${pending.toLocaleString()} profiles queued for contact lookup${dailyLimit > 0 ? ` (up to ${dailyLimit}/day)` : ''}.`
         : totalConn > 0
-          ? 'All synced connections have been enriched.'
+          ? 'All synced profiles have been checked.'
           : 'Sync your LinkedIn connections to start enriching contact & company details.';
 
     if (phase === 'enriching') {
@@ -453,18 +469,18 @@ export function LinkedInConnectionsPanel() {
       const found = contactProgress?.foundCount ?? 0;
       const cur = contactProgress?.currentName ? ` · Last: ${contactProgress.currentName}` : '';
       if (nextInSec != null && nextInSec > 0 && nextInLabel) {
-        badgeLabel = `Human pacing · ${nextInLabel}`;
+        badgeLabel = `Next lookup in ${nextInLabel}`;
         badgeClass = 'bg-emerald-50 text-emerald-700 ring-emerald-200';
-        detail = `Enriched ${processed}/${runTotal} in this run (${found} found)${cur} · Waiting ${nextInLabel} (human pacing) before next profile`;
+        detail = `Enriched ${processed}/${runTotal} in this run (${found} found)${cur} · Waiting ${nextInLabel} before next profile`;
       } else {
         badgeLabel = 'Fetching profile';
         badgeClass = 'bg-emerald-50 text-emerald-700 ring-emerald-200';
         detail = `Fetching ${contactProgress?.currentName || 'next profile'} (${processed}/${runTotal} in this run, ${found} found)…`;
       }
     } else if (phase === 'taking_break') {
-      badgeLabel = nextInLabel ? `Safety break · ${nextInLabel}` : 'Taking safety break';
+      badgeLabel = nextInLabel ? `Break · ${nextInLabel}` : 'On a break';
       badgeClass = 'bg-amber-50 text-amber-700 ring-amber-200';
-      detail = `Pausing ${nextInLabel ? `for ${nextInLabel} ` : ''}every 15 profiles to mimic normal LinkedIn browsing (${contactProgress?.processedCount ?? 0}/${contactProgress?.totalCount ?? 0} done in this run).`;
+      detail = `Pausing ${nextInLabel ? `for ${nextInLabel} ` : ''}between batches (${contactProgress?.processedCount ?? 0}/${contactProgress?.totalCount ?? 0} done in this run).`;
     } else if (phase === 'waiting_for_sync') {
       badgeLabel = 'Waiting for connections sync';
       badgeClass = 'bg-blue-50 text-blue-700 ring-blue-200';
@@ -475,21 +491,20 @@ export function LinkedInConnectionsPanel() {
       detail =
         'Campaign outreach is using LinkedIn right now. Connections sync and contact lookup resume automatically when the campaign is idle and today’s remaining lookup limit is available.';
     } else if (phase === 'daily_limit_reached') {
-      badgeLabel = `Daily safety limit reached (${usedToday}/${dailyLimit})`;
+      badgeLabel = `Daily limit reached (${usedToday}/${dailyLimit})`;
       badgeClass = 'bg-indigo-50 text-indigo-700 ring-indigo-200';
       detail =
         pending > 0
-          ? `Enriched ${usedToday} profiles today to keep your LinkedIn account safe. ${pending.toLocaleString()} remaining resume automatically when the daily limit resets and the campaign is idle.`
+          ? `Enriched ${usedToday} profiles today within today’s limit. ${pending.toLocaleString()} remaining resume automatically when the daily limit resets and the campaign is idle.`
           : `Enriched ${usedToday} profiles today. All connections are up to date.`;
     } else if (phase === 'cooldown') {
-      badgeLabel = '24h safety cooldown';
+      badgeLabel = 'Cooldown';
       badgeClass = 'bg-rose-50 text-rose-700 ring-rose-200';
       const until = contactProgress?.cooldownUntil
         ? new Date(contactProgress.cooldownUntil).toLocaleString()
         : null;
       detail =
-        contactProgress?.error ||
-        `Paused to protect your LinkedIn account${until ? ` until ${until}` : ''}.`;
+        contactProgress?.error || `Paused to protect your LinkedIn account${until ? ` until ${until}` : ''}.`;
     } else if (phase === 'stopped') {
       badgeLabel = 'Paused by user';
       badgeClass = 'bg-slate-100 text-slate-700 ring-slate-200';
@@ -499,13 +514,13 @@ export function LinkedInConnectionsPanel() {
       badgeClass = 'bg-rose-50 text-rose-700 ring-rose-200';
       detail = contactProgress?.error || 'Contact enrichment paused. Refresh LinkedIn and click Sync now.';
     } else if (phase === 'all_done') {
-      badgeLabel = 'All enriched';
+      badgeLabel = 'Checks complete';
       badgeClass = 'bg-emerald-50 text-emerald-700 ring-emerald-200';
       detail = 'Every synced connection has been checked for email, phone, and company details.';
     } else if (phase === 'completed' && pending > 0) {
       badgeLabel = 'Batch complete';
       badgeClass = 'bg-emerald-50 text-emerald-700 ring-emerald-200';
-      detail = `Enriched ${contactProgress?.processedCount ?? 0} profile(s) (${contactProgress?.foundCount ?? 0} found). ${pending.toLocaleString()} remaining will continue automatically within the ${dailyLimit}/day safety limit.`;
+      detail = `Enriched ${contactProgress?.processedCount ?? 0} profile(s) (${contactProgress?.foundCount ?? 0} found). ${pending.toLocaleString()} remaining will continue automatically as daily capacity becomes available.`;
     }
 
     return {
@@ -524,50 +539,72 @@ export function LinkedInConnectionsPanel() {
     };
   }, [syncStatus, contactProgress, nowMs, usage]);
 
+  const filtered = Boolean(appliedQuery || appliedHeadline || contactFilter !== 'all');
+  const dirty = query.trim() !== appliedQuery || headline.trim() !== appliedHeadline;
+  function clearFilters() {
+    setQuery('');
+    setAppliedQuery('');
+    setHeadline('');
+    setAppliedHeadline('');
+    setPage(1);
+    setContactFilter('all');
+  }
+  const metrics = [
+    {
+      label: 'Connections',
+      count: syncStatus?.connectionCount,
+      Icon: IconUsers,
+      color: 'bg-blue-50 text-blue-700',
+    },
+    {
+      label: 'With email',
+      count: syncStatus?.withEmailCount,
+      Icon: IconMail,
+      color: 'bg-emerald-50 text-emerald-700',
+    },
+    {
+      label: 'With phone',
+      count: syncStatus?.withPhoneCount,
+      Icon: IconPhone,
+      color: 'bg-violet-50 text-violet-700',
+    },
+    {
+      label: 'With company',
+      count: syncStatus?.withCompanyCount,
+      Icon: IconBuilding,
+      color: 'bg-amber-50 text-amber-700',
+    },
+  ];
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-slate-900">LinkedIn connections inventory</p>
-            <p className="mt-1 text-sm text-slate-500">
-              The extension opens your connections page only to authenticate, then pages LinkedIn’s
-              API (40 people at a time, 2–4s between pages) until your full network is stored — not
-              a visible-screen scrape. People stay here until you add them to a prospect list.
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-slate-950">
+              <IconBrandLinkedin className="text-blue-600" size={21} />
+              LinkedIn connections
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              {!syncStatus
+                ? 'Sync status unavailable'
+                : lastSync?.status === 'running'
+                  ? 'Syncing connections'
+                  : lastSync?.lastSyncedAt
+                    ? 'Last synced ' + new Date(lastSync.lastSyncedAt).toLocaleString()
+                    : (lastSync?.status ?? 'Not synced yet')}
+              {lastSync && (
+                <>
+                  {' '}
+                  · {lastSync.syncedCount.toLocaleString()}
+                  {lastSync.totalCount ? ' / ' + lastSync.totalCount.toLocaleString() : ''} synced
+                </>
+              )}
             </p>
-            <p className="mt-2 text-xs text-slate-500">
-              {syncStatus ? `${syncStatus.connectionCount.toLocaleString()} in LeadHub` : '—'}
-              {lastSync?.totalCount
-                ? ` · LinkedIn total ${lastSync.totalCount.toLocaleString()}`
-                : null}
-              {syncStatus
-                ? ` · ${syncStatus.withEmailCount.toLocaleString()} with email · ${syncStatus.withPhoneCount.toLocaleString()} with phone`
-                : null}
-              {syncStatus && syncStatus.contactInfoPendingCount > 0
-                ? ` · ${syncStatus.contactInfoPendingCount.toLocaleString()} pending contact lookup`
-                : null}
-              {lastSync?.lastSyncedAt
-                ? ` · last sync ${new Date(lastSync.lastSyncedAt).toLocaleString()}`
-                : lastSync?.status
-                  ? ` · status ${lastSync.status}`
-                  : ' · not synced yet'}
-              {lastSync?.status === 'running'
-                ? ` · syncing ${lastSync.syncedCount.toLocaleString()}${
-                    lastSync.totalCount ? ` / ${lastSync.totalCount.toLocaleString()}` : ''
-                  }`
-                : lastSync && lastSync.syncedCount > 0
-                  ? ` · last run ${lastSync.syncedCount.toLocaleString()}${
-                      lastSync.totalCount ? ` / ${lastSync.totalCount.toLocaleString()}` : ''
-                    }`
-                  : null}
-              {lastSync?.error ? ` · ${lastSync.error}` : null}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Auto-sync runs when you first connect the extension, then daily for new connections.
-              Contact lookups keep going while today’s remaining limit is available, and wait while a
-              campaign is sending. Sync now is optional. Each connection is enriched once — already
-              fetched profiles are not re-fetched.
-            </p>
+            {lastSync?.error && (
+              <p role="alert" className="mt-1 break-words text-xs text-rose-700">
+                {lastSync.error}
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             <button
@@ -606,84 +643,100 @@ export function LinkedInConnectionsPanel() {
             <div
               className="h-full rounded-full bg-brand-main transition-all"
               style={{
-                width: `${Math.min(100, Math.round((lastSync.syncedCount / lastSync.totalCount) * 100))}%`,
+                width: `${Math.min(100, (lastSync.syncedCount / lastSync.totalCount) * 100)}%`,
               }}
             />
           </div>
         ) : null}
 
-        {/* Dedicated Contact & Company Enrichment Status */}
-        <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-800">
-                Contact &amp; company enrichment
-              </span>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${enrichmentSummary.badgeClass}`}
-              >
-                {enrichmentSummary.isRunning ? (
-                  <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-                ) : null}
-                {enrichmentSummary.badgeLabel}
-              </span>
+        <dl className="my-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {metrics.map(({ label, count, Icon, color }) => (
+            <div key={label} className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 sm:p-4">
+              <dt className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
+                <Icon className={'size-7 rounded-lg p-1.5 ' + color} />
+                {label}
+              </dt>
+              <dd className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">
+                {count?.toLocaleString() ?? '—'}
+              </dd>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
-              <span>
-                <strong className="text-slate-700">{(syncStatus?.withEmailCount ?? 0).toLocaleString()}</strong> emails
-              </span>
-              <span>
-                <strong className="text-slate-700">{(syncStatus?.withPhoneCount ?? 0).toLocaleString()}</strong> phones
-              </span>
-              <span>
-                <strong className="text-slate-700">{(syncStatus?.withCompanyCount ?? 0).toLocaleString()}</strong> companies
-              </span>
-              <span>
-                <strong className="text-slate-700">{enrichmentSummary.pending.toLocaleString()}</strong> pending
-              </span>
-            </div>
-          </div>
-
-          <p className="mt-1.5 text-xs text-slate-600">{enrichmentSummary.detail}</p>
-
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <div>
-              <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500">
-                <span>Overall enrichment coverage</span>
-                <span className="font-semibold text-slate-700">
-                  {enrichmentSummary.fetched.toLocaleString()} / {enrichmentSummary.totalConn.toLocaleString()} ({enrichmentSummary.coveragePct}%)
+          ))}
+        </dl>
+        {syncStatus && (
+          <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-slate-800">Contact &amp; company enrichment</span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${enrichmentSummary.badgeClass}`}
+                >
+                  {enrichmentSummary.isRunning ? (
+                    <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
+                  ) : null}
+                  {enrichmentSummary.badgeLabel}
                 </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-slate-200/80">
-                <div
-                  className="h-full rounded-full bg-emerald-500 transition-all"
-                  style={{ width: `${enrichmentSummary.coveragePct}%` }}
-                />
-              </div>
+              <span className="text-xs font-medium text-slate-600">
+                {enrichmentSummary.pending.toLocaleString()} pending
+              </span>
             </div>
-            <div>
-              <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500">
-                <UsageTooltip content={enrichmentSummary.lookupReason}>
-                  <span className="underline decoration-dotted underline-offset-2">Today&apos;s LinkedIn safety quota</span>
-                </UsageTooltip>
-                <span className="font-semibold text-slate-700">
-                  {enrichmentSummary.usedToday} / {enrichmentSummary.dailyLimit || '—'} profiles
-                </span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-slate-200/80">
+            <p className="mt-1.5 text-xs text-slate-600">{enrichmentSummary.detail}</p>
+
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div>
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500">
+                  <span>Profiles checked</span>
+                  <span className="font-semibold text-slate-700">
+                    {enrichmentSummary.fetched.toLocaleString()} /{' '}
+                    {enrichmentSummary.totalConn.toLocaleString()} ({enrichmentSummary.coveragePct}%)
+                  </span>
+                </div>
                 <div
-                  className="h-full rounded-full bg-indigo-500 transition-all"
-                  style={{ width: `${enrichmentSummary.dailyPct}%` }}
-                />
+                  role="progressbar"
+                  aria-label="Profiles checked"
+                  aria-valuenow={enrichmentSummary.coveragePct}
+                  className="h-2 overflow-hidden rounded-full bg-slate-200/80"
+                >
+                  <div
+                    className="h-full rounded-full bg-emerald-500 transition-all"
+                    style={{ width: `${enrichmentSummary.coveragePct}%` }}
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-500">
+                  <UsageTooltip content={enrichmentSummary.lookupReason}>
+                    <span className="underline decoration-dotted underline-offset-2">Lookups today</span>
+                  </UsageTooltip>
+                  <span className="font-semibold text-slate-700">
+                    {enrichmentSummary.usedToday} / {enrichmentSummary.dailyLimit || '—'} profiles
+                  </span>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label="Daily lookups used"
+                  aria-valuenow={enrichmentSummary.dailyPct}
+                  className="h-2 overflow-hidden rounded-full bg-slate-200/80"
+                >
+                  <div
+                    className="h-full rounded-full bg-indigo-500 transition-all"
+                    style={{ width: `${enrichmentSummary.dailyPct}%` }}
+                  />
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="relative min-w-[220px] flex-1">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+        )}
+        <details className="mt-3 text-xs leading-5 text-slate-600">
+          <summary className="cursor-pointer font-medium text-blue-700">How sync and enrichment work</summary>
+          The extension syncs new connections daily. Contact checks pause during campaigns or when the daily
+          limit is reached. A checked profile may have no visible email or phone number. Select connections
+          below to add them to a prospect list.
+        </details>
+      </section>
+      <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <label className="relative min-w-[min(100%,220px)] flex-1">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
             Search
           </span>
           <IconSearch size={16} className="pointer-events-none absolute bottom-3 left-3 text-slate-400" />
@@ -702,7 +755,7 @@ export function LinkedInConnectionsPanel() {
           />
         </label>
         <label className="min-w-[200px] flex-1">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
             Headline contains
           </span>
           <input
@@ -719,8 +772,8 @@ export function LinkedInConnectionsPanel() {
             className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-300"
           />
         </label>
-        <label className="min-w-[170px]">
-          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+        <label className="min-w-[165px] flex-1">
+          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
             Contact
           </span>
           <select
@@ -745,31 +798,52 @@ export function LinkedInConnectionsPanel() {
             setAppliedQuery(query.trim());
             setAppliedHeadline(headline.trim());
           }}
-          className="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+          className="h-11 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700"
         >
-          Apply filter
+          Apply filters
         </button>
+        {(filtered || dirty) && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="h-11 text-sm font-medium text-blue-700 hover:underline"
+          >
+            Reset filters
+          </button>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-auto text-sm font-semibold text-slate-800">
+          {waitingForRows
+            ? 'Loading…'
+            : loadError
+              ? 'Results unavailable'
+              : total.toLocaleString() + (filtered ? ' matching' : ' connections')}
+        </span>
+        {dirty && (
+          <p className="w-full text-xs text-amber-800">Apply your search before selecting all matches.</p>
+        )}
         <button
           type="button"
-          disabled={loading || total === 0}
+          disabled={dirty || waitingForRows || loadError || total === 0}
           onClick={() => void selectAllMatching()}
-          className="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-60"
+          className="inline-flex min-h-9 items-center rounded-lg bg-white px-3 text-xs font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-blue-50 disabled:opacity-50"
         >
-          Select all filtered
+          Select all results
         </button>
         <button
           type="button"
           disabled={loading || (syncStatus?.connectionCount ?? 0) === 0}
           onClick={() => void selectEverything()}
-          className="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-60"
+          className="inline-flex min-h-9 items-center rounded-lg bg-white px-3 text-xs font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-blue-50 disabled:opacity-50"
         >
-          Select everything
+          Select entire network
         </button>
         <button
           type="button"
-          disabled={loading || selected.size === 0}
+          disabled={dirty || waitingForRows || loadError || selected.size === 0}
           onClick={() => void clearMatching()}
-          className="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-60"
+          className="inline-flex min-h-9 items-center rounded-lg bg-white px-3 text-xs font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-blue-50 disabled:opacity-50"
         >
           Clear matching
         </button>
@@ -777,28 +851,31 @@ export function LinkedInConnectionsPanel() {
           type="button"
           disabled={selected.size === 0}
           onClick={() => setSelected(new Set())}
-          className="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-60"
+          className="inline-flex min-h-9 items-center rounded-lg bg-white px-3 text-xs font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-blue-50 disabled:opacity-50"
         >
           Clear all
         </button>
-        <button
-          type="button"
-          disabled={syncing || !headline.trim()}
-          onClick={() => void kickSync({ forceFull: true, headlineFilter: headline.trim() })}
-          className="inline-flex h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-60"
-          title="Ask the extension to re-scan and only upload matching headlines"
-        >
-          Extract matching only
-        </button>
+        {headline.trim() && (
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={() => void kickSync({ forceFull: true, headlineFilter: headline.trim() })}
+            className="inline-flex min-h-9 items-center rounded-lg bg-white px-3 text-xs font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-blue-50 disabled:opacity-50"
+            title="Ask the extension to re-scan and only upload matching headlines"
+          >
+            Sync matching headlines
+          </button>
+        )}
       </div>
 
       {selected.size > 0 ? (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 px-4 py-3">
           <span className="text-sm font-semibold text-slate-800">{selected.size} selected</span>
           <select
+            aria-label="Destination prospect list"
             value={listId}
             onChange={(event) => setListId(event.target.value)}
-            className="h-10 min-w-[200px] rounded-xl border border-slate-200 bg-white px-3 text-sm"
+            className="h-10 min-w-[200px] max-w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
           >
             <option value="">Pick a prospect list</option>
             {lists.map((list) => (
@@ -845,24 +922,31 @@ export function LinkedInConnectionsPanel() {
       ) : null}
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {loading ? (
+        {waitingForRows ? (
           <div className="p-6">
             <div className="h-28 skeleton" />
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="p-6 text-sm">
+            Couldn’t load connections.{' '}
+            <button type="button" onClick={() => refresh()} className="font-medium text-blue-700 underline">
+              Try again
+            </button>
           </div>
         ) : rows.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <IconBrandLinkedin size={28} className="mx-auto text-slate-300" />
             <p className="mt-3 text-sm font-semibold text-slate-900">
-              {total === 0 && !appliedQuery && !appliedHeadline
+              {total === 0 && !filtered
                 ? 'No LinkedIn connections synced yet'
                 : 'No connections match this filter'}
             </p>
             <p className="mt-1 text-sm text-slate-500">
-              {total === 0 && !appliedQuery && !appliedHeadline ? (
+              {total === 0 && !filtered ? (
                 <>
                   Connect the{' '}
                   <Link href="/dashboard/settings/extension" className="font-semibold text-brand-main">
-                    LeadHub extension
+                    GrowSeeker extension
                   </Link>
                   , stay signed into LinkedIn, then sync.
                 </>
@@ -870,7 +954,7 @@ export function LinkedInConnectionsPanel() {
                 'Try another search or clear the headline filter.'
               )}
             </p>
-            {total === 0 && !appliedQuery && !appliedHeadline ? (
+            {total === 0 && !filtered ? (
               <button
                 type="button"
                 disabled={syncing}
@@ -884,37 +968,57 @@ export function LinkedInConnectionsPanel() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-                <tr>
-                  <th className="px-5 py-3.5">
+            <table className="w-full text-left max-lg:block lg:min-w-[720px]">
+              <thead className="max-lg:block border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                <tr className="max-lg:block">
+                  <th className="hidden px-5 py-3.5 lg:table-cell">
                     <input
                       type="checkbox"
                       checked={allSelectedOnPage}
                       onChange={toggleAll}
                       aria-label="Select all on page"
+                      id="connections-page-selection"
+                      className="size-4 accent-blue-600"
                     />
+                    <label className="ml-2 lg:hidden" htmlFor="connections-page-selection">
+                      Select page
+                    </label>
                   </th>
-                  <th className="px-5 py-3.5">Name</th>
-                  <th className="px-5 py-3.5">Company & Role</th>
-                  <th className="px-5 py-3.5">Contact</th>
-                  <th className="px-5 py-3.5">Connected</th>
-                  <th className="px-5 py-3.5">LinkedIn</th>
+                  <th className="hidden px-5 py-3.5 lg:table-cell">Name</th>
+                  <th className="hidden px-5 py-3.5 lg:table-cell">Company & Role</th>
+                  <th className="hidden px-5 py-3.5 lg:table-cell">Contact</th>
+                  <th className="hidden px-5 py-3.5 lg:table-cell">Connected</th>
+                  <th className="hidden px-5 py-3.5 lg:table-cell">LinkedIn</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="max-lg:block divide-y divide-slate-100">
                 {rows.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/80">
+                  <tr
+                    key={row.id}
+                    className={
+                      'max-lg:grid max-lg:grid-cols-[auto_minmax(0,1fr)] max-lg:gap-2 max-lg:p-4 max-lg:[&>td]:p-0 max-lg:[&>td:not(:first-child)]:col-start-2 [&>td]:[overflow-wrap:anywhere] ' +
+                      (selected.has(row.id) ? 'bg-blue-50/80' : 'hover:bg-slate-50/80')
+                    }
+                  >
                     <td className="px-5 py-4">
                       <input
                         type="checkbox"
+                        className="size-4 accent-blue-600"
                         checked={selected.has(row.id)}
                         onChange={() => toggleOne(row.id)}
                         aria-label={`Select ${row.fullName}`}
                       />
                     </td>
                     <td className="px-5 py-4">
-                      <div className="text-sm font-semibold text-slate-900">{row.fullName}</div>
+                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                        <span
+                          aria-hidden="true"
+                          className="grid size-8 shrink-0 place-items-center rounded-full bg-blue-100 text-xs font-semibold text-blue-800"
+                        >
+                          {row.fullName?.trim().slice(0, 1).toUpperCase() || '?'}
+                        </span>
+                        {row.fullName}
+                      </div>
                       {row.location ? (
                         <div className="mt-0.5 text-xs text-slate-400">{row.location}</div>
                       ) : null}
@@ -938,9 +1042,7 @@ export function LinkedInConnectionsPanel() {
                             )}
                           </div>
                           {row.currentTitle || row.headline ? (
-                            <div className="text-xs text-slate-500">
-                              {row.currentTitle || row.headline}
-                            </div>
+                            <div className="text-xs text-slate-500">{row.currentTitle || row.headline}</div>
                           ) : null}
                           {row.companyWebsite ? (
                             <a
@@ -1001,12 +1103,15 @@ export function LinkedInConnectionsPanel() {
                           ) : null}
                         </div>
                       ) : row.contactInfoFetchedAt ? (
-                        <span className="text-slate-400">None listed</span>
+                        <span className="text-slate-500">None listed</span>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="rounded-full bg-amber-50 px-2 py-1 text-amber-800">Not checked</span>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-sm text-slate-600">{row.connectedOnDate || '—'}</td>
+                    <td className="px-5 py-4 text-sm text-slate-600">
+                      <span className="lg:hidden">Connected · </span>
+                      {row.connectedOnDate || '—'}
+                    </td>
                     <td className="px-5 py-4">
                       <a
                         href={row.linkedinUrl}
@@ -1023,7 +1128,7 @@ export function LinkedInConnectionsPanel() {
             </table>
           </div>
         )}
-        <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
           <span>
             {rows.length} shown · {total} total
             {selected.size ? ` · ${selected.size} selected` : ''}
@@ -1031,7 +1136,7 @@ export function LinkedInConnectionsPanel() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              disabled={page <= 1}
+              disabled={waitingForRows || page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="rounded-lg px-2 py-1 ring-1 ring-slate-200 disabled:opacity-40"
             >
@@ -1042,7 +1147,7 @@ export function LinkedInConnectionsPanel() {
             </span>
             <button
               type="button"
-              disabled={page >= totalPages}
+              disabled={waitingForRows || page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
               className="rounded-lg px-2 py-1 ring-1 ring-slate-200 disabled:opacity-40"
             >

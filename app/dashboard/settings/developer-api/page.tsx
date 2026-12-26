@@ -706,7 +706,7 @@ print(response.json())`;
             <code className="rounded bg-settings-canvas px-1.5 py-0.5 font-mono">
               {getApiBaseUrl()}/api/v1
             </code>
-            . Automate from n8n with the LeadHub community node (
+            . Automate from n8n with the GrowSeeker community node (
             <code className="rounded bg-settings-canvas px-1 font-mono">n8n-nodes-leadhub</code>).
           </p>
           <pre className="overflow-x-auto rounded-xl border border-settings-line bg-slate-950 p-4 text-[11px] leading-relaxed text-slate-100">{`# List recipes
@@ -1136,7 +1136,7 @@ curl "${getApiBaseUrl()}/api/v1/runs/<run_id>/results?format=csv" -H "Authorizat
                   required
                   value={newTokenName}
                   onChange={(e) => setNewTokenName(e.target.value)}
-                  placeholder="e.g. Zapier Sync, LeadHub Bot, Production CRM"
+                  placeholder="e.g. Zapier Sync, GrowSeeker Bot, Production CRM"
                   className={settingsInputClass}
                 />
               </SettingsField>

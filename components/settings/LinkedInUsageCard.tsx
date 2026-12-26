@@ -261,7 +261,7 @@ export function LinkedInUsageCard() {
         ) : (
           <p className="flex items-start gap-2 text-xs leading-5 text-settings-muted">
             <IconInfoCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" stroke={1.75} />
-            These are LeadHub&apos;s pacing defaults, not LinkedIn-published limits. LinkedIn&apos;s own thresholds vary by account, so keep
+            These are GrowSeeker&apos;s pacing defaults, not LinkedIn-published limits. LinkedIn&apos;s own thresholds vary by account, so keep
             these conservative.
           </p>
         )}

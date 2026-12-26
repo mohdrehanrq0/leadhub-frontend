@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthSplitLayout
       panelTitle="Never lose access to your pipeline"
-      panelSubtitle="Reset your LeadHub password securely and get back to finding high-value leads."
+      panelSubtitle="Reset your GrowSeeker password securely and get back to finding high-value leads."
       title="Forgot Password"
       subtitle="Enter your email to receive a password reset code"
     >

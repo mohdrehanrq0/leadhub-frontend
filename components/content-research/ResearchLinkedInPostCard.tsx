@@ -1,5 +1,6 @@
 'use client';
 
+import { InsightPanel } from './InsightPanel';
 import { useMemo, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import type { StudioProfileDetail } from '@/lib/content-research';
@@ -277,7 +278,7 @@ export function ResearchLinkedInPostCard({
   return (
     <article
       className={cn(
-        'overflow-hidden bg-white transition-colors',
+        'min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-200 hover:shadow-md',
         selectable &&
           selected &&
           (xProfile
@@ -423,6 +424,7 @@ export function ResearchLinkedInPostCard({
         </div>
       ) : null}
 
+      <InsightPanel post={post} />
       <footer className="mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-zinc-100 py-2.5 text-xs text-zinc-600">
         {postUrl ? (
           <a

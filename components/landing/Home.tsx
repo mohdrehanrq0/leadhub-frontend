@@ -94,8 +94,8 @@ const features = [
 function Brand() {
   return (
     <a href="#" className={s.brand}>
-      <Image src="/brand/leadhub-logo.svg" alt="" width={34} height={34} />
-      LeadHub
+      <Image src="/brand/growseeker-logo.svg" alt="" width={34} height={34} />
+      GrowSeeker
     </a>
   );
 }
@@ -344,7 +344,7 @@ export default function Home() {
     : AUTH_SIGNUP_UI
       ? '/signup'
       : (process.env.NEXT_PUBLIC_BETA_REQUEST_URL ??
-        'mailto:beta@leadhub.io?subject=LeadHub%20beta%20access');
+        'mailto:beta@growseeker.com?subject=GrowSeeker%20beta%20access');
   const action = (
     <a className={s.primary} href={url}>
       {user ? 'Open dashboard' : AUTH_SIGNUP_UI ? 'Get started' : 'Request beta access'}
@@ -455,7 +455,7 @@ export default function Home() {
         </section>
         <section id="pricing" className={s.price}>
           <div>
-            LeadHub Pro
+            GrowSeeker Pro
             <h2>
               {PRO_MONTHLY_USD} <small>for 30 days</small>
             </h2>
@@ -471,7 +471,7 @@ export default function Home() {
           {[
             [
               'Do I need to keep Chrome open?',
-              'Yes. Connect the LeadHub Chrome extension and keep the relevant platform open and signed in for scheduled publishing, outreach and research.',
+              'Yes. Connect the GrowSeeker Chrome extension and keep the relevant platform open and signed in for scheduled publishing, outreach and research.',
             ],
             [
               'Can I message people I already know?',
@@ -479,7 +479,7 @@ export default function Home() {
             ],
             [
               'Does every contact include an email?',
-              'No. LeadHub adds available contact and company details as it processes profiles within daily limits. You can filter for contacts with email.',
+              'No. GrowSeeker adds available contact and company details as it processes profiles within daily limits. You can filter for contacts with email.',
             ],
             [
               'Can I publish without X Premium?',

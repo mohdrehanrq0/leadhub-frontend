@@ -121,8 +121,8 @@ function XArticlesPageInner() {
     <div className="mx-auto max-w-6xl space-y-5 animate-fade-in">
       <PageHeader
         eyebrow="X (Twitter)"
-        title="X Articles"
-        description="Write, format, schedule, and publish long-form X Premium articles via the LeadHub extension."
+        title="X articles"
+        description="Write and schedule long-form articles with X Premium."
         actions={headerActions}
       />
 
@@ -134,7 +134,7 @@ function XArticlesPageInner() {
               ? `Connected X account @${identity.handle} does not have X Premium.`
               : 'No X Premium account is currently detected.'}{' '}
             X Articles and 25,000-character long-form posts are only available to X Premium accounts.
-            Sign in to an X Premium account on x.com with the LeadHub extension to unlock this feature.
+            Sign in to an X Premium account on x.com with the GrowSeeker extension to unlock this feature.
           </p>
           <Link
             href="/dashboard/x-content"

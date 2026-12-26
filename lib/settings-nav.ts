@@ -10,11 +10,7 @@ import {
   IconUserCircle,
 } from '@tabler/icons-react';
 import type { Icon } from '@tabler/icons-react';
-import {
-  AGENT_BUILDER_UI,
-  EXTENSION_CONNECTION_ENABLED,
-  OUTREACH_UI,
-} from '@/lib/features';
+import { AGENT_BUILDER_UI, EXTENSION_CONNECTION_ENABLED, OUTREACH_UI } from '@/lib/features';
 
 export type SettingsNavItem = {
   name: string;
@@ -24,6 +20,13 @@ export type SettingsNavItem = {
 };
 
 const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
+  {
+    name: 'Account',
+    href: '/dashboard/settings/profile',
+    icon: IconUserCircle,
+    description: 'Manage your identity, email verification and data requests.',
+    enabled: true,
+  },
   {
     name: 'Company Profile',
     href: '/dashboard/settings/company',
@@ -35,7 +38,8 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     name: 'Developer API',
     href: '/dashboard/settings/developer-api',
     icon: IconCode,
-    description: 'Create API tokens to integrate LeadHub with your apps. Includes docs and code examples.',
+    description:
+      'Create API tokens to integrate GrowSeeker with your apps. Includes docs and code examples.',
     enabled: true,
   },
   {
@@ -49,14 +53,16 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     name: 'Documentation',
     href: '/dashboard/settings/docs',
     icon: IconBook,
-    description: 'Step-by-step guides to connect LeadHub MCP with Claude, Grok Bot, ChatGPT, and Cursor.',
+    description:
+      'Step-by-step guides to connect GrowSeeker MCP with Claude, Grok Bot, ChatGPT, and Cursor.',
     enabled: true,
   },
   {
     name: 'AI Agents',
     href: '/dashboard/settings/enrichment-agents',
     icon: IconRobot,
-    description: 'Configure what the AI should research for each lead — company info, contacts, and buying signals.',
+    description:
+      'Configure what the AI should research for each lead — company info, contacts, and buying signals.',
     enabled: AGENT_BUILDER_UI,
   },
   {
@@ -77,7 +83,7 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     name: 'Browser Extension',
     href: '/dashboard/settings/extension',
     icon: IconPuzzle,
-    description: 'Connect the Chrome extension so LeadHub can queue LinkedIn steps within your daily caps.',
+    description: 'Manage the Chrome extension and review your LinkedIn usage limits.',
     enabled: EXTENSION_CONNECTION_ENABLED,
   },
   {
@@ -86,13 +92,6 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     icon: IconUser,
     description: 'Your background and company context. Used to personalize outreach emails.',
     enabled: OUTREACH_UI,
-  },
-  {
-    name: 'Account',
-    href: '/dashboard/settings/profile',
-    icon: IconUserCircle,
-    description: 'Your LeadHub account details and email verification.',
-    enabled: true,
   },
 ];
 
@@ -120,7 +119,7 @@ export function getActiveSettingsItem(pathname: string): SettingsNavItem {
       name: 'Settings',
       href: SETTINGS_DEFAULT_HREF,
       icon: IconBuildingSkyscraper,
-      description: 'Manage your LeadHub account.',
+      description: 'Manage your GrowSeeker account.',
     }
   );
 }

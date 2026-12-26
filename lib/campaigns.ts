@@ -361,7 +361,7 @@ export function leadNextStep(lead: CampaignLeadRow): {
       meta: null,
       tone: retrying ? 'wait' : 'danger',
       hint: retrying
-        ? 'LinkedIn send hit a temporary error — LeadHub is retrying automatically.'
+        ? 'LinkedIn send hit a temporary error — GrowSeeker is retrying automatically.'
         : raw || 'Last LinkedIn action failed.',
     };
   }
@@ -423,7 +423,7 @@ export function leadNextStep(lead: CampaignLeadRow): {
       meta: delayMeta() ?? (due ? 'Due now' : 'Next'),
       tone: 'wait',
       hint: retrying
-        ? 'Temporary LinkedIn error — LeadHub retries automatically (up to 3 times).'
+        ? 'Temporary LinkedIn error — GrowSeeker retries automatically (up to 3 times).'
         : stepName
           ? `${stepName}. Connected — next campaign message when due.`
           : 'Connected. Next action is your campaign message — not another invite. Not sent yet.',
@@ -436,7 +436,7 @@ export function leadNextStep(lead: CampaignLeadRow): {
       meta: delayMeta(),
       tone: 'wait',
       hint: retrying
-        ? 'Temporary LinkedIn error — LeadHub retries automatically (up to 3 times).'
+        ? 'Temporary LinkedIn error — GrowSeeker retries automatically (up to 3 times).'
         : stepName
           ? `${stepName} · scheduled after delay.`
           : 'Next sequence step is scheduled after a delay.',
@@ -448,14 +448,14 @@ export function leadNextStep(lead: CampaignLeadRow): {
         label: 'Sending message',
         meta: 'Now',
         tone: 'message',
-        hint: 'Sending your campaign message in the LeadHub execution tab.',
+        hint: 'Sending your campaign message in the GrowSeeker execution tab.',
       };
     }
     return {
       label: 'Sending invite',
       meta: 'Now',
       tone: 'neutral',
-      hint: 'Sending a blank connection request in the LeadHub execution tab.',
+      hint: 'Sending a blank connection request in the GrowSeeker execution tab.',
     };
   }
   if (lead.status === 'waiting' || seq === 'invitation_sent' || seq === 'needs_review') {
@@ -482,7 +482,7 @@ export function leadNextStep(lead: CampaignLeadRow): {
       meta: check,
       tone: retrying ? 'wait' : 'neutral',
       hint: retrying
-        ? 'Temporary LinkedIn error — LeadHub retries automatically (up to 3 times).'
+        ? 'Temporary LinkedIn error — GrowSeeker retries automatically (up to 3 times).'
         : 'Blank connection request first. After it sends, we check again the next day, then send your message if connected.',
     };
   }
@@ -491,7 +491,7 @@ export function leadNextStep(lead: CampaignLeadRow): {
       label: 'Processing',
       meta: 'Now',
       tone: 'neutral',
-      hint: 'LeadHub is processing this lead in the execution tab.',
+      hint: 'GrowSeeker is processing this lead in the execution tab.',
     };
   }
   if (lead.status === 'skipped') {

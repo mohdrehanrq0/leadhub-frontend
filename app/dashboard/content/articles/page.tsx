@@ -102,8 +102,8 @@ function ArticlesPageInner() {
     <div className="mx-auto max-w-6xl space-y-5 animate-fade-in">
       <PageHeader
         eyebrow="LinkedIn"
-        title="LinkedIn Articles"
-        description="Write, format, schedule, and publish LinkedIn articles via the LeadHub extension."
+        title="LinkedIn articles"
+        description="Write, schedule and track your long-form LinkedIn content."
         actions={headerActions}
       />
 

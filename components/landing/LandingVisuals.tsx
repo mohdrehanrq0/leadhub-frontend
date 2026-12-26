@@ -106,7 +106,7 @@ export function BeforeAfterStrip() {
   const cells = [
     { label: 'Before', value: '12 open tabs', tone: 'warm' as const },
     { label: 'The gap', value: 'No owner', tone: 'muted' as const },
-    { label: 'With LeadHub', value: 'One workspace', tone: 'blue' as const },
+    { label: 'With GrowSeeker', value: 'One workspace', tone: 'blue' as const },
   ];
   return (
     <div className="grid gap-3 sm:grid-cols-3">

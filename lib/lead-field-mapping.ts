@@ -537,7 +537,7 @@ export function buildCsvTemplateContent() {
   return lines.join('\n');
 }
 
-export function downloadCsvTemplate(filename = 'leadhub-import-template.csv') {
+export function downloadCsvTemplate(filename = 'growseeker-import-template.csv') {
   const content = buildCsvTemplateContent();
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);

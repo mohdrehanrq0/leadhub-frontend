@@ -21,7 +21,7 @@ const CLAUDE_STEPS = [
   },
   {
     title: 'Create a Claude Project',
-    body: 'In Claude, open Projects → New project. Name it something like “LeadHub Content”.',
+    body: 'In Claude, open Projects → New project. Name it something like “GrowSeeker Content”.',
   },
   {
     title: 'Upload the pack',
@@ -32,8 +32,8 @@ const CLAUDE_STEPS = [
     body: 'Open SETUP.md and paste the short “Project instructions” block into the Claude Project custom instructions. Do not paste a long constitution — the skill files hold the detail.',
   },
   {
-    title: 'Connect LeadHub MCP (recommended)',
-    body: 'In Claude Connectors, add LeadHub MCP and approve your workspace. Live tools beat a stale ZIP for “last 7 days” posts.',
+    title: 'Connect GrowSeeker MCP (recommended)',
+    body: 'In Claude Connectors, add GrowSeeker MCP and approve your workspace. Live tools beat a stale ZIP for “last 7 days” posts.',
   },
   {
     title: 'Generate content',
@@ -59,8 +59,8 @@ const CHATGPT_STEPS = [
     body: 'Paste the short instructions from SETUP.md into the project instructions. ChatGPT will load SKILL.md and references when needed.',
   },
   {
-    title: 'Connect LeadHub MCP if available',
-    body: 'If your ChatGPT plan supports custom MCP / connectors, add the LeadHub MCP server and approve the workspace. Prefer MCP for fresh posts; otherwise re-download the pack after major scrapes.',
+    title: 'Connect GrowSeeker MCP if available',
+    body: 'If your ChatGPT plan supports custom MCP / connectors, add the GrowSeeker MCP server and approve the workspace. Prefer MCP for fresh posts; otherwise re-download the pack after major scrapes.',
   },
   {
     title: 'Generate content',
@@ -174,7 +174,7 @@ export function ContentPackGuideModal({ open, downloading, onClose, onDownload }
                 eligible posts (full text) as market intelligence.
               </li>
               <li>
-                <span className="font-medium text-zinc-800">MCP</span> — optional live LeadHub tools
+                <span className="font-medium text-zinc-800">MCP</span> — optional live GrowSeeker tools
                 for last-7-days posts and opportunities.
               </li>
             </ul>
@@ -190,7 +190,7 @@ export function ContentPackGuideModal({ open, downloading, onClose, onDownload }
             <p className="mt-1 text-amber-900/90">
               The model combines your brand + filtered research, proposes an original angle, and
               returns drafts for LinkedIn and/or X. You review and post yourself. Re-download after
-              major scrapes, or use LeadHub MCP so research stays fresh without a new ZIP.
+              major scrapes, or use GrowSeeker MCP so research stays fresh without a new ZIP.
             </p>
           </div>
         </div>

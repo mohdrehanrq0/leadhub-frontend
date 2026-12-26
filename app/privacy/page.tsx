@@ -1,19 +1,21 @@
+import { publicMetadata } from '../../lib/seo';
 import Link from 'next/link';
 import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB } from '../../lib/legal';
 
-export const metadata = {
-  title: 'Privacy Policy',
-  description: 'How LeadHub collects, uses, stores, and deletes personal data.',
-};
+export const metadata = publicMetadata(
+  '/privacy',
+  'Privacy Policy',
+  'How GrowSeeker collects, uses, stores, and deletes personal data.',
+);
 
 export default function PrivacyPage() {
   return (
     <LegalShell title="Privacy Policy">
       <LegalSection title="Data privacy notice">
         <p>
-          LeadHub uses account details to provide access and handle billing. When a workspace adds
-          people to a campaign, LeadHub processes profile and contact details, message templates,
+          GrowSeeker uses account details to provide access and handle billing. When a workspace adds
+          people to a campaign, GrowSeeker processes profile and contact details, message templates,
           invitation status and reply activity to run the steps that workspace selects.
         </p>
         <p>
@@ -25,7 +27,7 @@ export default function PrivacyPage() {
           If someone added your profile and you do not have an account, you can still{' '}
           <a
             className="underline"
-            href="mailto:privacy@leadhub.io?subject=Profile%20privacy%20request"
+            href="mailto:privacy@growseeker.com?subject=Profile%20privacy%20request"
           >
             request access, correction or deletion
           </a>
@@ -33,12 +35,12 @@ export default function PrivacyPage() {
           leave out passwords and private messages.
         </p>
       </LegalSection>
-      <LegalSection title="1. Who operates LeadHub">
+      <LegalSection title="1. Who operates GrowSeeker">
         <p>{LEGAL_OPERATOR_BLURB}</p>
         <p>
           Privacy contact:{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:privacy@leadhub.io">
-            privacy@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:privacy@growseeker.com">
+            privacy@growseeker.com
           </a>
           . Country of operation: India. We do not publish a residential street address.
         </p>
@@ -46,14 +48,14 @@ export default function PrivacyPage() {
 
       <LegalSection title="2. Scope">
         <p>
-          This policy describes how LeadHub processes personal data when you use the website
-          (including leadhub.io and related app hosts), dashboard, public API, Chrome extension, MCP
+          This policy describes how GrowSeeker processes personal data when you use the website
+          (including growseeker.com and related app hosts), dashboard, public API, Chrome extension, MCP
           integrations, and related services. It applies to account holders, workspace members, and,
           where relevant, individuals whose professional information appears in research you run.
           LinkedIn and X are independent platforms with their own privacy practices.
         </p>
         <p>
-          We prepare LeadHub for India&apos;s Digital Personal Data Protection Act, 2023 and the
+          We prepare GrowSeeker for India&apos;s Digital Personal Data Protection Act, 2023 and the
           Digital Personal Data Protection Rules, 2025 (phased commencement). This document does not
           claim that every future statutory obligation is already in force as of the date above.
         </p>
@@ -160,25 +162,25 @@ export default function PrivacyPage() {
 
       <LegalSection title="6. Browser extension, permissions, and session handling">
         <p>
-          The LeadHub Chrome extension requests permissions such as storage, cookies, tabs,
-          scripting, and host access to LinkedIn/X and LeadHub APIs so it can sync research
+          The GrowSeeker Chrome extension requests permissions such as storage, cookies, tabs,
+          scripting, and host access to LinkedIn/X and GrowSeeker APIs so it can sync research
           profiles/posts and publish content you authorize.
         </p>
         <p>
-          <strong>LinkedIn and X session cookies remain in your browser.</strong> LeadHub does not
-          upload LinkedIn <code className="text-xs">li_at</code> / X session tokens to LeadHub
+          <strong>LinkedIn and X session cookies remain in your browser.</strong> GrowSeeker does not
+          upload LinkedIn <code className="text-xs">li_at</code> / X session tokens to GrowSeeker
           servers. The extension uses your authenticated browser session locally to call those
-          platforms; LeadHub stores the resulting content and metadata you choose to sync or
+          platforms; GrowSeeker stores the resulting content and metadata you choose to sync or
           publish.
         </p>
       </LegalSection>
 
       <LegalSection title="7. LinkedIn and X">
         <p>
-          Users initiate and authorize LinkedIn/X activities. LeadHub is an independent product and
+          Users initiate and authorize LinkedIn/X activities. GrowSeeker is an independent product and
           is not affiliated with LinkedIn or X. Those platforms control their own services, rules,
           and privacy practices. You remain responsible for your accounts and for complying with
-          third-party platform terms. LeadHub does not guarantee that an account will never face
+          third-party platform terms. GrowSeeker does not guarantee that an account will never face
           platform restrictions.
         </p>
       </LegalSection>
@@ -194,7 +196,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="9. International transfers">
         <p>
-          LeadHub operates from India. Some providers may process data in other countries. Where
+          GrowSeeker operates from India. Some providers may process data in other countries. Where
           transfers occur, we rely on appropriate contractual and provider safeguards available for
           those services. Customers (especially agencies) remain responsible for their own lawful
           basis when submitting prospect data for processing.
@@ -225,8 +227,8 @@ export default function PrivacyPage() {
           Depending on applicable law, you may request access, correction, export, or deletion of
           personal data we hold about you. In-product: Settings → Account includes privacy request
           actions. You may also email{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:privacy@leadhub.io">
-            privacy@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:privacy@growseeker.com">
+            privacy@growseeker.com
           </a>
           . Account-closure and full export requests are fulfilled manually after verification.
           Self-serve run deletion remains available in the product.
@@ -235,7 +237,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="13. Children">
         <p>
-          LeadHub is a B2B professional tool and is not directed to children. We do not knowingly
+          GrowSeeker is a B2B professional tool and is not directed to children. We do not knowingly
           collect personal data from individuals under 18.
         </p>
       </LegalSection>
@@ -263,12 +265,12 @@ export default function PrivacyPage() {
       <LegalSection title="16. Contact">
         <p>
           Privacy:{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:privacy@leadhub.io">
-            privacy@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:privacy@growseeker.com">
+            privacy@growseeker.com
           </a>
           . Legal:{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:legal@leadhub.io">
-            legal@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:legal@growseeker.com">
+            legal@growseeker.com
           </a>
           . Also see{' '}
           <Link href="/contact" className="font-medium text-slate-900 underline">

@@ -75,7 +75,7 @@ const EmailVerificationBanner: React.FC<EmailVerificationBannerProps> = ({
           </div>
 
           <p className="text-gray-600 mb-6">
-            Please verify your email address to access all LeadHub features.
+            Please verify your email address to access all GrowSeeker features.
           </p>
 
           <div className="space-y-3">

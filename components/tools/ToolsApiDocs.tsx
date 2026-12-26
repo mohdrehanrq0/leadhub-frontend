@@ -218,7 +218,7 @@ const ERROR_SPECS = [
       error: 'insufficient_credits',
       required: 3,
       balance: 1,
-      buyUrl: 'https://app.leadhub.io/dashboard/billing',
+      buyUrl: 'https://growseeker.com/dashboard/billing',
       message: 'Need 3 credit(s), have 1.',
     },
   },
@@ -351,7 +351,7 @@ export function ToolsApiDocs({
             <h2 className="text-lg font-semibold text-slate-900">API Documentation</h2>
             <p className="text-sm text-slate-600">
               Call LinkedIn Profile, LinkedIn Company, and Email Finder directly from your backend,
-              scripts, or n8n using your LeadHub API key.
+              scripts, or n8n using your GrowSeeker API key.
             </p>
           </div>
         </div>

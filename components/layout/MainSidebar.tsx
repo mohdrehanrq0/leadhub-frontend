@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import GetLogo from '@/components/common/getLogo';
+import Image from 'next/image';
 import {
+  IconPuzzle,
+  IconBrandLinkedin,
   IconBook2,
   IconArticle,
   IconBrandX,
@@ -57,33 +59,29 @@ type NavItem = {
   children?: NavChild[];
 };
 
-const NAV_RECIPE_LIBRARY: NavItem[] = [
+const WORKSPACE_NAV: NavItem[] = [
   // Recipes / Runs / API / Tools tabs parked — restore when those surfaces ship again.
   // { name: 'Recipes', href: '/research', icon: IconBook2 },
   // { name: 'Tools', href: '/tools', icon: IconTool },
   // { name: 'Runs', href: '/research/history', icon: IconHistory },
-  ...(LISTS_UI
-    ? [{ name: 'Prospect Lists', href: '/dashboard/prospect-lists', icon: IconListDetails }]
-    : []),
-  ...(CAMPAIGNS_UI
-    ? [{ name: 'Campaigns', href: '/dashboard/campaigns', icon: IconSend }]
-    : []),
+  ...(LISTS_UI ? [{ name: 'Prospect Lists', href: '/dashboard/prospect-lists', icon: IconListDetails }] : []),
+  ...(CAMPAIGNS_UI ? [{ name: 'Campaigns', href: '/dashboard/campaigns', icon: IconSend }] : []),
   ...(CONTENT_RESEARCH_UI
     ? [{ name: 'Research Studio', href: '/dashboard/content/research', icon: IconBook2 }]
     : []),
   ...(CONTENT_UI
     ? [
         {
-          name: 'Content',
+          name: 'LinkedIn',
           href: '/dashboard/content',
-          icon: IconFileText,
+          icon: IconBrandLinkedin,
           children: [
-            { name: 'LinkedIn Post', href: '/dashboard/content', icon: IconNote },
-            { name: 'LinkedIn Article', href: '/dashboard/content/articles', icon: IconArticle },
+            { name: 'LinkedIn posts', href: '/dashboard/content', icon: IconNote },
+            { name: 'LinkedIn articles', href: '/dashboard/content/articles', icon: IconArticle },
           ],
         },
         {
-          name: 'X Content',
+          name: 'X',
           href: '/dashboard/x-content',
           icon: IconBrandX,
           children: [
@@ -94,15 +92,11 @@ const NAV_RECIPE_LIBRARY: NavItem[] = [
       ]
     : []),
   // { name: 'API', href: '/dashboard/settings/developer-api', icon: IconCode },
+  { name: 'Extension', href: '/dashboard/settings/extension', icon: IconPuzzle },
   { name: 'Billing', href: '/dashboard/billing', icon: IconCoin },
 ];
 
-export function MainSidebar({
-  isOpen,
-  onClose,
-  user,
-  onLogout,
-}: MainSidebarProps) {
+export function MainSidebar({ isOpen, onClose, user, onLogout }: MainSidebarProps) {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isHoverExpanded, setIsHoverExpanded] = useState(false);
@@ -126,7 +120,6 @@ export function MainSidebar({
       setExpandedGroups((prev) => ({ ...prev, '/dashboard/content': true }));
     }
     if (pathname.startsWith('/dashboard/x-content')) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setExpandedGroups((prev) => ({ ...prev, '/dashboard/x-content': true }));
     }
   }, [pathname]);
@@ -157,9 +150,16 @@ export function MainSidebar({
 
   useEffect(() => () => clearHoverCollapseTimer(), []);
 
-  const showExpandedChrome = !isCollapsed || isHoverExpanded;
-  const navItems = NAV_RECIPE_LIBRARY;
-
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const sync = () => setMobile(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
+  const showExpandedChrome = mobile || !isCollapsed || isHoverExpanded;
+  const navItems = WORKSPACE_NAV;
   const isActive = (href: string) => {
     if (href === '/research') {
       return (
@@ -193,8 +193,7 @@ export function MainSidebar({
     }
     if (href === '/dashboard/content/articles') {
       return (
-        pathname === '/dashboard/content/articles' ||
-        pathname.startsWith('/dashboard/content/articles/')
+        pathname === '/dashboard/content/articles' || pathname.startsWith('/dashboard/content/articles/')
       );
     }
     if (href === '/dashboard/content/research') {
@@ -214,8 +213,7 @@ export function MainSidebar({
     }
     if (href === '/dashboard/x-content/articles') {
       return (
-        pathname === '/dashboard/x-content/articles' ||
-        pathname.startsWith('/dashboard/x-content/articles/')
+        pathname === '/dashboard/x-content/articles' || pathname.startsWith('/dashboard/x-content/articles/')
       );
     }
     return pathname === href || pathname.startsWith(`${href}/`);
@@ -236,6 +234,7 @@ export function MainSidebar({
           <div key={item.name} className="space-y-1">
             <button
               type="button"
+              aria-expanded={isGroupExpanded}
               title={!showExpandedChrome ? item.name : undefined}
               onClick={() => {
                 if (!showExpandedChrome) {
@@ -250,7 +249,7 @@ export function MainSidebar({
                 'group relative flex w-full items-center py-2.5 text-sm font-medium transition-all duration-200',
                 showExpandedChrome ? 'rounded-lg px-3' : 'justify-center rounded-lg px-0',
                 groupActive && !showExpandedChrome
-                  ? 'bg-brand-main text-white shadow-md'
+                  ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md'
                   : groupActive
                     ? 'bg-sidebar-hover/80 text-sidebar-text'
                     : 'text-sidebar-text hover:bg-sidebar-hover',
@@ -261,9 +260,7 @@ export function MainSidebar({
               </span>
               {showExpandedChrome ? (
                 <>
-                  <span className="flex-1 overflow-hidden text-left whitespace-nowrap">
-                    {item.name}
-                  </span>
+                  <span className="flex-1 overflow-hidden text-left whitespace-nowrap">{item.name}</span>
                   <IconChevronDown
                     className={cn(
                       'h-4 w-4 text-sidebar-muted transition-transform duration-200',
@@ -282,13 +279,14 @@ export function MainSidebar({
                     <Link
                       key={child.href}
                       href={child.href}
+                      aria-current={isActive(child.href) ? 'page' : undefined}
                       onClick={() => {
                         if (window.innerWidth < 768) onClose();
                       }}
                       className={cn(
                         'flex items-center rounded-lg px-2.5 py-2 text-xs font-medium transition-all duration-200',
                         childActive
-                          ? 'bg-brand-main text-white shadow-sm'
+                          ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-sm'
                           : 'text-sidebar-text/80 hover:bg-sidebar-hover hover:text-sidebar-text',
                       )}
                     >
@@ -308,6 +306,7 @@ export function MainSidebar({
         <Link
           key={item.href}
           href={item.href}
+          aria-current={active ? 'page' : undefined}
           title={!showExpandedChrome ? item.name : undefined}
           onClick={() => {
             if (window.innerWidth < 768) onClose();
@@ -315,13 +314,17 @@ export function MainSidebar({
           className={cn(
             'group relative flex items-center py-2.5 text-sm font-medium transition-all duration-200',
             showExpandedChrome ? 'rounded-lg px-3' : 'justify-center rounded-lg px-0',
-            active ? 'bg-brand-main text-white shadow-md' : 'text-sidebar-text hover:bg-sidebar-hover',
+            active
+              ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md'
+              : 'text-sidebar-text hover:bg-sidebar-hover',
           )}
         >
           <span className={cn('flex-shrink-0', showExpandedChrome && 'mr-3')}>
             <Icon className="h-5 w-5" />
           </span>
-          {showExpandedChrome ? <span className="flex-1 overflow-hidden whitespace-nowrap">{item.name}</span> : null}
+          {showExpandedChrome ? (
+            <span className="flex-1 overflow-hidden whitespace-nowrap">{item.name}</span>
+          ) : null}
         </Link>
       );
     });
@@ -334,11 +337,12 @@ export function MainSidebar({
 
       <div
         className={cn(
-          'relative h-screen w-0 shrink-0 overflow-visible transition-[width] duration-300 ease-in-out motion-reduce:transition-none',
+          'relative h-dvh w-0 shrink-0 overflow-visible transition-[width] duration-300 ease-in-out motion-reduce:transition-none',
           isCollapsed ? 'md:w-[72px]' : 'md:w-64',
         )}
       >
         <motion.div
+          inert={mobile && !isOpen}
           onPointerEnter={() => {
             if (typeof window !== 'undefined' && window.innerWidth < 768) return;
             clearHoverCollapseTimer();
@@ -354,7 +358,7 @@ export function MainSidebar({
             }, HOVER_COLLAPSE_MS);
           }}
           className={cn(
-            'fixed top-0 left-0 z-[45] h-screen w-64 overflow-x-hidden bg-sidebar shadow-xl transition-[width,transform] duration-300 ease-in-out md:absolute md:top-0 md:left-0 md:z-[45] motion-reduce:transition-none',
+            'fixed top-0 left-0 z-[45] h-dvh w-64 overflow-x-hidden bg-gradient-to-b from-[#132445] via-[#101c36] to-[#0b1427] shadow-lg transition-[width,transform] duration-300 ease-in-out md:absolute md:top-0 md:left-0 md:z-[45] motion-reduce:transition-none',
             isCollapsed && !isHoverExpanded ? 'md:w-[72px]' : 'md:w-64',
             isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
           )}
@@ -363,16 +367,22 @@ export function MainSidebar({
             <div className={cn('border-b border-sidebar-border py-5', showExpandedChrome ? 'px-4' : 'px-3')}>
               <div className="flex items-center justify-between">
                 <Link
-                  href="/research"
-                  className={cn('flex items-center', showExpandedChrome ? 'space-x-3' : 'w-full justify-center')}
+                  href="/dashboard"
+                  onClick={() => {
+                    if (mobile) onClose();
+                  }}
+                  className={cn(
+                    'flex items-center',
+                    showExpandedChrome ? 'space-x-3' : 'w-full justify-center',
+                  )}
                 >
                   <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center">
-                    <GetLogo className="h-8 w-8" color="#3b82f6" />
+                    <Image src="/brand/growseeker-logo.svg" width={36} height={36} alt="" />
                   </div>
                   {showExpandedChrome ? (
                     <div className="overflow-hidden">
-                      <h1 className="text-base font-bold whitespace-nowrap text-sidebar-text">LeadHub</h1>
-                      <p className="text-xs whitespace-nowrap text-sidebar-muted">Recipe library</p>
+                      <span className="text-lg font-semibold tracking-tight text-white">GrowSeeker</span>
+                      <p className="text-xs whitespace-nowrap text-sidebar-muted">Workspace</p>
                     </div>
                   ) : null}
                 </Link>
@@ -384,6 +394,7 @@ export function MainSidebar({
                       e.preventDefault();
                       toggleCollapse();
                     }}
+                    aria-label="Collapse sidebar"
                     className="ml-2 hidden h-8 w-8 items-center justify-center rounded-md text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-text md:flex"
                   >
                     <IconChevronLeft className="h-5 w-5" />
@@ -398,6 +409,7 @@ export function MainSidebar({
                     e.preventDefault();
                     toggleCollapse();
                   }}
+                  aria-label="Expand sidebar"
                   className="mt-3 hidden w-full items-center justify-center rounded-md py-2 text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-text md:flex"
                 >
                   <IconChevronRight className="h-5 w-5" />
@@ -406,6 +418,7 @@ export function MainSidebar({
 
               <button
                 type="button"
+                aria-label="Close menu"
                 onClick={onClose}
                 className="absolute top-4 right-4 rounded-lg p-2 text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-text md:hidden"
               >
@@ -419,7 +432,43 @@ export function MainSidebar({
                 showExpandedChrome ? 'px-3' : 'px-2',
               )}
             >
-              <div className="mb-6 space-y-1">{renderNav(navItems)}</div>
+              {(
+                [
+                  [
+                    'Outreach',
+                    navItems.filter((item) =>
+                      ['/dashboard/prospect-lists', '/dashboard/campaigns'].includes(item.href),
+                    ),
+                  ],
+                  [
+                    'Publishing',
+                    navItems.filter(
+                      (item) =>
+                        item.href.startsWith('/dashboard/content') ||
+                        item.href.startsWith('/dashboard/x-content'),
+                    ),
+                  ],
+                  [
+                    'Account',
+                    navItems.filter(
+                      (item) =>
+                        item.href.startsWith('/dashboard/settings') || item.href === '/dashboard/billing',
+                    ),
+                  ],
+                ] as [string, NavItem[]][]
+              ).map(
+                ([label, items]) =>
+                  items.length > 0 && (
+                    <div key={label} className="mb-5 space-y-1">
+                      {showExpandedChrome && (
+                        <p className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[.15em] text-slate-400">
+                          {label}
+                        </p>
+                      )}
+                      {renderNav(items)}
+                    </div>
+                  ),
+              )}
             </nav>
 
             {/* Credits meter hidden while Pro billing is primary. Re-enable when credit packs return. */}
@@ -428,11 +477,13 @@ export function MainSidebar({
               <div
                 className={cn(
                   'flex w-full items-center rounded-xl border border-transparent px-3 py-2.5',
-                  showExpandedChrome ? '' : 'justify-center px-2',
+                  showExpandedChrome ? '' : 'flex-col gap-2 px-0',
                 )}
               >
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-main/25 ring-2 ring-brand-main/30">
-                  <span className="text-sm font-semibold text-brand-main">{user.firstName?.slice(0, 1) ?? '?'}</span>
+                  <span className="text-sm font-semibold text-blue-200">
+                    {user.firstName?.slice(0, 1) ?? '?'}
+                  </span>
                 </div>
                 {showExpandedChrome ? (
                   <div className="ml-3 min-w-0 flex-1">
@@ -444,6 +495,9 @@ export function MainSidebar({
                 ) : null}
                 <Link
                   href={SETTINGS_DEFAULT_HREF}
+                  onClick={() => {
+                    if (mobile) onClose();
+                  }}
                   className="ml-1 rounded-lg p-1.5 text-sidebar-muted transition-all hover:bg-sidebar-hover hover:text-sidebar-text"
                   title="Settings"
                 >

@@ -1,9 +1,30 @@
 import Home from '../components/landing/Home';
+import { publicMetadata, site } from '../lib/seo';
 
-export const metadata = {
-  title: 'LinkedIn outreach and publishing for LinkedIn and X',
-  description:
-    'Organize LinkedIn contacts, run follow-up campaigns, research creators and schedule posts, threads and articles with LeadHub.',
+const description = 'Research creators, organize LinkedIn prospects, run follow-up campaigns and schedule posts and articles on LinkedIn and X with GrowSeeker.';
+export const metadata = publicMetadata('/', 'LinkedIn Outreach & Social Publishing', description);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'GrowSeeker', url: site },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'GrowSeeker',
+      url: site,
+      image: site + '/brand/growseeker-logo.png',
+      description,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+    },
+  ],
 };
 
-export default Home;
+export default function Page() {
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <Home />
+    </>
+  );
+}

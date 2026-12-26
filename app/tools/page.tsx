@@ -266,7 +266,7 @@ export default function ToolsPage() {
               isLoggedIn ? 'text-2xl' : 'mt-1 text-3xl',
             )}
           >
-            {isLoggedIn ? 'Tools' : 'LeadHub Tools'}
+            {isLoggedIn ? 'Tools' : 'GrowSeeker Tools'}
           </h1>
           <p className="mt-1.5 max-w-xl text-sm text-slate-600">
             {isLoggedIn

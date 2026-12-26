@@ -103,7 +103,7 @@ function ExtensionTokenModal({
           <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-950">
             <IconAlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600" />
             <p>
-              <strong>Shown only once.</strong> LeadHub stores a hash of this token — after you close
+              <strong>Shown only once.</strong> GrowSeeker stores a hash of this token — after you close
               this dialog you cannot view it again. Copy it now, or create a new token later.
             </p>
           </div>
@@ -135,7 +135,7 @@ function ExtensionTokenModal({
 
           <ol className="list-decimal space-y-1.5 pl-4 text-sm leading-6 text-slate-600">
             <li>Click <strong>Copy</strong> (or select the token and press ⌘C / Ctrl+C).</li>
-            <li>Open the LeadHub Chrome extension popup.</li>
+            <li>Open the GrowSeeker Chrome extension popup.</li>
             <li>Paste the token → <strong>Connect account</strong>.</li>
           </ol>
         </div>
@@ -409,7 +409,7 @@ export default function ExtensionSettingsPage() {
               kind: 'connect-extension',
               token,
               workspaceId: undefined,
-              // Same origin the dashboard uses (prod → leadhub-api.leadsnipper.com).
+              // Same origin the dashboard uses (prod → api.growseeker.com).
               apiBase,
             },
             window.location.origin,
@@ -471,7 +471,7 @@ export default function ExtensionSettingsPage() {
         <p className="mb-4 text-sm leading-6 text-slate-600">
           Status:{' '}
           {connected ? (
-            <span className="font-medium text-emerald-700">Connected — the extension has called LeadHub.</span>
+            <span className="font-medium text-emerald-700">Connected — the extension has called GrowSeeker.</span>
           ) : tokens.length ? (
             <span className="font-medium text-amber-700">Token created — paste it into the extension popup to finish.</span>
           ) : (
@@ -489,11 +489,11 @@ export default function ExtensionSettingsPage() {
           </li>
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">2</span>
-            Click <strong>Connect extension</strong>. With the extension installed, LeadHub connects in one click. If the extension is missing, a one-time token is shown to paste into the popup.
+            Click <strong>Connect extension</strong>. With the extension installed, GrowSeeker connects in one click. If the extension is missing, a one-time token is shown to paste into the popup.
           </li>
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">3</span>
-            Open LinkedIn — the LeadHub sidebar appears for Add prospects / Status. Upgrade to Pro on Billing for search, reactions, events, and withdraw.
+            Open LinkedIn — the GrowSeeker sidebar appears for Add prospects / Status. Upgrade to Pro on Billing for search, reactions, events, and withdraw.
           </li>
         </ol>
       </SettingsCard>
@@ -623,7 +623,7 @@ export default function ExtensionSettingsPage() {
           </label>
           <label className="flex items-center gap-2 self-end text-sm font-medium text-slate-800 sm:col-span-2">
             <input type="checkbox" checked={autoLinkedIn} onChange={(e) => setAutoLinkedIn(e.target.checked)} />
-            Auto-generate the LinkedIn message after enrichment, then send it from the silent LeadHub tab.
+            Auto-generate the LinkedIn message after enrichment, then send it from the silent GrowSeeker tab.
           </label>
           <label className="block text-sm sm:col-span-2">
             <span className="mb-1 flex items-center gap-2 font-medium text-slate-800">
@@ -687,7 +687,7 @@ export default function ExtensionSettingsPage() {
           <img src={waQr} alt="WhatsApp QR code" className="mt-4 h-48 w-48 rounded-xl border border-slate-200" />
         ) : null}
         <p className="mt-3 text-sm leading-6 text-slate-500">
-          After you scan the code, LeadHub asks when you want updates if you have not chosen yet. Reply 1 for each enrichment only when something needs you, 2 for morning, 3 for evening, or 4 for both. Replies you send outside that window wait until then. During the chat you can still say samples, find a name, emails, show 1, approve 1, reject 1, or schedule 1 tomorrow.
+          After you scan the code, GrowSeeker asks when you want updates if you have not chosen yet. Reply 1 for each enrichment only when something needs you, 2 for morning, 3 for evening, or 4 for both. Replies you send outside that window wait until then. During the chat you can still say samples, find a name, emails, show 1, approve 1, reject 1, or schedule 1 tomorrow.
         </p>
       </SettingsCard>
       </>
@@ -699,7 +699,7 @@ export default function ExtensionSettingsPage() {
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">
               1
             </span>
-            Install the LeadHub extension in Chrome.
+            Install the GrowSeeker extension in Chrome.
           </li>
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">
@@ -713,7 +713,7 @@ export default function ExtensionSettingsPage() {
             </span>
             {RECIPE_ENGINE_V2
               ? 'Run a recipe that ends in out.linkedin_queue — queued notes appear in the extension within today’s backend allowance.'
-              : 'On any LinkedIn profile or post, press Save to LeadHub. That person becomes your target — enrich and add them to CRM from Captures (or automatically when Auto-enrich is on).'}
+              : 'On any LinkedIn profile or post, press Save to GrowSeeker. That person becomes your target — enrich and add them to CRM from Captures (or automatically when Auto-enrich is on).'}
           </li>
         </ol>
       </SettingsCard>
@@ -722,7 +722,7 @@ export default function ExtensionSettingsPage() {
       <SettingsCard title="LinkedIn outreach agent">
         <p className="mb-4 text-sm leading-6 text-slate-600">
           Morning and evening jobs prepare drafts for people you already saved. They do not send
-          LinkedIn invitations or messages. The draft cap is a LeadHub operational policy, not a
+          LinkedIn invitations or messages. The draft cap is a GrowSeeker operational policy, not a
           LinkedIn limit. LinkedIn&apos;s numeric quotas are undisclosed, and staying under an 80%
           figure does not guarantee account safety.
         </p>
@@ -744,7 +744,7 @@ export default function ExtensionSettingsPage() {
             <input className="mt-1 w-full rounded-lg border px-2 py-1" type="number" min={0} max={23} value={quietEnd} onChange={(event) => setQuietEnd(Number(event.target.value))} />
           </label>
           <label className="text-sm text-slate-700">
-            Drafts per run (LeadHub policy)
+            Drafts per run (GrowSeeker policy)
             <input className="mt-1 w-full rounded-lg border px-2 py-1" type="number" min={1} max={100} value={draftCap} onChange={(event) => setDraftCap(Number(event.target.value))} />
           </label>
           <label className="text-sm text-slate-700">

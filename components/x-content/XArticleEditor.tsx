@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { WritingBar } from '@/components/content/WritingBar';
 import { useRouter } from 'next/navigation';
 import {
   IconArrowLeft,
@@ -68,6 +69,7 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
   }, []);
 
   const [title, setTitle] = useState('');
+  const [focused, setFocused] = useState(false);
   const [bodyHtml, setBodyHtml] = useState('');
   const [cover, setCover] = useState<ContentPostMedia | null>(null);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -111,11 +113,11 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
   }, [articleId, router]);
 
   useEffect(() => {
-    if (!loading && editorRef.current && !hydratedRef.current) {
+    if (identityLoaded && !loading && editorRef.current && !hydratedRef.current) {
       editorRef.current.innerHTML = bodyHtml;
       hydratedRef.current = true;
     }
-  }, [loading, bodyHtml]);
+  }, [identityLoaded, loading, bodyHtml]);
 
   const execFormat = (cmd: string, value?: string) => {
     if (locked) return;
@@ -215,7 +217,7 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
               ? `Your connected X account @${identity.handle} is on the standard X tier.`
               : 'No X Premium account is currently detected.'}{' '}
             X Articles and the 25,000-character long-form limit are only unlocked for X Premium accounts.
-            Sign in to an X Premium account on x.com with the LeadHub extension to use X Articles.
+            Sign in to an X Premium account on x.com with the GrowSeeker extension to use X Articles.
           </p>
           <div className="mt-4 flex items-center gap-3">
             <Link
@@ -231,7 +233,22 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div
+      data-writing-focus={focused}
+      className={cn('mx-auto space-y-4', focused ? 'max-w-3xl' : 'max-w-4xl')}
+    >
+      <WritingBar
+        focused={focused}
+        onFocusChange={setFocused}
+        locked={locked}
+        saving={saving}
+        body={bodyHtml}
+        save={() =>
+          void persist('draft').then((saved) => {
+            if (saved) toast.success('Article draft saved.');
+          })
+        }
+      />
       <input
         ref={fileRef}
         type="file"
@@ -240,8 +257,14 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
         onChange={(e) => void handleCoverUpload(e.target.files)}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-        <div className="flex items-center gap-3">
+      <div
+        className={
+          focused
+            ? 'hidden'
+            : 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3'
+        }
+      >
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/dashboard/x-content/articles"
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
@@ -328,6 +351,7 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
                 await deleteXPost(article.id);
                 router.push('/dashboard/x-content/articles');
               }}
+              aria-label="Delete article"
               className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
             >
               <IconTrash size={15} />
@@ -336,8 +360,8 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
         </div>
       </div>
 
-      {showSchedulePicker && !locked ? (
-        <div className="flex items-center justify-end gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5">
+      {showSchedulePicker && !focused && !locked ? (
+        <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5">
           <span className="text-xs font-medium text-slate-700">Schedule for:</span>
           <input
             type="datetime-local"
@@ -361,9 +385,14 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
         </div>
       ) : null}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
+      <div
+        className={cn(
+          'space-y-6 rounded-2xl bg-white p-4 sm:p-8',
+          !focused && 'border border-slate-200 shadow-sm',
+        )}
+      >
         {/* Cover Image */}
-        <div>
+        <div hidden={focused}>
           {cover ? (
             <div className="relative overflow-hidden rounded-xl border border-slate-200">
               <img src={xMediaSrc(cover)} alt={cover.name} className="max-h-72 w-full object-cover" />
@@ -396,8 +425,9 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={X_MEDIA_RULES.maxArticleTitleChars}
-          placeholder="Article headline…"
-          className="w-full border-0 text-2xl font-bold text-slate-900 placeholder:text-slate-300 focus:outline-none"
+          aria-label="Article title"
+          placeholder="Article title"
+          className="w-full border-0 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl placeholder:text-slate-300 focus:outline-none"
         />
 
         {/* Formatting toolbar */}
@@ -415,10 +445,8 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
               <button
                 key={b.label}
                 type="button"
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  execFormat(b.cmd, b.val);
-                }}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => execFormat(b.cmd, b.val)}
                 className="rounded px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-100"
               >
                 {b.label}
@@ -430,10 +458,14 @@ export function XArticleEditor({ articleId }: { articleId?: string }) {
         {/* Rich HTML Editor */}
         <div
           ref={editorRef}
+          role="textbox"
+          aria-multiline="true"
+          aria-label="Article body"
+          aria-readonly={locked}
           contentEditable={!locked}
           suppressContentEditableWarning
           onInput={(e) => setBodyHtml(e.currentTarget.innerHTML)}
-          className="prose prose-slate min-h-[360px] max-w-none text-sm leading-relaxed focus:outline-none"
+          className="min-h-[52vh] text-[17px] leading-8 text-slate-800 outline-none [overflow-wrap:anywhere] [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-4 [&_h3]:text-xl [&_h3]:font-semibold [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_blockquote]:border-l-4 [&_blockquote]:border-blue-300 [&_blockquote]:pl-4 empty:before:pointer-events-none empty:before:text-slate-400 empty:before:content-['Start_writing…']"
         />
       </div>
     </div>

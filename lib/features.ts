@@ -41,7 +41,7 @@ export const RECIPE_ENGINE_V2 = process.env.NEXT_PUBLIC_RECIPE_ENGINE_V2 !== 'fa
 
 /**
  * Settings → Browser Extension (token create / connect).
- * Always on for internal LeadHub use — connecting the extension is required to
+ * Always on for internal GrowSeeker use — connecting the extension is required to
  * test LinkedIn queue handoff. Full legacy capture/outreach cards on that page
  * still require EXTENSION_SETTINGS_UI.
  */

@@ -231,7 +231,7 @@ export function XPostEditor({ postId }: { postId?: string }) {
       setShowSchedulePicker(false);
       toast.success(
         when === 'now'
-          ? 'Queued for immediate publish via LeadHub extension.'
+          ? 'Queued for immediate publish via GrowSeeker extension.'
           : `Scheduled for ${new Date(scheduled.scheduledFor!).toLocaleString()}.`,
       );
       router.push('/dashboard/x-content?tab=posts');
@@ -502,7 +502,7 @@ export function XPostEditor({ postId }: { postId?: string }) {
               <span
                 title={
                   isPremium
-                    ? 'Detected X Premium account via LeadHub extension — 25,000 character limit active.'
+                    ? 'Detected X Premium account via GrowSeeker extension — 25,000 character limit active.'
                     : 'Standard X account detected — 280 character limit active. Connect an X Premium account to unlock 25,000 chars and X Articles.'
                 }
                 className={cn(
@@ -924,7 +924,7 @@ export function XPostEditor({ postId }: { postId?: string }) {
             ) : null}
           </div>
           <p className="text-[11px] text-slate-500">
-            Published via LeadHub Chrome Extension (Priority 1: X Internal GraphQL API → Priority 2: DOM fallback on your pinned X tab).
+            Published via GrowSeeker Chrome Extension (Priority 1: X Internal GraphQL API → Priority 2: DOM fallback on your pinned X tab).
           </p>
         </div>
       </div>

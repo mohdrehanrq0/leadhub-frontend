@@ -1,11 +1,13 @@
+import { publicMetadata } from '../../lib/seo';
 import Link from 'next/link';
 import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB } from '../../lib/legal';
 
-export const metadata = {
-  title: 'Cookie Policy',
-  description: 'Cookies, session storage, extension storage, and tracking technologies on LeadHub.',
-};
+export const metadata = publicMetadata(
+  '/cookies',
+  'Cookie Policy',
+  'Cookies, session storage, extension storage, and tracking technologies on GrowSeeker.',
+);
 
 export default function CookiesPage() {
   return (
@@ -13,7 +15,7 @@ export default function CookiesPage() {
       <LegalSection title="1. Operator">
         <p>{LEGAL_OPERATOR_BLURB}</p>
         <p>
-          This Cookie Policy explains how LeadHub uses cookies and similar technologies. It should
+          This Cookie Policy explains how GrowSeeker uses cookies and similar technologies. It should
           be read with the{' '}
           <Link href="/privacy" className="font-medium text-slate-900 underline">
             Privacy Policy
@@ -26,7 +28,7 @@ export default function CookiesPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <strong>Authentication and session cookies / tokens:</strong> to keep you signed in and
-            protect account sessions on the LeadHub web app and API.
+            protect account sessions on the GrowSeeker web app and API.
           </li>
           <li>
             <strong>Security and preference storage:</strong> local browser storage for UI
@@ -40,7 +42,7 @@ export default function CookiesPage() {
             <strong>Chrome extension storage:</strong> the extension uses{' '}
             <code className="text-xs">chrome.storage</code> (and related browser APIs) to store
             connection state and operational data. LinkedIn/X session cookies stay in the browser
-            for those sites and are not uploaded to LeadHub as credentials.
+            for those sites and are not uploaded to GrowSeeker as credentials.
           </li>
           <li>
             <strong>Guest Tools anti-abuse fingerprinting:</strong> public Tools may use browser
@@ -52,7 +54,7 @@ export default function CookiesPage() {
 
       <LegalSection title="3. Analytics and advertising">
         <p>
-          LeadHub does not currently load Google Analytics, PostHog, Mixpanel, Segment, or similar
+          GrowSeeker does not currently load Google Analytics, PostHog, Mixpanel, Segment, or similar
           marketing analytics SDKs on the website or extension. If that changes, this policy will be
           updated.
         </p>
@@ -62,17 +64,17 @@ export default function CookiesPage() {
         <p>
           Payment checkouts (Razorpay / Cryptomus) and linked third-party sites may set their own
           cookies under their policies. LinkedIn and X set cookies when you use those platforms;
-          LeadHub does not control them.
+          GrowSeeker does not control them.
         </p>
       </LegalSection>
 
       <LegalSection title="5. Managing preferences">
         <p>
           You can clear cookies and site data in your browser settings, and remove or disable the
-          LeadHub extension. Blocking essential auth cookies will prevent login. For privacy
+          GrowSeeker extension. Blocking essential auth cookies will prevent login. For privacy
           requests, contact{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:privacy@leadhub.io">
-            privacy@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:privacy@growseeker.com">
+            privacy@growseeker.com
           </a>
           .
         </p>

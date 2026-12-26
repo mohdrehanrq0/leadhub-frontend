@@ -472,7 +472,7 @@ const PERSONALIZATION_SOURCES: Array<{ id: PersonalizationSource; label: string 
   { id: 'role_context', label: 'Prospect Role & Seniority Context' },
 ];
 
-export const OUTREACH_TEMPLATES: OutreachTemplate[] = [
+const OUTREACH_TEMPLATES: OutreachTemplate[] = [
   // --- 1. OUTBOUND HUNTER ---
   {
     id: 'outbound_direct_ask',

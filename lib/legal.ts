@@ -4,7 +4,7 @@ export const LEGAL_POLICY_VERSION = '2026-12-25';
 export const LEGAL_LAST_UPDATED = '25 December 2026';
 
 export const LEGAL_OPERATOR_BLURB =
-  'LeadHub is a software product independently owned and operated by Mohd Rehan Qureshi, an individual based in India. LeadHub is not currently operated through a separately incorporated company or limited liability partnership. References to "LeadHub", "we", "us" or "our" in these documents refer to the product and its individual operator.';
+  'GrowSeeker is a software product independently owned and operated by Mohd Rehan Qureshi, an individual based in India. GrowSeeker is not currently operated through a separately incorporated company or limited liability partnership. References to "GrowSeeker", "we", "us" or "our" in these documents refer to the product and its individual operator.';
 
 export const LEGAL_NAV = [
   { href: '/privacy', label: 'Privacy' },

@@ -1,5 +1,5 @@
 /**
- * Currency helpers for LeadHub billing — INR for India, USD for international.
+ * Currency helpers for GrowSeeker billing — INR for India, USD for international.
  */
 
 export type DisplayCurrency = 'INR' | 'USD';

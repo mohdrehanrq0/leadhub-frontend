@@ -1,5 +1,5 @@
 /**
- * Why LeadHub believes each thing it claims.
+ * Why GrowSeeker believes each thing it claims.
  *
  * The `enrichment_facts` table records, per fact, the url it came from, the
  * sentence it was read from, how fresh it is, whether it conflicted with

@@ -172,7 +172,7 @@ export default function ProspectListDetailPage() {
       const stamp = new Date().toISOString().slice(0, 10);
       await downloadExportBlob(
         res,
-        `leadhub-prospects-${stamp}.${format === 'xlsx' ? 'xlsx' : 'csv'}`,
+        `growseeker-prospects-${stamp}.${format === 'xlsx' ? 'xlsx' : 'csv'}`,
       );
       toast.success(`Exported ${leadIds.length.toLocaleString()} prospect(s) as ${format.toUpperCase()}.`);
     } catch (err) {

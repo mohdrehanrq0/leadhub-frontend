@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { WritingBar } from '@/components/content/WritingBar';
 import { useRouter } from 'next/navigation';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -151,7 +152,9 @@ function htmlToApproxMarkdown(html: string): string {
     }
   };
 
-  return walk(div).replace(/\n{3,}/g, '\n\n').trim();
+  return walk(div)
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 export function ArticleEditor({ articleId }: Props) {
@@ -162,6 +165,7 @@ export function ArticleEditor({ articleId }: Props) {
   const [article, setArticle] = useState<ContentPost | null>(null);
   const [identity, setIdentity] = useState<LinkedInIdentity | null>(null);
   const [title, setTitle] = useState('');
+  const [focused, setFocused] = useState(false);
   const [bodyHtml, setBodyHtml] = useState('');
   const [markdownDraft, setMarkdownDraft] = useState('');
   const [editorMode, setEditorMode] = useState<'richtext' | 'markdown'>('richtext');
@@ -213,8 +217,11 @@ export function ArticleEditor({ articleId }: Props) {
     content: bodyHtml,
     editorProps: {
       attributes: {
+        role: 'textbox',
+        'aria-label': 'Article body',
+        'aria-multiline': 'true',
         class:
-          'min-h-[380px] focus:outline-none text-[16px] leading-7 text-slate-800',
+          'min-h-[52vh] focus:outline-none text-[17px] leading-8 [overflow-wrap:anywhere] text-slate-800',
       },
       handlePaste(view, event) {
         if (locked) return false;
@@ -387,12 +394,27 @@ export function ArticleEditor({ articleId }: Props) {
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [article?.id, articleId, commentary, cover, resolveLatestHtml, router, seoDescription, seoTitle, stage, tagsRaw, title],
+    [
+      article?.id,
+      articleId,
+      commentary,
+      cover,
+      resolveLatestHtml,
+      router,
+      seoDescription,
+      seoTitle,
+      stage,
+      tagsRaw,
+      title,
+    ],
   );
 
   const handleScheduleOrPublish = async (mode: 'now' | 'schedule') => {
     const latestHtml = resolveLatestHtml();
-    const plain = latestHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const plain = latestHtml
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!title.trim()) {
       toast.error('Please add an article title before publishing.');
       return;
@@ -426,7 +448,7 @@ export function ArticleEditor({ articleId }: Props) {
       setArticle(updated);
       toast.success(
         mode === 'now'
-          ? 'Article queued for immediate publish via the LeadHub extension.'
+          ? 'Article queued for immediate publish via the GrowSeeker extension.'
           : 'Article scheduled.',
       );
     } catch (err) {
@@ -488,10 +510,28 @@ export function ArticleEditor({ articleId }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 animate-fade-in">
+    <div
+      data-writing-focus={focused}
+      className={cn('mx-auto space-y-4', focused ? 'max-w-3xl' : 'max-w-7xl')}
+    >
+      <WritingBar
+        body={editorMode === 'markdown' ? markdownDraft : bodyHtml}
+        markdown={editorMode === 'markdown'}
+        focused={focused}
+        onFocusChange={setFocused}
+        locked={locked}
+        saving={saving}
+        save={() => void persistArticle()}
+      />
       {/* Top header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-3">
+      <div
+        className={
+          focused
+            ? 'hidden'
+            : 'flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm'
+        }
+      >
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/dashboard/content/articles"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
@@ -501,7 +541,7 @@ export function ArticleEditor({ articleId }: Props) {
           <span className="text-slate-300">/</span>
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-slate-800">{displayName}</span>
-            <span className="text-xs text-slate-400">Individual article</span>
+            <span className="text-xs text-slate-400">LinkedIn article</span>
           </div>
           {article ? (
             <span
@@ -512,14 +552,9 @@ export function ArticleEditor({ articleId }: Props) {
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {article?.linkedinPostUrl ? (
-            <a
-              href={article.linkedinPostUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={btnOutline}
-            >
+            <a href={article.linkedinPostUrl} target="_blank" rel="noreferrer" className={btnOutline}>
               View on LinkedIn <IconExternalLink size={15} />
             </a>
           ) : null}
@@ -555,9 +590,14 @@ export function ArticleEditor({ articleId }: Props) {
         </div>
       ) : null}
 
-      <div className={cn('grid gap-5', publishOpen ? 'lg:grid-cols-[1fr_340px]' : 'grid-cols-1')}>
+      <div
+        className={cn(
+          'grid gap-5',
+          publishOpen && !focused ? 'xl:grid-cols-[minmax(0,1fr)_320px]' : 'grid-cols-1',
+        )}
+      >
         {/* Main LinkedIn-style Article Canvas */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           {/* Formatting Toolbar matching LinkedIn Article Editor */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/70 px-4 py-2.5">
             <div className="flex flex-wrap items-center gap-1">
@@ -720,9 +760,9 @@ export function ArticleEditor({ articleId }: Props) {
             </div>
           </div>
 
-          <div className="mx-auto max-w-3xl space-y-6 px-6 py-8">
+          <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-7 sm:py-8">
             {/* Cover Image / Video Upload Zone */}
-            <div>
+            <div hidden={focused}>
               <input
                 ref={coverInputRef}
                 type="file"
@@ -770,13 +810,11 @@ export function ArticleEditor({ articleId }: Props) {
                   ) : null}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-300 bg-[#f3f2ef] px-6 py-12 text-center">
+                <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center">
                   <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white text-slate-400 shadow-sm">
                     <IconPhoto size={26} />
                   </div>
-                  <p className="text-sm text-slate-600">
-                    Add a cover image or video to your article.
-                  </p>
+                  <p className="text-sm text-slate-600">Add a cover image or video to your article.</p>
                   {!locked ? (
                     <button
                       type="button"
@@ -801,8 +839,9 @@ export function ArticleEditor({ articleId }: Props) {
                   setTitle(e.target.value);
                   setDirty(true);
                 }}
-                placeholder="Title"
-                className="w-full border-0 bg-transparent text-3xl font-bold tracking-tight text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:opacity-75"
+                aria-label="Article title"
+                placeholder="Article title"
+                className="w-full border-0 bg-transparent text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl placeholder:text-slate-400 focus:outline-none disabled:opacity-75"
               />
             </div>
 
@@ -826,6 +865,8 @@ export function ArticleEditor({ articleId }: Props) {
             ) : (
               <div className="space-y-2">
                 <textarea
+                  aria-label="Markdown body"
+                  readOnly={locked}
                   value={markdownDraft}
                   onChange={(e) => {
                     setMarkdownDraft(e.target.value);
@@ -836,11 +877,7 @@ export function ArticleEditor({ articleId }: Props) {
                   className="w-full rounded-lg border border-slate-200 bg-slate-50 p-4 font-mono text-sm leading-6 text-slate-800 focus:border-brand-main focus:bg-white focus:outline-none"
                 />
                 <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => switchMode('richtext')}
-                    className={btnOutline}
-                  >
+                  <button type="button" onClick={() => switchMode('richtext')} className={btnOutline}>
                     Convert Markdown to Rich Text
                   </button>
                 </div>
@@ -850,7 +887,7 @@ export function ArticleEditor({ articleId }: Props) {
         </div>
 
         {/* Right Publish, Schedule & SEO Settings Sidebar */}
-        {publishOpen ? (
+        {publishOpen && !focused ? (
           <aside className="space-y-4">
             {/* Publish / Schedule Card */}
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
@@ -900,9 +937,7 @@ export function ArticleEditor({ articleId }: Props) {
                       onClick={() => setWhenMode('now')}
                       className={cn(
                         'rounded-md py-1.5 font-medium',
-                        whenMode === 'now'
-                          ? 'bg-white text-slate-900 shadow-sm'
-                          : 'text-slate-600',
+                        whenMode === 'now' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600',
                       )}
                     >
                       Publish now
@@ -912,9 +947,7 @@ export function ArticleEditor({ articleId }: Props) {
                       onClick={() => setWhenMode('schedule')}
                       className={cn(
                         'rounded-md py-1.5 font-medium',
-                        whenMode === 'schedule'
-                          ? 'bg-white text-slate-900 shadow-sm'
-                          : 'text-slate-600',
+                        whenMode === 'schedule' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600',
                       )}
                     >
                       Schedule

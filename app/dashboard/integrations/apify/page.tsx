@@ -25,15 +25,15 @@ const STEPS = [
   },
   {
     title: 'Optional: microworlds actor',
-    body: 'When you enable “Apify · microworlds” in Lead Search, LeadHub calls microworlds/leads-finder with verified-email filters. Same Apify API token covers both actors.',
+    body: 'When you enable “Apify · microworlds” in Lead Search, GrowSeeker calls microworlds/leads-finder with verified-email filters. Same Apify API token covers both actors.',
     href: 'https://apify.com/microworlds/leads-finder',
     linkLabel: 'View microworlds actor',
   },
   {
-    title: 'Paste & test in LeadHub',
-    body: 'In LeadHub open Settings → API Keys, choose provider Apify, paste the token, save, then click Test until the key shows as valid.',
+    title: 'Paste & test in GrowSeeker',
+    body: 'In GrowSeeker open Settings → API Keys, choose provider Apify, paste the token, save, then click Test until the key shows as valid.',
     href: '/dashboard/settings/api-keys?provider=apify',
-    linkLabel: 'Open LeadHub API Keys',
+    linkLabel: 'Open GrowSeeker API Keys',
     internal: true,
   },
   {
@@ -51,7 +51,7 @@ export default function ApifyIntegrationGuidePage() {
       <PageHeader
         eyebrow="Integrations"
         title="Connect Apify"
-        description="Lead Search needs a valid Apify API key on your workspace. Follow these steps to create a token, save it in LeadHub, and start fetching leads."
+        description="Lead Search needs a valid Apify API key on your workspace. Follow these steps to create a token, save it in GrowSeeker, and start fetching leads."
       />
 
       <ol className="space-y-4">

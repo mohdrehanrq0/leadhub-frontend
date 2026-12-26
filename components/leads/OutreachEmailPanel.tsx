@@ -443,7 +443,7 @@ export function OutreachEmailPanel({
         toast.success('Sending on LinkedIn. This page will confirm when the message or connection request goes through.');
         setWatchLinkedIn(true);
       } else {
-        toast.error('Reload the LeadHub extension, then click Send on LinkedIn again.');
+        toast.error('Reload the GrowSeeker extension, then click Send on LinkedIn again.');
       }
       await loadRuns();
       await loadLinkedInQueue();

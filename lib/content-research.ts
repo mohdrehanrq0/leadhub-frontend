@@ -93,6 +93,7 @@ export type StudioProfileDetail = {
   };
   posts: Array<{
     id: string;
+    semanticAnalysis?: PostInsights | null;
     providerPostId?: string | null;
     sourceUrl: string | null;
     publishedAt: string | null;
@@ -159,12 +160,16 @@ export async function getStudioReadiness() {
 }
 
 export async function saveStudioSelfMarkdown(markdown: string) {
-  const { data } = await api.put('/api/content-research/studio/self-markdown', { markdown });
+  const { data } = await api.put('/api/content-research/studio/self-markdown', {
+    markdown,
+  });
   return data.data as ResearchProject;
 }
 
 export async function getStudioProfileDetail(profileId: string) {
-  const { data } = await api.get(`/api/content-research/studio/profiles/${profileId}`);
+  const { data } = await api.get(
+    `/api/content-research/studio/profiles/${profileId}`,
+  );
   return data.data as StudioProfileDetail;
 }
 
@@ -181,30 +186,41 @@ export async function downloadStudioContentPack(filenameHint?: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filenameHint || 'leadhub-content-pack.zip';
+  a.download = filenameHint || 'growseeker-content-pack.zip';
   a.click();
   URL.revokeObjectURL(url);
 }
 
 /** Import workspace company/products into About you once (skips if markdown already set). */
 export async function importWorkspaceProfileIntoStudio() {
-  const { data } = await api.post('/api/content-research/studio/import-workspace-profile');
+  const { data } = await api.post(
+    '/api/content-research/studio/import-workspace-profile',
+  );
   return data.data as { imported: boolean; selfMarkdown: string };
 }
 
 export async function attestExtensionSync(id: string) {
-  const { data } = await api.post(`/api/content-research/research-projects/${id}/attest-extension-sync`);
+  const { data } = await api.post(
+    `/api/content-research/research-projects/${id}/attest-extension-sync`,
+  );
   return data.data as ResearchProject;
 }
 
-export async function pasteProfile(projectId: string, body: { profileUrl: string; displayName?: string }) {
+export async function pasteProfile(
+  projectId: string,
+  body: { profileUrl: string; displayName?: string },
+) {
   const { data } = await api.post(
     `/api/content-research/research-projects/${projectId}/profiles/paste`,
     body,
   );
   return data.data as {
     profile: ReferenceProfile;
-    sync: { id: string; status: string; referenceProfileId?: string | null } | null;
+    sync: {
+      id: string;
+      status: string;
+      referenceProfileId?: string | null;
+    } | null;
     syncError?: string | null;
   };
 }
@@ -234,7 +250,9 @@ export type ResearchSyncRun = {
 };
 
 export async function listStudioSyncRuns(projectId: string) {
-  const { data } = await api.get(`/api/content-research/research-projects/${projectId}/sync-runs`);
+  const { data } = await api.get(
+    `/api/content-research/research-projects/${projectId}/sync-runs`,
+  );
   return (data.data || []) as ResearchSyncRun[];
 }
 
@@ -250,14 +268,20 @@ export async function updateEngagementFilters(
   projectId: string,
   body: { minLikes: number; minComments: number },
 ) {
-  const { data } = await api.patch(`/api/content-research/research-projects/${projectId}`, body);
+  const { data } = await api.patch(
+    `/api/content-research/research-projects/${projectId}`,
+    body,
+  );
   return data.data as ResearchProject & { pruned?: { deleted: number } };
 }
 
 export async function refreshResearch(projectId: string, force = false) {
-  const { data } = await api.post(`/api/content-research/research-projects/${projectId}/refresh`, {
-    force,
-  });
+  const { data } = await api.post(
+    `/api/content-research/research-projects/${projectId}/refresh`,
+    {
+      force,
+    },
+  );
   return data.data;
 }
 
@@ -268,7 +292,9 @@ export async function listResearchProjects() {
 }
 
 export async function getResearchProject(id: string) {
-  const { data } = await api.get(`/api/content-research/research-projects/${id}`);
+  const { data } = await api.get(
+    `/api/content-research/research-projects/${id}`,
+  );
   return data.data as ResearchProject;
 }
 
@@ -276,10 +302,58 @@ export type ContentProject = {
   id: string;
   name: string;
   slug: string;
-  researchLinks?: Array<{ research: ResearchProject; link: { relevanceWeight: number } }>;
+  researchLinks?: Array<{
+    research: ResearchProject;
+    link: { relevanceWeight: number };
+  }>;
 };
 
 export async function getContentProject(id: string) {
-  const { data } = await api.get(`/api/content-research/content-projects/${id}`);
+  const { data } = await api.get(
+    `/api/content-research/content-projects/${id}`,
+  );
   return data.data as ContentProject;
+}
+
+export type Interpretation = {
+  value: string;
+  confidence: string;
+  start: number;
+  end: number;
+};
+export type PostInsights = {
+  topic: string;
+  summary: string;
+  format: string;
+  hook: string;
+  structure: string;
+  cta: string;
+  audienceValue: string | null;
+  confidence: string;
+  partial: boolean;
+  intent: Interpretation | null;
+  motivation: Interpretation | null;
+  audience: Interpretation | null;
+  painPoints: Interpretation[];
+};
+export async function analyzeStudioPost(id: string): Promise<PostInsights> {
+  return (
+    await api.post('/api/content-research/studio/posts/' + id + '/insights', {
+      analyze: true,
+    })
+  ).data.data;
+}
+export async function previewStudioPost(
+  id: string,
+  platform: 'linkedin' | 'x',
+  angle: string,
+  additionalIds: string[] = [],
+): Promise<{body:string;prompt:string}> {
+  return (
+    await api.post('/api/content-research/studio/posts/' + id + '/insights', {
+      platform,
+      angle,
+      additionalIds,
+    })
+  ).data.data;
 }

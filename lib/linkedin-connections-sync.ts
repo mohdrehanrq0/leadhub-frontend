@@ -1,5 +1,5 @@
 /**
- * Ask the LeadHub Chrome extension to sync LinkedIn 1st-degree connections.
+ * Ask the GrowSeeker Chrome extension to sync LinkedIn 1st-degree connections.
  */
 
 export type ConnectionsSyncKickResult = {
@@ -59,7 +59,7 @@ export function requestLinkedInConnectionsSync(opts?: {
         finish({
           ok: false,
           message:
-            'LeadHub extension did not respond. Load the unpacked extension and keep this tab on the LeadHub app origin.',
+            'GrowSeeker extension did not respond. Load the unpacked extension and keep this tab on the GrowSeeker app origin.',
         }),
       timeoutMs,
     );
@@ -154,7 +154,7 @@ export function requestLinkedInContactInfoSync(opts?: {
         finish({
           ok: false,
           message:
-            'LeadHub extension did not respond. Reload the unpacked extension and refresh this page.',
+            'GrowSeeker extension did not respond. Reload the unpacked extension and refresh this page.',
         }),
       timeoutMs,
     );

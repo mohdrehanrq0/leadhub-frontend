@@ -55,7 +55,7 @@ function LoginForm() {
     try {
       const res = await login(email, password);
       if (!res.emailVerified) {
-        toast.warning('Please verify your email before accessing LeadHub.');
+        toast.warning('Please verify your email before accessing GrowSeeker.');
         return;
       }
       toast.success('Welcome back!');
@@ -80,7 +80,7 @@ function LoginForm() {
   return (
     <AuthSplitLayout
       panelTitle="Welcome back!"
-      panelSubtitle="Sign in to LeadHub to continue discovering and enriching high-quality leads."
+      panelSubtitle="Sign in to GrowSeeker to continue discovering and enriching high-quality leads."
       title="Sign In"
       subtitle="Access your account"
     >

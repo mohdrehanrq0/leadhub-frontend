@@ -101,8 +101,8 @@ function XContentPageInner() {
     <div className="mx-auto max-w-6xl space-y-5 animate-fade-in">
       <PageHeader
         eyebrow="X (Twitter)"
-        title="X Posts & Threads"
-        description="Draft, schedule, and publish X posts, multi-tweet threads, quote posts, and auto first replies via the LeadHub extension."
+        title="X posts & threads"
+        description="Schedule posts, threads, quotes and first replies."
         actions={headerActions}
       />
 

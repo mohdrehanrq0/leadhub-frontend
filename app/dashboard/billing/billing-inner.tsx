@@ -3,22 +3,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import {
-  IconCheck,
-  IconLoader2,
-  IconReceipt,
-  IconSparkles,
-} from '@tabler/icons-react';
+import { IconCheck, IconLoader2, IconReceipt, IconSparkles } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import api from '../../../lib/api';
 import { BYOK_UI_ENABLED } from '../../../lib/features';
 import { useAuth } from '../../../context/AuthContext';
 import { PageHeader } from '../../../components/layout/PageHeader';
-import { detectIsIndiaUser } from '../../../lib/currency';
-import {
-  CreditCheckoutModal,
-  type CreditPack,
-} from '../../../components/billing/CreditCheckoutModal';
+import { detectIsIndiaUser, formatPackPrice } from '../../../lib/currency';
+import { CreditCheckoutModal, type CreditPack } from '../../../components/billing/CreditCheckoutModal';
 
 type PlanInfo = {
   plan: 'free' | 'pro';
@@ -60,7 +52,14 @@ function errorMessage(err: unknown, fallback: string) {
 
 export default function BillingPage() {
   const { activeWorkspaceId } = useAuth();
+  if (!activeWorkspaceId)
+    return <p className="p-6 text-sm text-slate-600">Select a workspace to view billing.</p>;
+  return <WorkspaceBilling key={activeWorkspaceId} />;
+}
+
+function WorkspaceBilling() {
   const searchParams = useSearchParams();
+  const [historyError, setHistoryError] = useState(false);
   const isIndia = detectIsIndiaUser();
 
   const [plan, setPlan] = useState<PlanInfo | null>(null);
@@ -70,23 +69,21 @@ export default function BillingPage() {
   const [pollingCrypto, setPollingCrypto] = useState(false);
 
   const load = useCallback(async () => {
-    if (!activeWorkspaceId) return;
     try {
       setLoading(true);
       const [planRes, payRes] = await Promise.all([
         api.get('/api/billing/plan'),
-        api
-          .get('/api/credits/payments', { params: { limit: 20 } })
-          .catch(() => ({ data: { data: [] } })),
+        api.get('/api/credits/payments', { params: { limit: 20 } }).catch(() => null),
       ]);
       setPlan(planRes.data.data);
-      setPayments(payRes.data.data ?? []);
+      setHistoryError(!payRes);
+      setPayments(payRes?.data.data ?? []);
     } catch (err) {
       toast.error(errorMessage(err, 'Failed to load billing.'));
     } finally {
       setLoading(false);
     }
-  }, [activeWorkspaceId]);
+  }, []);
 
   useEffect(() => {
     void load();
@@ -141,7 +138,19 @@ export default function BillingPage() {
     return <div className="h-40 max-w-4xl skeleton" />;
   }
 
-  const proPack = plan?.proPack;
+  if (!plan)
+    return (
+      <section className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6">
+        <h1 className="text-lg font-semibold">Billing could not load</h1>
+        <button type="button" className="mt-3 font-medium text-blue-700" onClick={() => void load()}>
+          Try again
+        </button>
+      </section>
+    );
+  const proPack = plan.proPack?.isActive ? plan.proPack : null;
+  const price = proPack
+    ? formatPackPrice(proPack.priceInrPaise, proPack.priceUsdCents, isIndia ? 'INR' : 'USD')
+    : null;
   const checkoutAsPack: CreditPack | null = proPack
     ? {
         id: proPack.id,
@@ -157,11 +166,19 @@ export default function BillingPage() {
     : null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 animate-fade-in text-text">
+    <div className="mx-auto max-w-5xl space-y-5 text-slate-900">
       <PageHeader
-        eyebrow="Billing"
-        title="Plan"
-        description="Free includes core capture. Pro unlocks search import, reactions, event attendees, withdraw invites, and more."
+        eyebrow="Workspace"
+        title="Billing"
+        description="Manage your plan and review recent payments."
+        actions={
+          <Link
+            className="text-sm font-semibold text-blue-700 hover:underline"
+            href="/dashboard/settings/profile"
+          >
+            Account settings →
+          </Link>
+        }
       />
 
       {pollingCrypto && (
@@ -171,115 +188,141 @@ export default function BillingPage() {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-text-200">
-              Current plan
-            </p>
-            <h2 className="mt-1 text-2xl font-bold text-text-100">
-              {plan?.isPro ? 'LeadHub Pro' : 'Free'}
-            </h2>
-            {plan?.isPro && plan.proUntil ? (
-              <p className="mt-1 text-sm text-text-200">
-                Renews / active until {new Date(plan.proUntil).toLocaleDateString()}
-              </p>
-            ) : (
-              <p className="mt-1 text-sm text-text-200">
-                Limited capture tools. Upgrade for full LinkedIn prospecting.
-              </p>
-            )}
-          </div>
-          {plan?.isPro ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
-              <IconCheck size={14} /> Active
-            </span>
-          ) : (
-            <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600">
-              Free
-            </span>
-          )}
-        </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
-            <p className="text-sm font-semibold text-text-100">Free</p>
-            <ul className="mt-2 space-y-1 text-xs text-text-200">
-              <li>Profile save &amp; commenters import</li>
-              <li>Extension Status &amp; workspace connect</li>
-              <li>Company / groups page detection</li>
-            </ul>
-          </div>
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-            <p className="text-sm font-semibold text-text-100">Pro — $4.99 / ₹449 / month</p>
-            <ul className="mt-2 space-y-1 text-xs text-text-200">
-              <li>Likes / reactions import</li>
-              <li>People search import + CSV</li>
-              <li>Event attendees + CSV</li>
-              <li>Withdraw sent invites</li>
-            </ul>
-          </div>
-        </div>
-
-        {checkoutAsPack && (
-          <button
-            type="button"
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white hover:opacity-90 sm:w-auto"
-            onClick={() => {
-              if (!isIndia) {
-                toast.message('Pro checkout is available via Razorpay (INR). Switch to an India locale or contact support.');
-              }
-              setCheckoutPack(checkoutAsPack);
-            }}
-          >
-            <IconSparkles size={16} />
-            {plan?.isPro ? 'Extend Pro — $4.99 / ₹449' : 'Upgrade to Pro — $4.99 / ₹449'}
-          </button>
-        )}
-        {!checkoutAsPack && (
-          <p className="mt-4 text-sm text-amber-700">
-            Pro product is not seeded yet. Run <code className="font-mono text-xs">pnpm db:seed:credits</code> on the backend.
+      <section className="grid items-center gap-6 rounded-3xl bg-gradient-to-br from-[#0d1935] via-[#16377a] to-blue-600 p-6 text-white sm:grid-cols-[1fr_auto] sm:p-8">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-widest text-blue-200">Current plan</p>
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight">
+            {plan.isPro ? 'GrowSeeker Pro' : 'GrowSeeker Free'}
+          </h2>
+          <p className="mt-2 text-sm text-blue-100">
+            {plan.isPro
+              ? plan.proUntil
+                ? 'Active until ' +
+                  new Date(plan.proUntil).toLocaleDateString(undefined, {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })
+                : 'Pro access is active'
+              : 'Save profiles and import people who comment on posts.'}
           </p>
+        </div>
+        {checkoutAsPack ? (
+          <div className="rounded-2xl border border-white/20 bg-white/10 p-4">
+            <p className="text-sm text-blue-100">
+              <strong className="mr-1 text-2xl font-semibold text-white">{price}</strong> for{' '}
+              {plan.periodDays} days
+            </p>
+            <button
+              type="button"
+              disabled={loading || pollingCrypto}
+              onClick={() => setCheckoutPack(checkoutAsPack)}
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-60"
+            >
+              <IconSparkles size={17} />
+              {plan.isPro ? 'Extend Pro' : 'Upgrade to Pro'}
+            </button>
+            <p className="mt-2 text-center text-xs text-blue-100">Prepaid · No automatic renewal</p>
+          </div>
+        ) : (
+          <Link className="text-sm underline" href="/contact">
+            Checkout unavailable · Contact support
+          </Link>
         )}
-        <p className="mt-4 text-xs text-text-200">
-          Payments are live via Razorpay (INR) and Cryptomus (intl). See the{' '}
-          <a href="/refund-policy" className="font-medium text-primary underline">
-            Refund &amp; Cancellation Policy
-          </a>
-          .
-        </p>
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-text-100">
-          <IconReceipt size={16} /> Payment history
-        </h2>
-        {payments.length === 0 ? (
-          <p className="text-sm text-text-200">No purchases yet.</p>
-        ) : (
-          <ul className="max-h-72 space-y-2 overflow-y-auto text-sm">
-            {payments.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-start justify-between gap-3 border-b border-border/60 py-2 last:border-0"
-              >
-                <div>
-                  <p className="font-medium text-text-100">
-                    {p.description || 'Payment'}
-                  </p>
-                  <p className="text-[11px] text-text-200">
-                    {p.paymentProvider} · {p.status} ·{' '}
-                    {new Date(p.paidAt || p.createdAt).toLocaleString()}
-                  </p>
-                </div>
-                <span className="font-bold text-text-100">
-                  {p.currency === 'INR'
-                    ? `₹${(p.amount / 100).toLocaleString('en-IN')}`
-                    : `$${(p.amount / 100).toFixed(2)}`}
-                </span>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="font-semibold">{plan.isPro ? 'Included with Pro' : 'What Pro adds'}</h2>
+          <ul className="mt-4 space-y-3 text-sm text-slate-600">
+            {[
+              'Import people who reacted to a post',
+              'Import People Search results and event attendees',
+              'Export results to CSV',
+              'Withdraw pending invitations',
+            ].map((label) => (
+              <li key={label} className="flex items-start gap-2">
+                <IconCheck size={17} className="mt-0.5 shrink-0 text-emerald-600" />
+                {label}
               </li>
             ))}
           </ul>
+        </section>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="font-semibold">Payments and renewals</h2>
+          <p className="mt-3 text-sm leading-6 text-slate-600">
+            Each purchase adds {plan.periodDays} days of Pro access. To stop, skip the next purchase.
+          </p>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            {isIndia
+              ? 'Pay in INR with Razorpay or choose Cryptomus for a USD quote.'
+              : 'Pay with Cryptomus. Your checkout total is shown in USD.'}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm font-medium text-blue-700">
+            <Link href="/refund-policy">Refund policy ↗</Link>
+            <Link href="/contact">Billing support ↗</Link>
+          </div>
+        </section>
+      </div>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <IconReceipt size={19} className="text-blue-600" />
+            Payment history
+          </h2>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void load()}
+            className="text-sm font-medium text-blue-700 hover:underline"
+          >
+            {loading ? 'Refreshing…' : 'Refresh'}
+          </button>
+        </div>
+        {historyError ? (
+          <p role="alert" className="text-sm text-amber-800">
+            Payment history couldn’t load. Refresh to try again.
+          </p>
+        ) : payments.length === 0 ? (
+          <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">
+            No payments yet. Future purchases will appear here.
+          </p>
+        ) : (
+          <>
+            <p className="text-xs text-slate-500">Up to 20 recent payments</p>
+            <ul className="mt-2 divide-y divide-slate-100">
+              {payments.map((payment) => (
+                <li key={payment.id} className="flex flex-wrap items-center gap-3 py-4 text-sm">
+                  <div className="min-w-36 flex-1 break-words">
+                    <p className="font-medium">{payment.description || 'Payment'}</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {payment.paymentProvider} ·{' '}
+                      {new Date(payment.paidAt || payment.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <span
+                    className={
+                      'rounded-full px-2 py-1 text-xs font-medium capitalize ' +
+                      (payment.status === 'succeeded'
+                        ? 'bg-emerald-50 text-emerald-800'
+                        : payment.status === 'failed'
+                          ? 'bg-rose-50 text-rose-700'
+                          : 'bg-slate-100 text-slate-700')
+                    }
+                  >
+                    {payment.status}
+                  </span>
+                  <strong className="min-w-20 text-right font-semibold tabular-nums">
+                    {(payment.amount / 100).toLocaleString(undefined, {
+                      style: 'currency',
+                      currency: payment.currency,
+                    })}
+                  </strong>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
 
@@ -293,6 +336,7 @@ export default function BillingPage() {
       )}
 
       <CreditCheckoutModal
+        periodDays={plan.periodDays}
         pack={checkoutPack}
         open={Boolean(checkoutPack)}
         onClose={() => setCheckoutPack(null)}

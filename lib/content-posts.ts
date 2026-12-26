@@ -43,7 +43,7 @@ export function contentMediaSrc(item: ContentPostMedia): string {
 
 /**
  * Keep in sync with leadhub-backend content-media-rules + leadhub-mcp media-rules.
- * LinkedIn organic attachments LeadHub accepts for content posts.
+ * LinkedIn organic attachments GrowSeeker accepts for content posts.
  */
 export const CONTENT_MEDIA_RULES = {
   maxImages: 4,
@@ -64,7 +64,7 @@ export const CONTENT_MEDIA_RULES = {
 } as const;
 
 export const CONTENT_MEDIA_RULES_TEXT = [
-  'LeadHub LinkedIn media rules:',
+  'GrowSeeker LinkedIn media rules:',
   '• Images: JPEG, PNG, GIF — max 4 MB each, up to 4 images',
   '• PDF: max 4 MB, one PDF alone (no images/video)',
   '• Video: MP4, MOV, WebM — max 50 MB, one video alone',

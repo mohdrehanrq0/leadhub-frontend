@@ -1,3 +1,4 @@
+import { site } from '../lib/seo';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
@@ -11,13 +12,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: 'LeadHub — AI GTM Platform',
-    template: '%s | LeadHub',
-  },
-  description:
-    'LeadHub is an AI-powered B2B lead intelligence platform. Discover, enrich, verify and organize high-quality leads with AI-assisted search and persistent company memory.',
-  keywords: ['B2B leads', 'lead generation', 'AI sales', 'GTM platform', 'lead intelligence'],
+  metadataBase: new URL(site),
+  applicationName: 'GrowSeeker',
+  title: { default: 'GrowSeeker', template: '%s | GrowSeeker' },
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

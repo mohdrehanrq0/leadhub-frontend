@@ -12,7 +12,7 @@ export function LegalShell({ title, children }: { title: string; children: React
           <LeadHubBrandLockup size={36} />
         </Link>
         <Link href="/" className="text-sm font-medium text-blue-700">
-          ← Back to LeadHub
+          ← Back to GrowSeeker
         </Link>
       </header>
       <main className="mx-auto grid max-w-6xl gap-6 px-5 pb-14 pt-4 lg:grid-cols-[215px_minmax(0,1fr)]">
@@ -45,7 +45,7 @@ export function LegalShell({ title, children }: { title: string; children: React
         <article className="min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           <div className="bg-gradient-to-br from-[#0b1c44] to-blue-700 p-6 text-white sm:p-11">
             <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-blue-200">
-              LeadHub / {contact ? 'Support' : 'Policies'}
+              GrowSeeker / {contact ? 'Support' : 'Policies'}
             </p>
             <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
             {!contact && (
@@ -60,7 +60,7 @@ export function LegalShell({ title, children }: { title: string; children: React
             {children}
           </div>
           <footer className="flex flex-wrap justify-between gap-3 border-t border-slate-200 p-6 text-sm font-semibold text-blue-700 sm:px-11">
-            <Link href="/contact">Contact LeadHub</Link>
+            <Link href="/contact">Contact GrowSeeker</Link>
             <a href="#top">Back to top ↑</a>
           </footer>
         </article>

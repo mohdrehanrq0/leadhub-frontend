@@ -1,11 +1,13 @@
+import { publicMetadata } from '../../lib/seo';
 import Link from 'next/link';
 import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
 import { LEGAL_OPERATOR_BLURB, PRO_MONTHLY_INR, PRO_MONTHLY_USD } from '../../lib/legal';
 
-export const metadata = {
-  title: 'Terms of Service',
-  description: 'LeadHub terms of service: accounts, credits, Pro plan, liability, and use.',
-};
+export const metadata = publicMetadata(
+  '/terms',
+  'Terms of Service',
+  'GrowSeeker terms of service: accounts, credits, Pro plan, liability, and use.',
+);
 
 export default function TermsPage() {
   return (
@@ -13,7 +15,7 @@ export default function TermsPage() {
       <LegalSection title="1. Agreement and operator">
         <p>{LEGAL_OPERATOR_BLURB}</p>
         <p>
-          By creating an account or using LeadHub you agree to these Terms, the{' '}
+          By creating an account or using GrowSeeker you agree to these Terms, the{' '}
           <Link href="/acceptable-use" className="font-medium text-slate-900 underline">
             Acceptable Use Policy
           </Link>
@@ -21,7 +23,7 @@ export default function TermsPage() {
           <Link href="/privacy" className="font-medium text-slate-900 underline">
             Privacy Policy
           </Link>
-          . If you use LeadHub on behalf of an organization, you represent that you have authority
+          . If you use GrowSeeker on behalf of an organization, you represent that you have authority
           to bind that organization.
         </p>
       </LegalSection>
@@ -36,7 +38,7 @@ export default function TermsPage() {
 
       <LegalSection title="3. Individual and workspace accounts">
         <p>
-          LeadHub organizes product data in workspaces. Workspace owners and admins control member
+          GrowSeeker organizes product data in workspaces. Workspace owners and admins control member
           access. You must only invite people authorized to access the workspace&apos;s prospect and
           content data.
         </p>
@@ -44,7 +46,7 @@ export default function TermsPage() {
 
       <LegalSection title="4. Service description">
         <p>
-          LeadHub helps you organize LinkedIn contacts, run invitation and message sequences,
+          GrowSeeker helps you organize LinkedIn contacts, run invitation and message sequences,
           research creators, and prepare or schedule LinkedIn and X content. Configured actions,
           including comment-triggered messages, can run through your signed-in browser without a
           separate confirmation for each action. Review the recipients, conditions, text and
@@ -53,14 +55,14 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="5. Free credits, paid credits, and LeadHub Pro">
+      <LegalSection title="5. Free credits, paid credits, and GrowSeeker Pro">
         <p>
           New accounts may receive promotional free credits subject to anti-abuse limits and expiry
           shown in-product. Recipe and tool usage may consume credits according to the active price
           list.
         </p>
         <p>
-          <strong>LeadHub Pro</strong> is a paid plan billed at{' '}
+          <strong>GrowSeeker Pro</strong> is a paid plan billed at{' '}
           <strong>
             {PRO_MONTHLY_USD} USD / {PRO_MONTHLY_INR} INR
           </strong>{' '}
@@ -80,7 +82,7 @@ export default function TermsPage() {
 
       <LegalSection title="6. Third-party integrations">
         <p>
-          LeadHub integrates with providers such as Apify, Gemini, OpenAI, TinyFish, Reoon, payment
+          GrowSeeker integrates with providers such as Apify, Gemini, OpenAI, TinyFish, Reoon, payment
           processors, and email delivery. Availability depends on those services. LinkedIn and X
           features require your own authenticated sessions via the browser extension where
           applicable.
@@ -104,15 +106,15 @@ export default function TermsPage() {
           platform permission. Only use features permitted by the relevant platform.
         </p>
         <p>
-          LeadHub is not affiliated with LinkedIn or X. You remain responsible for complying with
-          those platforms&apos; terms and for any account restrictions they impose. LeadHub does not
+          GrowSeeker is not affiliated with LinkedIn or X. You remain responsible for complying with
+          those platforms&apos; terms and for any account restrictions they impose. GrowSeeker does not
           guarantee uninterrupted publishing or that your account will never face limitations.
         </p>
       </LegalSection>
 
       <LegalSection title="9. Your content and ownership">
         <p>
-          You retain ownership of content you upload or create in LeadHub. You grant LeadHub a
+          You retain ownership of content you upload or create in GrowSeeker. You grant GrowSeeker a
           limited license to host, process, and display that content solely to provide the service.
           You represent that you have the rights and lawful basis to submit prospect and content
           data.
@@ -121,7 +123,7 @@ export default function TermsPage() {
 
       <LegalSection title="10. Acceptable use">
         <p>
-          You must not use LeadHub for spam, harassment, unlawful collection or use of personal
+          You must not use GrowSeeker for spam, harassment, unlawful collection or use of personal
           data, unauthorized access, or other prohibited conduct described in the{' '}
           <Link href="/acceptable-use" className="font-medium text-slate-900 underline">
             Acceptable Use Policy
@@ -134,8 +136,8 @@ export default function TermsPage() {
         <p>
           We may suspend or terminate access for violations of these Terms, non-payment, abuse, or
           legal risk. You may stop using the service and request account closure via{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:privacy@leadhub.io">
-            privacy@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:privacy@growseeker.com">
+            privacy@growseeker.com
           </a>{' '}
           or in-product privacy requests. Unused balances are handled under the Refund Policy and
           applicable law.
@@ -152,17 +154,17 @@ export default function TermsPage() {
 
       <LegalSection title="13. Intellectual property">
         <p>
-          LeadHub software, branding, and documentation remain the property of the individual
-          operator (and licensors). These Terms do not transfer ownership of LeadHub IP to you.
+          GrowSeeker software, branding, and documentation remain the property of the individual
+          operator (and licensors). These Terms do not transfer ownership of GrowSeeker IP to you.
         </p>
       </LegalSection>
 
       <LegalSection title="14. Limitation of liability">
         <p>
-          To the maximum extent permitted by applicable law, LeadHub and its operator are not liable
+          To the maximum extent permitted by applicable law, GrowSeeker and its operator are not liable
           for indirect, incidental, special, consequential, or punitive damages, or for loss of
           profits, data, or business opportunities. Aggregate liability for claims relating to the
-          service is limited to the amounts you paid to LeadHub for the service in the three months
+          service is limited to the amounts you paid to GrowSeeker for the service in the three months
           preceding the claim. Some jurisdictions do not allow certain limitations; those
           limitations apply only to the extent permitted.
         </p>
@@ -171,7 +173,7 @@ export default function TermsPage() {
       <LegalSection title="15. Indemnification">
         <p>
           To the extent enforceable under applicable law, you will indemnify and hold harmless
-          LeadHub and its operator from claims arising out of your content, prospecting activities,
+          GrowSeeker and its operator from claims arising out of your content, prospecting activities,
           violation of these Terms or third-party rights, or misuse of the service.
         </p>
       </LegalSection>
@@ -181,8 +183,8 @@ export default function TermsPage() {
           These Terms are governed by the laws of India. Courts in India shall have jurisdiction,
           subject to mandatory consumer protections that may apply to you. Parties should first
           attempt good-faith resolution via{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:legal@leadhub.io">
-            legal@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:legal@growseeker.com">
+            legal@growseeker.com
           </a>
           .
         </p>
@@ -191,8 +193,8 @@ export default function TermsPage() {
       <LegalSection title="17. Contact">
         <p>
           Legal:{' '}
-          <a className="font-medium text-slate-900 underline" href="mailto:legal@leadhub.io">
-            legal@leadhub.io
+          <a className="font-medium text-slate-900 underline" href="mailto:legal@growseeker.com">
+            legal@growseeker.com
           </a>
           . See also{' '}
           <Link href="/contact" className="font-medium text-slate-900 underline">

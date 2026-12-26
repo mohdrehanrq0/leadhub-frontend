@@ -47,7 +47,7 @@ function McpAuthorizeForm() {
         const firstWorkspaceId = res.data.data.workspaces[0]?.id ?? '';
         setWorkspaceId(firstWorkspaceId);
         if (!firstWorkspaceId) {
-          setError('Your LeadHub account is not ready yet. Finish signup, then try connecting again.');
+          setError('Your GrowSeeker account is not ready yet. Finish signup, then try connecting again.');
         }
       } catch (err: unknown) {
         if (cancelled) return;
@@ -87,9 +87,9 @@ function McpAuthorizeForm() {
   return (
     <AuthSplitLayout
       panelTitle="Connect your AI assistant"
-      panelSubtitle="Let Claude or Cursor draft, schedule, and manage your LinkedIn posts and articles in LeadHub."
-      title={`Allow ${clientName} to use LeadHub?`}
-      subtitle="You stay in control. You can disconnect at any time from LeadHub settings."
+      panelSubtitle="Let Claude or Cursor draft, schedule, and manage your LinkedIn posts and articles in GrowSeeker."
+      title={`Allow ${clientName} to use GrowSeeker?`}
+      subtitle="You stay in control. You can disconnect at any time from GrowSeeker settings."
     >
       {busy && !error ? (
         <div className="flex justify-center py-10">

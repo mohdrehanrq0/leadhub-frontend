@@ -128,7 +128,7 @@ const SAMPLE_VALUES: Record<string, string> = {
   '{{painPoint2}}': 'onboarding velocity',
   '{{senderName}}': 'Jordan',
   '{{senderTitle}}': 'Account Executive',
-  '{{senderCompany}}': 'LeadHub',
+  '{{senderCompany}}': 'GrowSeeker',
   '{{AI: personalized observation}}': 'Saw Acme Corp just closed a $24M Series B — congrats. With 8 new engineering roles open, it looks like you\'re doubling down on the product.',
   '{{AI: business implication}}': 'Most engineering leaders at this stage tell us the bottleneck shifts from finding candidates to ramping them without slowing the existing team.',
   '{{AI: value proposition}}': 'We helped a similar SaaS team cut ramp time by 40% post-raise without adding headcount to their enablement team.',

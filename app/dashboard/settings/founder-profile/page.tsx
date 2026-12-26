@@ -308,7 +308,7 @@ export default function FounderProfilePage() {
             <SettingsField
               label="Founder Full Name *"
               htmlFor="founderName"
-              hint="Shown as the email sender (e.g., Alex Vance from LeadHub)."
+              hint="Shown as the email sender (e.g., Alex Vance from GrowSeeker)."
             >
               <div className="relative">
                 <IconUser className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -335,7 +335,7 @@ export default function FounderProfilePage() {
                   type="email"
                   value={data.founderEmail || ''}
                   onChange={(e) => handleFieldChange('founderEmail', e.target.value)}
-                  placeholder="alex@leadhub.com"
+                  placeholder="alex@growseeker.com"
                   className={`${settingsInputClass} pl-9`}
                 />
               </div>

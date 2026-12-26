@@ -697,7 +697,7 @@ function ApifyModal({
         <div className="flex items-center justify-between border-b border-slate-200 p-5">
           <div>
             <p className="text-[11px] font-black uppercase tracking-[0.18em] text-violet-700">Apify field mapping</p>
-            <h2 className="mt-1 text-2xl font-black text-slate-950">Review how Apify fields map to LeadHub</h2>
+            <h2 className="mt-1 text-2xl font-black text-slate-950">Review how Apify fields map to GrowSeeker</h2>
           </div>
           <button onClick={onClose} className="rounded-full border border-slate-200 p-2 text-slate-500 hover:bg-slate-50">
             <IconX size={18} />

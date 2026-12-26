@@ -1,5 +1,7 @@
 'use client';
 
+import { Discovery } from '@/components/content-research/Discovery';
+import { CreatorPatterns, SelectionDraft } from '@/components/content-research/CreatorPatterns';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { btnPrimary } from '@/components/ui/styles';
@@ -36,7 +38,7 @@ import {
 } from '@/lib/research-scan-mode';
 import { normalizeLinkedInMediaUrl } from '@/lib/linkedin-media-url';
 
-type TabId = 'profiles' | 'about';
+type TabId = 'profiles' | 'about' | 'patterns' | 'discovery';
 type PostPageSize = 5 | 10 | 20;
 
 type StudioPost = StudioProfileDetail['posts'][number];
@@ -67,10 +69,7 @@ function csvEscape(value: unknown): string {
   return s;
 }
 
-function exportPostsCsv(
-  posts: StudioPost[],
-  meta: { profileName: string; profileUrl?: string | null },
-) {
+function exportPostsCsv(posts: StudioPost[], meta: { profileName: string; profileUrl?: string | null }) {
   const header = [
     'id',
     'publishedAt',
@@ -171,10 +170,7 @@ function platformChrome(platform: string | null | undefined) {
   };
 }
 
-function latestSyncForProfile(
-  runs: ResearchSyncRun[],
-  profileId: string,
-): ResearchSyncRun | null {
+function latestSyncForProfile(runs: ResearchSyncRun[], profileId: string): ResearchSyncRun | null {
   return runs.find((r) => r.referenceProfileId === profileId) || null;
 }
 
@@ -266,7 +262,11 @@ function isJunkName(s: string | null | undefined): boolean {
   const t = (s || '').trim();
   if (!t || t.length < 2) return true;
   if (!/\s/.test(t) && t.length > 14) return true;
-  if (/^(feed post|all activity|posts|recent activity|linkedin|activity|profile|linkedin profile)$/i.test(t))
+  if (
+    /^(feed post|all activity|posts|recent activity|linkedin|activity|profile|linkedin profile)$/i.test(
+      t,
+    )
+  )
     return true;
   // Provisional all-lowercase slug-derived names
   if (/^[a-z0-9]+(?:\s+[a-z0-9]+)+$/.test(t) && t === t.toLowerCase()) return true;
@@ -302,9 +302,7 @@ function looksLikePostBody(s: string | null | undefined): boolean {
 function titleFromSlug(url: string | null | undefined): string | null {
   if (!url) return null;
   const slug =
-    url.match(/linkedin\.com\/in\/([^/?#]+)/i)?.[1] ||
-    url.match(/x\.com\/([^/?#]+)/i)?.[1] ||
-    null;
+    url.match(/linkedin\.com\/in\/([^/?#]+)/i)?.[1] || url.match(/x\.com\/([^/?#]+)/i)?.[1] || null;
   if (!slug) return null;
   const decoded = decodeURIComponent(slug).replace(/_/g, '-');
   if (!decoded.includes('-')) return null;
@@ -367,13 +365,9 @@ function personFields(raw: Record<string, unknown> | undefined) {
     str('followingText') || (connectionCount ? `${connectionCount} connections` : null);
   // Reject post-body / essay leakage into compact header fields.
   const location =
-    locationRaw && !looksLikePostBody(locationRaw) && locationRaw.length <= 120
-      ? locationRaw
-      : null;
+    locationRaw && !looksLikePostBody(locationRaw) && locationRaw.length <= 120 ? locationRaw : null;
   const followersText =
-    followersRaw && !looksLikePostBody(followersRaw) && followersRaw.length <= 80
-      ? followersRaw
-      : null;
+    followersRaw && !looksLikePostBody(followersRaw) && followersRaw.length <= 80 ? followersRaw : null;
   const connectionsText =
     connectionsRaw && !looksLikePostBody(connectionsRaw) && connectionsRaw.length <= 80
       ? connectionsRaw
@@ -425,13 +419,13 @@ function personFields(raw: Record<string, unknown> | undefined) {
     skills,
     hasAny: Boolean(
       displayName ||
-        headline ||
-        location ||
-        about ||
-        avatarUrl ||
-        experience.length ||
-        education.length ||
-        skills.length,
+      headline ||
+      location ||
+      about ||
+      avatarUrl ||
+      experience.length ||
+      education.length ||
+      skills.length,
     ),
   };
 }
@@ -444,13 +438,7 @@ function fieldStr(row: Record<string, unknown>, ...keys: string[]) {
   return null;
 }
 
-function ProfileSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+function ProfileSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-b border-zinc-100 pb-6">
       <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-400">
@@ -478,8 +466,7 @@ function profileIdentity(
     titleFromSlug(profile?.profileUrl),
   ];
   const name =
-    nameCandidates.find((s) => s && !isJunkName(s) && !looksLikePostBody(s))?.trim() ||
-    'Profile';
+    nameCandidates.find((s) => s && !isJunkName(s) && !looksLikePostBody(s))?.trim() || 'Profile';
 
   let headline = person.headline;
   if (!headline || headline === name || looksLikePersonName(headline) || looksLikePostBody(headline)) {
@@ -532,6 +519,10 @@ export default function ResearchStudioPage() {
   // Per-profile post list: pagination, engagement/date filters, selection
   const [postPageSize, setPostPageSize] = useState<PostPageSize>(5);
   const [postPage, setPostPage] = useState(0);
+  const [creatorQuery, setCreatorQuery] = useState('');
+  const [network, setNetwork] = useState('all');
+  const [postQuery, setPostQuery] = useState('');
+  const [rank, setRank] = useState('recent');
   const [filterDateFrom, setFilterDateFrom] = useState('');
   const [filterDateTo, setFilterDateTo] = useState('');
   const [filterMinLikes, setFilterMinLikes] = useState(0);
@@ -576,9 +567,7 @@ export default function ResearchStudioPage() {
   const profiles = useMemo(
     () =>
       (studio?.profiles || []).filter(
-        (p) =>
-          p.watchlistStatus !== 'removed' &&
-          (p.platform === 'linkedin' || p.platform === 'x'),
+        (p) => p.watchlistStatus !== 'removed' && (p.platform === 'linkedin' || p.platform === 'x'),
       ),
     [studio],
   );
@@ -639,6 +628,7 @@ export default function ResearchStudioPage() {
       return;
     }
     // Reset list controls when switching profiles
+    setPostQuery('');
     setPostPage(0);
     setSelectedPostIds(new Set());
     setFilterDateFrom('');
@@ -687,19 +677,37 @@ export default function ResearchStudioPage() {
     const posts = profileDetail?.posts || [];
     const fromMs = filterDateFrom ? Date.parse(`${filterDateFrom}T00:00:00`) : null;
     const toMs = filterDateTo ? Date.parse(`${filterDateTo}T23:59:59.999`) : null;
-    return posts.filter((p) => {
-      if (filterMinLikes > 0 && postLikes(p) < filterMinLikes) return false;
-      if (filterMinComments > 0 && postComments(p) < filterMinComments) return false;
-      if (filterMinReshares > 0 && postReshares(p) < filterMinReshares) return false;
-      if (fromMs != null || toMs != null) {
-        const published = postPublishedMs(p);
-        if (published == null) return false;
-        if (fromMs != null && Number.isFinite(fromMs) && published < fromMs) return false;
-        if (toMs != null && Number.isFinite(toMs) && published > toMs) return false;
-      }
-      return true;
-    });
+    const keyword = postQuery.trim().toLowerCase();
+    const score = (p: StudioPost) =>
+      rank === 'likes'
+        ? postLikes(p)
+        : rank === 'comments'
+          ? postComments(p)
+          : rank === 'shares'
+            ? postReshares(p)
+            : (postPublishedMs(p) ?? 0);
+    return posts
+      .filter((p) => {
+        if (
+          keyword &&
+          ![p.bodyText, p.abstractSummary].some((text) => text?.toLowerCase().includes(keyword))
+        )
+          return false;
+        if (filterMinLikes > 0 && postLikes(p) < filterMinLikes) return false;
+        if (filterMinComments > 0 && postComments(p) < filterMinComments) return false;
+        if (filterMinReshares > 0 && postReshares(p) < filterMinReshares) return false;
+        if (fromMs != null || toMs != null) {
+          const published = postPublishedMs(p);
+          if (published == null) return false;
+          if (fromMs != null && Number.isFinite(fromMs) && published < fromMs) return false;
+          if (toMs != null && Number.isFinite(toMs) && published > toMs) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => score(b) - score(a));
   }, [
+    postQuery,
+    rank,
     profileDetail?.posts,
     filterDateFrom,
     filterDateTo,
@@ -708,16 +716,41 @@ export default function ResearchStudioPage() {
     filterMinReshares,
   ]);
 
+  const creators = useMemo(
+    () =>
+      profiles
+        .map((profile) => {
+          const identity = profileIdentity(
+            {
+              ...profile,
+              personProfile: profile.personProfile || {},
+              historicalImportLimit: 200,
+            } as StudioProfileDetail['profile'],
+            personFields(profile.personProfile),
+          );
+          return {
+            profile,
+            identity,
+            count: readiness?.profiles.find((r) => r.id === profile.id)?.postCount ?? 0,
+          };
+        })
+        .filter(
+          ({ profile, identity }) =>
+            (network === 'all' || profile.platform === network) &&
+            [identity.name, identity.headline, profile.profileUrl]
+              .join(' ')
+              .toLowerCase()
+              .includes(creatorQuery.trim().toLowerCase()),
+        ),
+    [profiles, readiness, network, creatorQuery],
+  );
+
   const postPageCount = Math.max(1, Math.ceil(filteredPosts.length / postPageSize) || 1);
   const safePostPage = Math.min(postPage, postPageCount - 1);
   const pagedPosts = useMemo(() => {
     const start = safePostPage * postPageSize;
     return filteredPosts.slice(start, start + postPageSize);
   }, [filteredPosts, safePostPage, postPageSize]);
-
-  useEffect(() => {
-    if (postPage > postPageCount - 1) setPostPage(Math.max(0, postPageCount - 1));
-  }, [postPage, postPageCount]);
 
   if (!CONTENT_RESEARCH_UI) {
     return <div className="p-6 text-sm text-zinc-500">Research Studio is parked.</div>;
@@ -732,21 +765,20 @@ export default function ResearchStudioPage() {
   const identity = profileDetail
     ? profileIdentity(profileDetail.profile, person, profileDetail.posts)
     : null;
-  const currentCompany =
-    person.currentPosition
-      ? fieldStr(person.currentPosition, 'company', 'companyName')
-      : fieldStr(person.experience[0] || {}, 'company', 'companyName');
+  const currentCompany = person.currentPosition
+    ? fieldStr(person.currentPosition, 'company', 'companyName')
+    : fieldStr(person.experience[0] || {}, 'company', 'companyName');
   const school = fieldStr(person.education[0] || {}, 'school', 'name');
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[1400px] flex-col">
       <header className="flex flex-wrap items-start justify-between gap-4 pb-5">
         <div className="flex flex-col gap-0.5">
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 sm:text-[20px] sm:leading-7">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
             Research Studio
           </h1>
           <p className="text-[13px] leading-5 text-zinc-500">
-            Watchlist → filtered research → one Content Pack for Claude/ChatGPT + live MCP.
+            Track creators, filter their posts and export a Content Pack for Claude or ChatGPT.
           </p>
           {readiness?.syncStatus ? (
             <p
@@ -766,7 +798,7 @@ export default function ResearchStudioPage() {
           ) : null}
           <p className="mt-0.5 max-w-xl text-[11px] leading-4 text-zinc-400">
             {readiness?.syncPromise ||
-              'Refreshes daily when your LeadHub extension is connected. Optional TinyFish cloud backfill is separate.'}
+              'Refreshes daily when your GrowSeeker extension is connected. Optional TinyFish cloud backfill is separate.'}
           </p>
         </div>
         <button
@@ -847,10 +879,12 @@ export default function ResearchStudioPage() {
         ) : null}
       </div>
 
-      <nav aria-label="Workspace sections" className="flex items-center gap-6 border-b border-zinc-200">
+      <nav aria-label="Workspace sections" className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-zinc-200">
         {(
           [
             ['profiles', 'Profiles'],
+            ['patterns', 'Patterns'],
+            ['discovery', 'Opportunities'],
             ['about', 'About you'],
           ] as const
         ).map(([id, label]) => (
@@ -870,10 +904,16 @@ export default function ResearchStudioPage() {
         ))}
       </nav>
 
-      {tab === 'profiles' ? (
+      {tab === 'discovery' ? <Discovery /> : tab === 'patterns' ? <CreatorPatterns /> : tab === 'profiles' ? (
         <div className="flex min-w-0 flex-1 flex-col items-stretch gap-6 pt-6 lg:flex-row lg:items-start lg:gap-8">
           {/* Left rail — Stitch asymmetric master-detail */}
-          <aside className="flex w-full shrink-0 flex-col gap-5 rounded-lg border border-zinc-200/80 bg-white p-4 lg:sticky lg:top-0 lg:w-[280px] lg:self-start">
+          <aside className="flex w-full shrink-0 flex-col gap-5 rounded-lg border border-zinc-200/80 bg-white p-4 lg:w-[300px] lg:self-start shadow-sm">
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">
+              Creator watchlist{' '}
+              <span className="ml-1 rounded-full bg-blue-50 px-2 py-1 text-xs text-blue-700">
+                {profiles.length}
+              </span>
+            </h2>
             <form
               className="flex items-center overflow-hidden rounded-md border border-zinc-200 bg-white transition-all focus-within:border-brand-main focus-within:ring-2 focus-within:ring-brand-main/15"
               onSubmit={async (e) => {
@@ -886,6 +926,8 @@ export default function ResearchStudioPage() {
                   const profile = pasted.profile;
                   setQueuingScrapeId(profile.id);
                   setProfileUrl('');
+                  setCreatorQuery('');
+                  setNetwork('all');
 
                   // Guarantee scrape starts — retry enqueue if paste didn't queue one.
                   let sync = pasted.sync;
@@ -947,9 +989,7 @@ export default function ResearchStudioPage() {
               <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                 Engagement filter
               </p>
-              <p className="text-[12px] leading-4 text-zinc-500">
-                Drop posts below both thresholds
-              </p>
+              <p className="text-[12px] leading-4 text-zinc-500">Drop posts below both thresholds</p>
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="flex flex-col gap-1">
                   <span className="text-[11px] font-medium text-zinc-500">Min likes</span>
@@ -960,10 +1000,7 @@ export default function ResearchStudioPage() {
                     value={minLikes}
                     onChange={(e) =>
                       setMinLikes(
-                        Math.max(
-                          MIN_LIKES_FLOOR,
-                          Math.floor(Number(e.target.value) || MIN_LIKES_FLOOR),
-                        ),
+                        Math.max(MIN_LIKES_FLOOR, Math.floor(Number(e.target.value) || MIN_LIKES_FLOOR)),
                       )
                     }
                   />
@@ -1014,12 +1051,10 @@ export default function ResearchStudioPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                Scan mode
-              </p>
+              <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Scan mode</p>
               <p className="text-[12px] leading-4 text-zinc-500">
-                Silent keeps your current tab. Assisted may briefly focus LinkedIn/X if the
-                background scan cannot hydrate.
+                Silent keeps your current tab. Assisted may briefly focus LinkedIn/X if the background
+                scan cannot hydrate.
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {(['silent', 'assisted'] as const).map((mode) => (
@@ -1045,7 +1080,7 @@ export default function ResearchStudioPage() {
                             : 'Silent scan on — current tab stays put',
                         );
                       } catch {
-                        toast.error('Could not save scan mode. Reload the LeadHub extension.');
+                        toast.error('Could not save scan mode. Reload the GrowSeeker extension.');
                       } finally {
                         setSavingScanMode(false);
                       }
@@ -1057,28 +1092,42 @@ export default function ResearchStudioPage() {
               </div>
             </div>
 
-            <div className="flex max-h-[min(70vh,640px)] flex-col divide-y divide-zinc-200/60 overflow-y-auto">
-              {profiles.length === 0 ? (
-                <p className="px-3.5 py-8 text-center text-[13px] text-zinc-500">
-                  Paste a profile URL to start.
+            <div className="space-y-3 border-t border-slate-100 pt-4">
+              <input
+                type="search"
+                aria-label="Search saved creators"
+                value={creatorQuery}
+                onChange={(e) => setCreatorQuery(e.target.value)}
+                placeholder="Search by name, role or URL"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm focus:outline-blue-500"
+              />
+              <div className="flex gap-1 rounded-xl bg-slate-100 p-1">
+                {['all', 'linkedin', 'x'].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setNetwork(n)}
+                    aria-pressed={network === n}
+                    className={cn(
+                      'flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold',
+                      network === n ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600',
+                    )}
+                  >
+                    {n === 'all' ? 'All' : n === 'linkedin' ? 'LinkedIn' : 'X'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="max-h-[min(55vh,580px)] space-y-2 overflow-y-auto">
+              {creators.length === 0 ? (
+                <p className="p-4 text-sm text-slate-500">
+                  {profiles.length
+                    ? 'No creators match this search.'
+                    : 'Add a LinkedIn or X profile URL to start your watchlist.'}
                 </p>
               ) : (
-                profiles.map((p) => {
-                  const count = readiness?.profiles.find((r) => r.id === p.id)?.postCount ?? 0;
+                creators.map(({ profile: p, identity: railId, count }) => {
                   const selected = selectedProfileId === p.id;
-                  const railPerson = personFields(p.personProfile);
-                  // Rail labels must stay stable — never pass selected profileDetail.posts
-                  // here. That was swapping names when a row became selected (author.name
-                  // from posts overrode displayName / handle).
-                  const railId = profileIdentity(
-                    {
-                      ...p,
-                      personProfile: p.personProfile || {},
-                      sourceStatus: p.sourceStatus,
-                      historicalImportLimit: 200,
-                    } as StudioProfileDetail['profile'],
-                    railPerson,
-                  );
                   const railName = railId.name;
                   const railSync = latestSyncForProfile(syncRuns, p.id);
                   const railBusy = isScrapeBusy({
@@ -1097,9 +1146,10 @@ export default function ResearchStudioPage() {
                     <button
                       key={p.id}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setSelectedProfileId(p.id)}
                       className={cn(
-                        'flex w-full items-center gap-3 border-l-[3px] px-3.5 py-3 text-left transition-colors',
+                        'flex w-full items-center gap-3 rounded-xl border border-slate-200 border-l-[3px] px-3 py-3 text-left transition-colors',
                         selected ? chrome.railSelected : chrome.railIdle,
                       )}
                     >
@@ -1142,7 +1192,9 @@ export default function ResearchStudioPage() {
                                 : '',
                             )}
                           >
-                            {railBusy || isAttentionStatus(p.sourceStatus) || isAttentionStatus(railSync?.status)
+                            {railBusy ||
+                            isAttentionStatus(p.sourceStatus) ||
+                            isAttentionStatus(railSync?.status)
                               ? railScrape
                               : `${count} posts`}
                           </span>
@@ -1156,7 +1208,7 @@ export default function ResearchStudioPage() {
           </aside>
 
           {/* Main pane */}
-          <section className="flex min-h-[420px] min-w-0 flex-1 flex-col gap-6 rounded-lg border border-zinc-200/80 bg-white p-5 sm:p-6">
+          <section className="flex min-h-[420px] min-w-0 flex-1 flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
             {detailLoading ? (
               <p className="text-sm text-zinc-500">Loading profile…</p>
             ) : !selectedProfileId || !profileDetail || !identity ? (
@@ -1261,9 +1313,7 @@ export default function ResearchStudioPage() {
                       className="rounded-md border border-red-200 bg-white px-3.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
                       onClick={async () => {
                         const label =
-                          identity.name ||
-                          profileDetail.profile.displayName ||
-                          'this profile';
+                          identity.name || profileDetail.profile.displayName || 'this profile';
                         if (
                           !window.confirm(
                             `Delete “${label}” and all scraped posts for it? This cannot be undone.`,
@@ -1305,22 +1355,16 @@ export default function ResearchStudioPage() {
                         <h2 className="text-xl font-semibold leading-7 tracking-tight text-zinc-900">
                           {identity.name}
                         </h2>
-                        {(identity.profileUrl || profileDetail.profile.profileUrl) ? (
+                        {identity.profileUrl || profileDetail.profile.profileUrl ? (
                           <a
                             href={identity.profileUrl || profileDetail.profile.profileUrl || '#'}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-main hover:underline"
-                            title={
-                              identity.profileUrl ||
-                              profileDetail.profile.profileUrl ||
-                              undefined
-                            }
+                            title={identity.profileUrl || profileDetail.profile.profileUrl || undefined}
                           >
                             <span className="max-w-[16rem] truncate sm:max-w-[22rem]">
-                              {shortProfileUrl(
-                                identity.profileUrl || profileDetail.profile.profileUrl,
-                              )}
+                              {shortProfileUrl(identity.profileUrl || profileDetail.profile.profileUrl)}
                             </span>
                             <span aria-hidden className="shrink-0 text-zinc-400">
                               ↗
@@ -1340,7 +1384,7 @@ export default function ResearchStudioPage() {
                         {[person.followersText, person.connectionsText].filter(Boolean).join(' · ') ||
                           null}
                       </p>
-                      {(currentCompany || school) ? (
+                      {currentCompany || school ? (
                         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-medium text-zinc-800">
                           {currentCompany ? <span>{currentCompany}</span> : null}
                           {school ? <span>{school}</span> : null}
@@ -1360,7 +1404,7 @@ export default function ResearchStudioPage() {
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                       <h3 className="text-xs font-medium uppercase tracking-wider text-zinc-500">
-                        Scraped Posts
+                        Research posts
                       </h3>
                       <p className="mt-0.5 text-[12px] text-zinc-500">
                         Showing {pagedPosts.length} of {filteredPosts.length}
@@ -1390,9 +1434,7 @@ export default function ResearchStudioPage() {
                         type="button"
                         className="rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
                         disabled={filteredPosts.length === 0}
-                        onClick={() =>
-                          setSelectedPostIds(new Set(filteredPosts.map((p) => p.id)))
-                        }
+                        onClick={() => setSelectedPostIds(new Set(filteredPosts.map((p) => p.id)))}
                       >
                         Select all
                       </button>
@@ -1418,8 +1460,7 @@ export default function ResearchStudioPage() {
                           try {
                             exportPostsCsv(selected, {
                               profileName: identity.name,
-                              profileUrl:
-                                identity.profileUrl || profileDetail.profile.profileUrl,
+                              profileUrl: identity.profileUrl || profileDetail.profile.profileUrl,
                             });
                             toast.success(
                               `Exported ${selected.length} post${selected.length === 1 ? '' : 's'}`,
@@ -1434,7 +1475,60 @@ export default function ResearchStudioPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5 rounded-lg border border-zinc-200 bg-white p-3 sm:grid-cols-3 lg:grid-cols-6">
+                  {selectedPostIds.size > 0 && (
+                    <SelectionDraft
+                      posts={profileDetail.posts.filter(p => selectedPostIds.has(p.id))}
+                      onAnalysis={(id, semanticAnalysis) => setProfileDetail(prev => prev && ({
+                        ...prev, posts: prev.posts.map(p => p.id === id ? {...p, semanticAnalysis} : p),
+                      }))}
+                    />
+                  )}
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      ['Matching posts', filteredPosts.length],
+                      ['Likes', filteredPosts.reduce((sum, p) => sum + postLikes(p), 0)],
+                      ['Comments', filteredPosts.reduce((sum, p) => sum + postComments(p), 0)],
+                      ['Reshares', filteredPosts.reduce((sum, p) => sum + postReshares(p), 0)],
+                    ].map(([label, value]) => (
+                      <div
+                        key={label}
+                        className="rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3"
+                      >
+                        <p className="text-xs font-medium text-slate-600">{label}</p>
+                        <p className="mt-1 text-xl font-semibold tracking-tight text-slate-950">
+                          {value.toLocaleString()}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      type="search"
+                      aria-label="Search creator posts"
+                      value={postQuery}
+                      onChange={(e) => {
+                        setPostQuery(e.target.value);
+                        setPostPage(0);
+                      }}
+                      placeholder="Search this creator’s posts"
+                      className="h-10 min-w-40 flex-1 rounded-xl border border-slate-200 px-3 text-sm focus:outline-blue-500"
+                    />
+                    <select
+                      aria-label="Sort research posts"
+                      value={rank}
+                      onChange={(e) => {
+                        setRank(e.target.value);
+                        setPostPage(0);
+                      }}
+                      className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                    >
+                      <option value="recent">Newest first</option>
+                      <option value="comments">Most comments</option>
+                      <option value="likes">Most likes</option>
+                      <option value="shares">Most reshares</option>
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-3 2xl:grid-cols-6">
                     <label className="flex flex-col gap-1">
                       <span className="text-[11px] font-medium text-zinc-500">From</span>
                       <input
@@ -1503,6 +1597,7 @@ export default function ResearchStudioPage() {
                         type="button"
                         className="w-full rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
                         onClick={() => {
+                          setPostQuery('');
                           setFilterDateFrom('');
                           setFilterDateTo('');
                           setFilterMinLikes(0);
@@ -1554,9 +1649,7 @@ export default function ResearchStudioPage() {
                             </div>
                           );
                         }
-                        return (
-                          <p>No posts yet. Keep the extension signed in, or Re-scrape.</p>
-                        );
+                        return <p>No posts yet. Keep the extension signed in, or Re-scrape.</p>;
                       })()}
                     </div>
                   ) : filteredPosts.length === 0 ? (
@@ -1565,7 +1658,7 @@ export default function ResearchStudioPage() {
                     </p>
                   ) : (
                     <>
-                      <div className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white">
+                      <div className="grid items-start gap-4 2xl:grid-cols-2">
                         {pagedPosts.map((post) => (
                           <ResearchLinkedInPostCard
                             key={post.id}
@@ -1598,7 +1691,7 @@ export default function ResearchStudioPage() {
                             type="button"
                             className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
                             disabled={safePostPage <= 0}
-                            onClick={() => setPostPage((p) => Math.max(0, p - 1))}
+                            onClick={() => setPostPage(Math.max(0, safePostPage - 1))}
                           >
                             Previous
                           </button>
@@ -1606,9 +1699,7 @@ export default function ResearchStudioPage() {
                             type="button"
                             className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
                             disabled={safePostPage >= postPageCount - 1}
-                            onClick={() =>
-                              setPostPage((p) => Math.min(postPageCount - 1, p + 1))
-                            }
+                            onClick={() => setPostPage(Math.min(postPageCount - 1, safePostPage + 1))}
                           >
                             Next
                           </button>
@@ -1625,239 +1716,246 @@ export default function ResearchStudioPage() {
                       Show
                     </span>
                   </summary>
-                <div className="space-y-6 border-t border-zinc-100 px-4 pb-6 pt-2">
-                  {person.currentPosition || person.experience.length > 0 ? (
-                    <ProfileSection title="Experience">
-                      <ul className="space-y-4">
-                        {(person.currentPosition
-                          ? [person.currentPosition, ...person.experience]
-                          : person.experience
-                        )
-                          .filter((row, i, arr) => {
-                            const key = `${fieldStr(row, 'title')}|${fieldStr(row, 'company')}|${fieldStr(row, 'dateRange')}`;
-                            return arr.findIndex(
-                              (r) =>
-                                `${fieldStr(r, 'title')}|${fieldStr(r, 'company')}|${fieldStr(r, 'dateRange')}` ===
-                                key,
-                            ) === i;
-                          })
-                          .map((row, i) => (
+                  <div className="space-y-6 border-t border-zinc-100 px-4 pb-6 pt-2">
+                    {person.currentPosition || person.experience.length > 0 ? (
+                      <ProfileSection title="Experience">
+                        <ul className="space-y-4">
+                          {(person.currentPosition
+                            ? [person.currentPosition, ...person.experience]
+                            : person.experience
+                          )
+                            .filter((row, i, arr) => {
+                              const key = `${fieldStr(row, 'title')}|${fieldStr(row, 'company')}|${fieldStr(row, 'dateRange')}`;
+                              return (
+                                arr.findIndex(
+                                  (r) =>
+                                    `${fieldStr(r, 'title')}|${fieldStr(r, 'company')}|${fieldStr(r, 'dateRange')}` ===
+                                    key,
+                                ) === i
+                              );
+                            })
+                            .map((row, i) => (
+                              <li key={i} className="text-sm">
+                                <p className="font-medium text-zinc-900">
+                                  {fieldStr(row, 'title') || 'Role'}
+                                  {fieldStr(row, 'company') ? (
+                                    <span className="font-normal text-zinc-600">
+                                      {' '}
+                                      · {fieldStr(row, 'company')}
+                                    </span>
+                                  ) : null}
+                                </p>
+                                <p className="text-xs text-zinc-500">
+                                  {[
+                                    fieldStr(row, 'dateRange'),
+                                    fieldStr(row, 'location'),
+                                    fieldStr(row, 'employmentType'),
+                                    fieldStr(row, 'workplaceType'),
+                                  ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </p>
+                                {fieldStr(row, 'description') ? (
+                                  <p className="mt-1 whitespace-pre-wrap text-zinc-600 line-clamp-6">
+                                    {fieldStr(row, 'description')}
+                                  </p>
+                                ) : null}
+                              </li>
+                            ))}
+                        </ul>
+                      </ProfileSection>
+                    ) : null}
+
+                    {person.education.length > 0 ? (
+                      <ProfileSection title="Education">
+                        <ul className="space-y-3">
+                          {person.education.map((row, i) => (
                             <li key={i} className="text-sm">
                               <p className="font-medium text-zinc-900">
-                                {fieldStr(row, 'title') || 'Role'}
-                                {fieldStr(row, 'company') ? (
-                                  <span className="font-normal text-zinc-600">
-                                    {' '}
-                                    · {fieldStr(row, 'company')}
-                                  </span>
-                                ) : null}
+                                {fieldStr(row, 'school') || 'School'}
+                              </p>
+                              <p className="text-zinc-600">
+                                {[fieldStr(row, 'degree'), fieldStr(row, 'grade')]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                              {fieldStr(row, 'dateRange') ? (
+                                <p className="text-xs text-zinc-500">{fieldStr(row, 'dateRange')}</p>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </ProfileSection>
+                    ) : null}
+
+                    {person.skills.length > 0 ? (
+                      <ProfileSection title="Skills">
+                        <div className="flex flex-wrap gap-1.5">
+                          {person.skills.map((skill) => (
+                            <span
+                              key={skill}
+                              className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs text-zinc-700"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </ProfileSection>
+                    ) : null}
+
+                    {person.licenses.length > 0 ? (
+                      <ProfileSection title="Licenses & certifications">
+                        <ul className="space-y-2 text-sm">
+                          {person.licenses.map((row, i) => (
+                            <li key={i}>
+                              <p className="font-medium text-zinc-900">
+                                {fieldStr(row, 'name') || 'Certification'}
                               </p>
                               <p className="text-xs text-zinc-500">
                                 {[
-                                  fieldStr(row, 'dateRange'),
-                                  fieldStr(row, 'location'),
-                                  fieldStr(row, 'employmentType'),
-                                  fieldStr(row, 'workplaceType'),
+                                  fieldStr(row, 'issuer'),
+                                  fieldStr(row, 'issued'),
+                                  fieldStr(row, 'expires'),
                                 ]
                                   .filter(Boolean)
                                   .join(' · ')}
                               </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </ProfileSection>
+                    ) : null}
+
+                    {person.projects.length > 0 ? (
+                      <ProfileSection title="Projects">
+                        <ul className="space-y-3 text-sm">
+                          {person.projects.map((row, i) => (
+                            <li key={i}>
+                              <p className="font-medium text-zinc-900">
+                                {fieldStr(row, 'name', 'title') || 'Project'}
+                              </p>
+                              {fieldStr(row, 'dateRange') ? (
+                                <p className="text-xs text-zinc-500">{fieldStr(row, 'dateRange')}</p>
+                              ) : null}
                               {fieldStr(row, 'description') ? (
-                                <p className="mt-1 whitespace-pre-wrap text-zinc-600 line-clamp-6">
+                                <p className="mt-1 text-zinc-600 line-clamp-4">
                                   {fieldStr(row, 'description')}
                                 </p>
                               ) : null}
                             </li>
                           ))}
-                      </ul>
-                    </ProfileSection>
-                  ) : null}
+                        </ul>
+                      </ProfileSection>
+                    ) : null}
 
-                  {person.education.length > 0 ? (
-                    <ProfileSection title="Education">
-                      <ul className="space-y-3">
-                        {person.education.map((row, i) => (
-                          <li key={i} className="text-sm">
-                            <p className="font-medium text-zinc-900">
-                              {fieldStr(row, 'school') || 'School'}
-                            </p>
-                            <p className="text-zinc-600">
-                              {[fieldStr(row, 'degree'), fieldStr(row, 'grade')]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </p>
-                            {fieldStr(row, 'dateRange') ? (
-                              <p className="text-xs text-zinc-500">{fieldStr(row, 'dateRange')}</p>
-                            ) : null}
-                          </li>
-                        ))}
-                      </ul>
-                    </ProfileSection>
-                  ) : null}
-
-                  {person.skills.length > 0 ? (
-                    <ProfileSection title="Skills">
-                      <div className="flex flex-wrap gap-1.5">
-                        {person.skills.map((skill) => (
-                          <span
-                            key={skill}
-                            className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-xs text-zinc-700"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </ProfileSection>
-                  ) : null}
-
-                  {person.licenses.length > 0 ? (
-                    <ProfileSection title="Licenses & certifications">
-                      <ul className="space-y-2 text-sm">
-                        {person.licenses.map((row, i) => (
-                          <li key={i}>
-                            <p className="font-medium text-zinc-900">
-                              {fieldStr(row, 'name') || 'Certification'}
-                            </p>
-                            <p className="text-xs text-zinc-500">
-                              {[fieldStr(row, 'issuer'), fieldStr(row, 'issued'), fieldStr(row, 'expires')]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </p>
-                          </li>
-                        ))}
-                      </ul>
-                    </ProfileSection>
-                  ) : null}
-
-                  {person.projects.length > 0 ? (
-                    <ProfileSection title="Projects">
-                      <ul className="space-y-3 text-sm">
-                        {person.projects.map((row, i) => (
-                          <li key={i}>
-                            <p className="font-medium text-zinc-900">
-                              {fieldStr(row, 'name', 'title') || 'Project'}
-                            </p>
-                            {fieldStr(row, 'dateRange') ? (
-                              <p className="text-xs text-zinc-500">{fieldStr(row, 'dateRange')}</p>
-                            ) : null}
-                            {fieldStr(row, 'description') ? (
-                              <p className="mt-1 text-zinc-600 line-clamp-4">
-                                {fieldStr(row, 'description')}
+                    {person.volunteering.length > 0 ? (
+                      <ProfileSection title="Volunteering">
+                        <ul className="space-y-2 text-sm">
+                          {person.volunteering.map((row, i) => (
+                            <li key={i}>
+                              <p className="font-medium text-zinc-900">
+                                {fieldStr(row, 'role') || 'Volunteer'}
+                                {fieldStr(row, 'organization') ? (
+                                  <span className="font-normal text-zinc-600">
+                                    {' '}
+                                    · {fieldStr(row, 'organization')}
+                                  </span>
+                                ) : null}
                               </p>
-                            ) : null}
-                          </li>
-                        ))}
-                      </ul>
-                    </ProfileSection>
-                  ) : null}
-
-                  {person.volunteering.length > 0 ? (
-                    <ProfileSection title="Volunteering">
-                      <ul className="space-y-2 text-sm">
-                        {person.volunteering.map((row, i) => (
-                          <li key={i}>
-                            <p className="font-medium text-zinc-900">
-                              {fieldStr(row, 'role') || 'Volunteer'}
-                              {fieldStr(row, 'organization') ? (
-                                <span className="font-normal text-zinc-600">
-                                  {' '}
-                                  · {fieldStr(row, 'organization')}
-                                </span>
-                              ) : null}
-                            </p>
-                            <p className="text-xs text-zinc-500">
-                              {[fieldStr(row, 'dateRange'), fieldStr(row, 'cause')]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </p>
-                          </li>
-                        ))}
-                      </ul>
-                    </ProfileSection>
-                  ) : null}
-
-                  {person.recommendations.length > 0 ? (
-                    <ProfileSection title="Recommendations">
-                      <ul className="space-y-4 text-sm">
-                        {person.recommendations.map((row, i) => (
-                          <li key={i}>
-                            <p className="font-medium text-zinc-900">
-                              {fieldStr(row, 'givenBy', 'authorName') || 'Recommendation'}
-                            </p>
-                            {fieldStr(row, 'givenByHeadline', 'authorHeadline') ? (
                               <p className="text-xs text-zinc-500">
-                                {fieldStr(row, 'givenByHeadline', 'authorHeadline')}
+                                {[fieldStr(row, 'dateRange'), fieldStr(row, 'cause')]
+                                  .filter(Boolean)
+                                  .join(' · ')}
                               </p>
-                            ) : null}
-                            {fieldStr(row, 'description', 'text') ? (
-                              <p className="mt-1 whitespace-pre-wrap text-zinc-600 line-clamp-5">
-                                {fieldStr(row, 'description', 'text')}
+                            </li>
+                          ))}
+                        </ul>
+                      </ProfileSection>
+                    ) : null}
+
+                    {person.recommendations.length > 0 ? (
+                      <ProfileSection title="Recommendations">
+                        <ul className="space-y-4 text-sm">
+                          {person.recommendations.map((row, i) => (
+                            <li key={i}>
+                              <p className="font-medium text-zinc-900">
+                                {fieldStr(row, 'givenBy', 'authorName') || 'Recommendation'}
                               </p>
-                            ) : null}
-                          </li>
-                        ))}
-                      </ul>
-                    </ProfileSection>
-                  ) : null}
+                              {fieldStr(row, 'givenByHeadline', 'authorHeadline') ? (
+                                <p className="text-xs text-zinc-500">
+                                  {fieldStr(row, 'givenByHeadline', 'authorHeadline')}
+                                </p>
+                              ) : null}
+                              {fieldStr(row, 'description', 'text') ? (
+                                <p className="mt-1 whitespace-pre-wrap text-zinc-600 line-clamp-5">
+                                  {fieldStr(row, 'description', 'text')}
+                                </p>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </ProfileSection>
+                    ) : null}
 
-                  {person.honors.length > 0 ? (
-                    <ProfileSection title="Honors & awards">
-                      <ul className="space-y-2 text-sm">
-                        {person.honors.map((row, i) => (
-                          <li key={i}>
-                            <p className="font-medium text-zinc-900">
-                              {fieldStr(row, 'title') || 'Award'}
-                            </p>
-                            <p className="text-xs text-zinc-500">
-                              {[fieldStr(row, 'issuedBy', 'issuer'), fieldStr(row, 'issuedAt', 'issuedOn')]
-                                .filter(Boolean)
-                                .join(' · ')}
-                            </p>
-                          </li>
-                        ))}
-                      </ul>
-                    </ProfileSection>
-                  ) : null}
+                    {person.honors.length > 0 ? (
+                      <ProfileSection title="Honors & awards">
+                        <ul className="space-y-2 text-sm">
+                          {person.honors.map((row, i) => (
+                            <li key={i}>
+                              <p className="font-medium text-zinc-900">
+                                {fieldStr(row, 'title') || 'Award'}
+                              </p>
+                              <p className="text-xs text-zinc-500">
+                                {[
+                                  fieldStr(row, 'issuedBy', 'issuer'),
+                                  fieldStr(row, 'issuedAt', 'issuedOn'),
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </ProfileSection>
+                    ) : null}
 
-                  {person.languages.length > 0 ? (
-                    <ProfileSection title="Languages">
-                      <ul className="space-y-1 text-sm text-zinc-700">
-                        {person.languages.map((row, i) => (
-                          <li key={i}>
-                            {fieldStr(row, 'name') || 'Language'}
-                            {fieldStr(row, 'proficiency')
-                              ? ` · ${fieldStr(row, 'proficiency')}`
-                              : ''}
-                          </li>
-                        ))}
-                      </ul>
-                    </ProfileSection>
-                  ) : null}
+                    {person.languages.length > 0 ? (
+                      <ProfileSection title="Languages">
+                        <ul className="space-y-1 text-sm text-zinc-700">
+                          {person.languages.map((row, i) => (
+                            <li key={i}>
+                              {fieldStr(row, 'name') || 'Language'}
+                              {fieldStr(row, 'proficiency') ? ` · ${fieldStr(row, 'proficiency')}` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      </ProfileSection>
+                    ) : null}
 
-                  {person.featured.length > 0 ? (
-                    <ProfileSection title="Featured">
-                      <ul className="space-y-2 text-sm">
-                        {person.featured.map((row, i) => (
-                          <li key={i}>
-                            <p className="font-medium text-zinc-900">
-                              {fieldStr(row, 'title') || fieldStr(row, 'type') || 'Featured'}
-                            </p>
-                            {fieldStr(row, 'url') ? (
-                              <a
-                                href={fieldStr(row, 'url')!}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-xs text-brand-main hover:underline"
-                              >
-                                Open
-                              </a>
-                            ) : null}
-                          </li>
-                        ))}
-                      </ul>
-                    </ProfileSection>
-                  ) : null}
-                </div>
+                    {person.featured.length > 0 ? (
+                      <ProfileSection title="Featured">
+                        <ul className="space-y-2 text-sm">
+                          {person.featured.map((row, i) => (
+                            <li key={i}>
+                              <p className="font-medium text-zinc-900">
+                                {fieldStr(row, 'title') || fieldStr(row, 'type') || 'Featured'}
+                              </p>
+                              {fieldStr(row, 'url') ? (
+                                <a
+                                  href={fieldStr(row, 'url')!}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-xs text-brand-main hover:underline"
+                                >
+                                  Open
+                                </a>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </ProfileSection>
+                    ) : null}
+                  </div>
                 </details>
               </div>
             )}
@@ -1872,7 +1970,8 @@ export default function ResearchStudioPage() {
                   Your Positioning Context
                 </h2>
                 <p className="mt-1 text-sm leading-[22px] text-zinc-500">
-                  Source of truth for brand files in the Content Pack. Import workspace profile once if empty.
+                  Source of truth for brand files in the Content Pack. Import workspace profile once if
+                  empty.
                 </p>
               </div>
               <div className="flex items-center gap-2">

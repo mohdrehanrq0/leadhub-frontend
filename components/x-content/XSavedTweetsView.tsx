@@ -70,7 +70,7 @@ export function XSavedTweetsView() {
         <div className="rounded-xl border border-dashed border-slate-200 bg-white py-14 text-center">
           <p className="text-sm font-medium text-slate-700">No saved tweets yet</p>
           <p className="mt-1 text-xs text-slate-500">
-            Browse X with the LeadHub extension enabled and click <strong>Save</strong> on any tweet to collect inspiration or queue Quote Tweets here.
+            Browse X with the GrowSeeker extension enabled and click <strong>Save</strong> on any tweet to collect inspiration or queue Quote Tweets here.
           </p>
         </div>
       ) : (

@@ -1,42 +1,30 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
-import { previewSnippet, type ContentPost } from '@/lib/content-posts';
+import { useState } from 'react';
+import { IconChevronLeft, IconChevronRight, IconCalendar, IconList, IconClock } from '@tabler/icons-react';
+import type { ContentPost } from '@/lib/content-posts';
 import { cn } from '@/lib/utils';
 
-type Props = {
-  posts: ContentPost[];
-  unplanned: ContentPost[];
-  basePath?: string;
-  untitledLabel?: string;
+type Entry = Pick<ContentPost, 'id' | 'body' | 'status' | 'publishedAt' | 'scheduledFor' | 'title'> & {
+  contentType?: string;
 };
+type Props = { posts: Entry[]; unplanned: Entry[]; basePath?: string; untitledLabel?: string };
 
-function startOfMonth(d: Date) {
-  return new Date(d.getFullYear(), d.getMonth(), 1);
+const colors = {
+  published: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  scheduled: 'bg-violet-50 text-violet-800 border-violet-200',
+  publishing: 'bg-blue-50 text-blue-800 border-blue-200',
+  draft: 'bg-slate-50 text-slate-700 border-slate-200',
+  ready: 'bg-sky-50 text-sky-800 border-sky-200',
+  cancelled: 'bg-zinc-100 text-zinc-600 border-zinc-200',
+  failed: 'bg-rose-50 text-rose-800 border-rose-200',
+};
+function dayKey(date: Date) {
+  return date.toDateString();
 }
-
-function daysInMonth(d: Date) {
-  return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
-}
-
-/** Monday-first weekday index 0..6 */
-function mondayIndex(d: Date) {
-  return (d.getDay() + 6) % 7;
-}
-
-function sameDay(a: Date, b: Date) {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
-function dayKey(d: Date) {
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-}
+const control =
+  'inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-blue-50 hover:text-blue-700';
 
 export function ContentCalendar({
   posts,
@@ -44,174 +32,252 @@ export function ContentCalendar({
   basePath = '/dashboard/content',
   untitledLabel = 'Untitled post',
 }: Props) {
-  const [cursor, setCursor] = useState(() => startOfMonth(new Date()));
-  const today = useMemo(() => new Date(), []);
-
-  const cells = useMemo(() => {
-    const first = startOfMonth(cursor);
-    const total = daysInMonth(cursor);
-    const lead = mondayIndex(first);
-    const result: { date: Date; inMonth: boolean }[] = [];
-
-    for (let i = 0; i < lead; i += 1) {
-      const d = new Date(first);
-      d.setDate(d.getDate() - (lead - i));
-      result.push({ date: d, inMonth: false });
-    }
-    for (let day = 1; day <= total; day += 1) {
-      result.push({ date: new Date(cursor.getFullYear(), cursor.getMonth(), day), inMonth: true });
-    }
-    while (result.length % 7 !== 0 || result.length < 42) {
-      const last = result[result.length - 1]!.date;
-      const d = new Date(last);
-      d.setDate(d.getDate() + 1);
-      result.push({ date: d, inMonth: false });
-    }
-    return result;
-  }, [cursor]);
-
-  const byDay = useMemo(() => {
-    const map = new Map<string, ContentPost[]>();
-    for (const post of posts) {
-      if (!post.scheduledFor && post.status !== 'published') continue;
-      const raw = post.scheduledFor || post.publishedAt;
-      if (!raw) continue;
-      const d = new Date(raw);
-      if (Number.isNaN(d.getTime())) continue;
-      const key = dayKey(d);
-      const list = map.get(key) ?? [];
-      list.push(post);
-      map.set(key, list);
-    }
-    return map;
-  }, [posts]);
-
-  const monthLabel = cursor.toLocaleString(undefined, { month: 'long', year: 'numeric' });
-
+  const [cursor, setCursor] = useState(() => new Date());
+  const [agenda, setAgenda] = useState(false);
+  const [day, setDay] = useState<number | null>(null);
+  const [filter, setFilter] = useState('all');
+  const year = cursor.getFullYear(),
+    month = cursor.getMonth();
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7;
+  const count = new Date(year, month + 1, 0).getDate();
+  const title = cursor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const today = dayKey(new Date());
+  const items = posts
+    .flatMap((post) => {
+      const iso = post.publishedAt || post.scheduledFor;
+      if (!iso) return [];
+      const date = new Date(iso);
+      if (date.getMonth() !== month || date.getFullYear() !== year) return [];
+      return [{ date, post }];
+    })
+    .sort((a, b) => a.date.getTime() - b.date.getTime());
+  const matches = items.filter(({ post }) => filter === 'all' || post.status === filter);
+  const byDate = new Map<number, typeof items>();
+  for (const item of matches) {
+    const d = item.date.getDate();
+    const events = byDate.get(d) ?? [];
+    events.push(item);
+    byDate.set(d, events);
+  }
+  function navigate(date: Date) {
+    setCursor(date);
+    setDay(null);
+  }
+  function name(post: Entry) {
+    return post.title?.trim() || post.body.trim() || untitledLabel;
+  }
+  function time(date: Date) {
+    return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  }
+  const list = day === null ? matches : (byDate.get(day) ?? []);
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-          <div className="flex items-center gap-2">
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_260px]">
+      <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-950" aria-live="polite">
+            {title}
+          </h2>
+          <div className="flex items-center rounded-xl border border-slate-200">
             <button
               type="button"
-              className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
-              onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
+              className={control}
               aria-label="Previous month"
+              onClick={() => navigate(new Date(year, month - 1, 1))}
             >
               <IconChevronLeft size={16} />
             </button>
-            <button
-              type="button"
-              className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              onClick={() => setCursor(startOfMonth(new Date()))}
-            >
+            <button type="button" className={control} onClick={() => navigate(new Date())}>
               Today
             </button>
             <button
               type="button"
-              className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
-              onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
+              className={control}
               aria-label="Next month"
+              onClick={() => navigate(new Date(year, month + 1, 1))}
             >
               <IconChevronRight size={16} />
             </button>
-            <h2 className="ml-2 text-sm font-semibold text-slate-800">{monthLabel}</h2>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" /> Published
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-violet-500" /> Scheduled
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full border border-dashed border-slate-400" /> Planned
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-7 border-b border-slate-100 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-            <div key={d} className="px-1 py-2">
-              {d}
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-7 auto-rows-[minmax(88px,1fr)]">
-          {cells.map(({ date, inMonth }) => {
-            const key = dayKey(date);
-            const dayPosts = byDay.get(key) ?? [];
-            const isToday = sameDay(date, today);
-            return (
-              <div
-                key={key + String(inMonth)}
-                className={cn(
-                  'border-b border-r border-slate-100 p-1.5',
-                  !inMonth && 'bg-slate-50/70 text-slate-400',
-                )}
+          <div className="flex rounded-xl bg-slate-100 p-1">
+            {['Month', 'Agenda'].map((view, i) => (
+              <button
+                key={view}
+                type="button"
+                aria-pressed={agenda === !!i}
+                onClick={() => {
+                  setAgenda(!!i);
+                  setDay(null);
+                }}
+                className={cn(control, agenda === !!i && 'bg-white text-blue-700 shadow-sm')}
               >
+                {i ? <IconList size={16} /> : <IconCalendar size={16} />}
+                {view}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-4">
+          <select
+            aria-label="Filter by publishing status"
+            className="rounded-lg border border-slate-200 bg-white p-2 text-xs capitalize"
+            value={filter}
+            onChange={(e) => {
+              setFilter(e.target.value);
+              setDay(null);
+            }}
+          >
+            <option value="all">All statuses</option>
+            {Object.keys(colors).map((status) => (
+              <option key={status} value={status}>
+                {status}
+              </option>
+            ))}
+          </select>
+          {(['published', 'scheduled', 'failed'] as const).map((status) => (
+            <span
+              key={status}
+              className={cn('rounded-md px-2 py-1 text-xs font-medium capitalize', colors[status])}
+            >
+              {items.filter((i) => i.post.status === status).length} {status}
+            </span>
+          ))}
+          <span className="ml-auto text-xs text-slate-500">Local time</span>
+        </div>
+        {!agenda ? (
+          <div className="grid grid-cols-7 border-t border-slate-100">
+            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label) => (
+              <span key={label} className="bg-slate-50 py-2 text-center text-xs font-medium text-slate-500">
+                {label}
+              </span>
+            ))}
+            {Array.from({ length: Math.ceil((count + offset) / 7) * 7 }, (_, i) => {
+              const d = i - offset + 1;
+              if (d < 1 || d > count)
+                return <div key={i} className="border-t border-r border-slate-100 bg-slate-50" />;
+              const date = new Date(year, month, d);
+              const events = byDate.get(d) ?? [];
+              const open = () => {
+                setDay(d);
+                setAgenda(true);
+              };
+              return (
                 <div
-                  className={cn(
-                    'mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium',
-                    isToday && 'bg-brand-main text-white',
-                  )}
+                  key={i}
+                  className="min-w-0 space-y-1 border-t border-r border-slate-100 p-0.5 last:border-r-0 lg:min-h-28 lg:p-1.5"
                 >
-                  {date.getDate()}
-                </div>
-                <div className="space-y-0.5">
-                  {dayPosts.slice(0, 3).map((p) => (
-                    <Link
-                      key={p.id}
-                      href={`${basePath}/${p.id}`}
+                  <button
+                    type="button"
+                    aria-label={dayKey(date) + ', ' + events.length + ' items'}
+                    onClick={open}
+                    className="flex min-h-14 w-full flex-col items-center gap-1 rounded-lg text-xs hover:bg-blue-50 lg:min-h-0 lg:items-start"
+                  >
+                    <span
                       className={cn(
-                        'block truncate rounded px-1 py-0.5 text-[10px] font-medium',
-                        p.status === 'published' && 'bg-emerald-50 text-emerald-800',
-                        (p.status === 'scheduled' || p.status === 'publishing') &&
-                          'bg-violet-50 text-violet-800',
-                        (p.status === 'draft' || p.status === 'ready') &&
-                          'border border-dashed border-slate-300 text-slate-600',
-                        p.status === 'failed' && 'bg-red-50 text-red-700',
+                        'grid size-7 place-items-center rounded-full font-semibold',
+                        today === dayKey(date) ? 'bg-blue-600 text-white' : 'text-slate-700',
                       )}
-                      title={p.title || p.body}
                     >
-                      {previewSnippet(p.title || p.body, 28)}
+                      {d}
+                    </span>
+                    {!!events.length && (
+                      <span className="rounded-full bg-blue-100 px-2 font-medium text-blue-800 lg:hidden">
+                        {events.length}
+                      </span>
+                    )}
+                  </button>
+                  {events.slice(0, 2).map(({ post, date }) => (
+                    <Link
+                      key={post.id}
+                      href={basePath + '/' + post.id}
+                      title={time(date) + ' · ' + post.status + ' · ' + name(post)}
+                      className={cn(
+                        'hidden truncate rounded-md border px-1.5 py-1 text-[11px] font-medium hover:underline lg:block',
+                        colors[post.status],
+                      )}
+                    >
+                      {post.contentType === 'thread' ? 'Thread · ' : ''}
+                      {name(post)}
                     </Link>
                   ))}
-                  {dayPosts.length > 3 ? (
-                    <p className="px-1 text-[10px] text-slate-400">+{dayPosts.length - 3} more</p>
-                  ) : null}
+                  {events.length > 2 && (
+                    <button
+                      type="button"
+                      onClick={open}
+                      className="hidden px-1 text-xs font-semibold text-blue-700 hover:underline lg:block"
+                    >
+                      +{events.length - 2} more
+                    </button>
+                  )}
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <aside className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-800">Not planned yet</h3>
-          <Link href={`${basePath}?tab=drafts`} className="text-xs font-medium text-brand-main hover:underline">
-            All drafts
-          </Link>
-        </div>
-        {unplanned.length === 0 ? (
-          <p className="text-sm text-slate-500">No unscheduled drafts.</p>
+              );
+            })}
+          </div>
         ) : (
-          <ul className="space-y-2">
-            {unplanned.map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={`${basePath}/${p.id}`}
-                  className="block rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:border-brand-main/40 hover:bg-slate-50"
-                >
-                  {previewSnippet(p.title || p.body, 60) || untitledLabel}
-                </Link>
-              </li>
+          <>
+            {day !== null && (
+              <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2 text-sm font-semibold">
+                {new Date(year, month, day).toLocaleDateString(undefined, {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'short',
+                })}
+                <button type="button" className={control} onClick={() => setDay(null)}>
+                  Full month
+                </button>
+              </div>
+            )}
+            {!list.length && (
+              <p className="border-t border-slate-100 p-8 text-center text-sm text-slate-500">
+                No matching content for this {day ? 'day' : 'month'}.
+              </p>
+            )}
+            {list.map(({ post, date }) => (
+              <Link
+                key={post.id}
+                href={basePath + '/' + post.id}
+                className="flex flex-wrap items-center gap-3 border-t border-slate-100 p-4 hover:bg-blue-50"
+              >
+                <time className="w-24 text-sm font-semibold text-slate-900">
+                  {date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                  <span className="block text-xs font-normal text-slate-500">{time(date)}</span>
+                </time>
+                <span className="min-w-24 flex-1 text-sm font-medium text-slate-800 [overflow-wrap:anywhere]">
+                  <span className="block text-xs font-normal text-slate-500 capitalize">
+                    {post.contentType}
+                  </span>
+                  <span className="line-clamp-2">{name(post)}</span>
+                </span>
+                <span className={cn('rounded-lg px-2 py-1 text-xs capitalize', colors[post.status])}>
+                  {post.status}
+                </span>
+              </Link>
             ))}
-          </ul>
+          </>
         )}
+      </section>
+      <aside className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h3 className="flex items-center gap-2 text-sm font-semibold">
+          <IconClock size={17} className="text-blue-600" />
+          Unscheduled ({unplanned.length})
+        </h3>
+        <p className="my-3 text-xs text-slate-500">
+          {unplanned.length ? 'Open a draft to choose a date.' : 'No drafts waiting for a date.'}
+        </p>
+        <div className="max-h-[55vh] space-y-2 overflow-y-auto">
+          {unplanned.map((p) => (
+            <Link
+              key={p.id}
+              href={basePath + '/' + p.id}
+              className="block rounded-xl border border-slate-200 p-3 text-sm hover:border-blue-300"
+            >
+              <span className="mb-1 block text-xs capitalize text-slate-500">{p.contentType}</span>
+              <span className="line-clamp-2 break-words">{name(p)}</span>
+            </Link>
+          ))}
+        </div>
+        <Link href={basePath + '?tab=drafts'} className="mt-4 block text-sm font-medium text-blue-700">
+          All drafts →
+        </Link>
       </aside>
     </div>
   );

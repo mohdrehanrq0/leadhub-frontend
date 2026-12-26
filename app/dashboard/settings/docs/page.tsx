@@ -27,7 +27,7 @@ import {
 
 type GuidePlatform = 'claude' | 'grok' | 'chatgpt' | 'cursor';
 
-const PRODUCTION_MCP_URL = 'https://leadhub-api.leadsnipper.com/mcp';
+const PRODUCTION_MCP_URL = 'https://api.growseeker.com/mcp';
 const CLAUDE_PLUGIN_REPO_URL = 'https://github.com/mohdrehanrq0/leadhub-claude-plugin';
 const CLAUDE_PLUGIN_REPO_SLUG = 'mohdrehanrq0/leadhub-claude-plugin';
 
@@ -128,7 +128,7 @@ export default function SettingsDocsPage() {
       JSON.stringify(
         {
           model: 'grok-4',
-          input: 'List my latest 5 LinkedIn drafts in LeadHub.',
+          input: 'List my latest 5 LinkedIn drafts in GrowSeeker.',
           tools: [
             {
               type: 'mcp',
@@ -192,8 +192,8 @@ export default function SettingsDocsPage() {
     <SettingsPanel wide>
       {/* Overview / Endpoint Card */}
       <SettingsCard
-        title="LeadHub MCP Server"
-        description="Connect your LeadHub workspace to Claude, Grok Bot, ChatGPT, or Cursor using the hosted Model Context Protocol (MCP) server."
+        title="GrowSeeker MCP Server"
+        description="Connect your GrowSeeker workspace to Claude, Grok Bot, ChatGPT, or Cursor using the hosted Model Context Protocol (MCP) server."
         icon={IconPlugConnected}
         actions={
           <Link href="/dashboard/settings/developer-api" className={settingsBtnSecondary}>
@@ -211,7 +211,7 @@ export default function SettingsDocsPage() {
                 One-Click OAuth 2.1
               </p>
               <p className="mt-1 text-sm text-settings-ink">
-                Used by <strong>Claude</strong>, <strong>ChatGPT</strong>, and <strong>Cursor</strong>. Sign in with your LeadHub account and pick a workspace.
+                Used by <strong>Claude</strong>, <strong>ChatGPT</strong>, and <strong>Cursor</strong>. Sign in with your GrowSeeker account and pick a workspace.
               </p>
             </div>
             <div className="rounded-xl border border-settings-line bg-settings-canvas p-3.5">
@@ -227,7 +227,7 @@ export default function SettingsDocsPage() {
                 No Local Install Needed
               </p>
               <p className="mt-1 text-sm text-settings-ink">
-                Runs directly on LeadHub Cloud over HTTPS. Draft, edit, and schedule LinkedIn posts and articles from any supported AI client.
+                Runs directly on GrowSeeker Cloud over HTTPS. Draft, edit, and schedule LinkedIn posts and articles from any supported AI client.
               </p>
             </div>
           </div>
@@ -299,11 +299,11 @@ export default function SettingsDocsPage() {
                   ),
                 },
                 {
-                  title: 'Paste the LeadHub MCP URL',
+                  title: 'Paste the GrowSeeker MCP URL',
                   detail: (
                     <div className="mt-2 space-y-2">
                       <p>
-                        Enter <strong>LeadHub</strong> as the name and paste the remote MCP server URL:
+                        Enter <strong>GrowSeeker</strong> as the name and paste the remote MCP server URL:
                       </p>
                       <CopyBox value={mcpUrl} />
                     </div>
@@ -313,15 +313,15 @@ export default function SettingsDocsPage() {
                   title: 'Sign in with OAuth',
                   detail: (
                     <p>
-                      Leave Client ID and Client Secret blank (choose <strong>Register automatically</strong> / <strong>Sign in now</strong>). Claude opens LeadHub in your browser — sign in, pick your workspace, and click <strong>Allow</strong>.
+                      Leave Client ID and Client Secret blank (choose <strong>Register automatically</strong> / <strong>Sign in now</strong>). Claude opens GrowSeeker in your browser — sign in, pick your workspace, and click <strong>Allow</strong>.
                     </p>
                   ),
                 },
                 {
-                  title: 'Start using LeadHub in chat',
+                  title: 'Start using GrowSeeker in chat',
                   detail: (
                     <p>
-                      Ask Claude: <em>&quot;List my scheduled LinkedIn posts in LeadHub&quot;</em> or <em>&quot;Draft a LinkedIn post about our new launch and save it to LeadHub.&quot;</em>
+                      Ask Claude: <em>&quot;List my scheduled LinkedIn posts in GrowSeeker&quot;</em> or <em>&quot;Draft a LinkedIn post about our new launch and save it to GrowSeeker.&quot;</em>
                     </p>
                   ),
                 },
@@ -331,12 +331,12 @@ export default function SettingsDocsPage() {
 
           <SettingsCard
             title="Method 2: GitHub Marketplace / Plugin Import (Bypass Free Custom Connector Limit)"
-            description="Import the LeadHub plugin repository as a Claude marketplace so you get the MCP connector plus built-in LinkedIn skills."
+            description="Import the GrowSeeker plugin repository as a Claude marketplace so you get the MCP connector plus built-in LinkedIn skills."
             icon={IconBrandGithub}
           >
             <div className="space-y-4">
               <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-4 py-3 text-sm text-amber-900">
-                <strong>Why use this method?</strong> Claude&apos;s free plan limits standalone custom MCP connectors. Importing LeadHub as a GitHub plugin marketplace installs the MCP server together with LeadHub&apos;s LinkedIn skills (<code className="rounded bg-amber-100 px-1 py-0.5 text-xs">draft-linkedin-post</code>, <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">schedule-linkedin-post</code>, <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">review-scheduled-posts</code>).
+                <strong>Why use this method?</strong> Claude&apos;s free plan limits standalone custom MCP connectors. Importing GrowSeeker as a GitHub plugin marketplace installs the MCP server together with GrowSeeker&apos;s LinkedIn skills (<code className="rounded bg-amber-100 px-1 py-0.5 text-xs">draft-linkedin-post</code>, <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">schedule-linkedin-post</code>, <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">review-scheduled-posts</code>).
               </div>
 
               <StepList
@@ -346,17 +346,17 @@ export default function SettingsDocsPage() {
                     detail: (
                       <div className="mt-2 space-y-2">
                         <p>
-                          Open <strong>Settings → Plugins / Marketplace</strong>, choose <strong>Add marketplace from GitHub</strong>, and paste the LeadHub plugin repository URL:
+                          Open <strong>Settings → Plugins / Marketplace</strong>, choose <strong>Add marketplace from GitHub</strong>, and paste the GrowSeeker plugin repository URL:
                         </p>
                         <CopyBox label="GitHub Marketplace URL" value={CLAUDE_PLUGIN_REPO_URL} />
                       </div>
                     ),
                   },
                   {
-                    title: 'Install the LeadHub plugin & connect OAuth',
+                    title: 'Install the GrowSeeker plugin & connect OAuth',
                     detail: (
                       <p>
-                        Select <strong>LeadHub</strong> from the imported marketplace, click <strong>Install</strong>, and complete the LeadHub OAuth sign-in prompt to choose your workspace.
+                        Select <strong>GrowSeeker</strong> from the imported marketplace, click <strong>Install</strong>, and complete the GrowSeeker OAuth sign-in prompt to choose your workspace.
                       </p>
                     ),
                   },
@@ -385,7 +385,7 @@ export default function SettingsDocsPage() {
             <StepList
               steps={[
                 {
-                  title: 'Create a LeadHub Service API Key',
+                  title: 'Create a GrowSeeker Service API Key',
                   detail: (
                     <p>
                       Go to{' '}
@@ -421,7 +421,7 @@ export default function SettingsDocsPage() {
       {platform === 'grok' ? (
         <div className="space-y-5">
           <SettingsCard
-            title="Connect LeadHub to Grok Bot (Custom Connector)"
+            title="Connect GrowSeeker to Grok Bot (Custom Connector)"
             description="Grok connects using a static Bearer API key instead of OAuth."
             icon={IconRobot}
             actions={
@@ -434,7 +434,7 @@ export default function SettingsDocsPage() {
             <StepList
               steps={[
                 {
-                  title: 'Create a LeadHub Service API Key',
+                  title: 'Create a GrowSeeker Service API Key',
                   detail: (
                     <p>
                       Go to{' '}
@@ -466,7 +466,7 @@ export default function SettingsDocsPage() {
                   title: 'Save and test',
                   detail: (
                     <p>
-                      Save the connector and ask Grok: <em>&quot;Show my upcoming scheduled LinkedIn posts from LeadHub.&quot;</em>
+                      Save the connector and ask Grok: <em>&quot;Show my upcoming scheduled LinkedIn posts from GrowSeeker.&quot;</em>
                     </p>
                   ),
                 },
@@ -476,7 +476,7 @@ export default function SettingsDocsPage() {
 
           <SettingsCard
             title="Connect via xAI Grok API (Responses API)"
-            description="Use LeadHub MCP programmatically in your own Grok bot or backend."
+            description="Use GrowSeeker MCP programmatically in your own Grok bot or backend."
             icon={IconCode}
           >
             <div className="space-y-3">
@@ -492,7 +492,7 @@ export default function SettingsDocsPage() {
       {/* CHATGPT GUIDE */}
       {platform === 'chatgpt' ? (
         <SettingsCard
-          title="Connect LeadHub to ChatGPT (Custom MCP Plugin)"
+          title="Connect GrowSeeker to ChatGPT (Custom MCP Plugin)"
           description="ChatGPT supports remote MCP servers with OAuth 2.1 directly on the web."
           icon={IconBrandOpenai}
         >
@@ -511,7 +511,7 @@ export default function SettingsDocsPage() {
                 detail: (
                   <div className="mt-2 space-y-2">
                     <p>
-                      Enter <strong>LeadHub</strong> as the name, and under <strong>Connection</strong> paste the Server URL:
+                      Enter <strong>GrowSeeker</strong> as the name, and under <strong>Connection</strong> paste the Server URL:
                     </p>
                     <CopyBox value={mcpUrl} />
                   </div>
@@ -521,7 +521,7 @@ export default function SettingsDocsPage() {
                 title: 'Choose OAuth Authentication',
                 detail: (
                   <p>
-                    Under <strong>Authentication</strong>, select <strong>OAuth</strong>. Leave static client credentials empty — LeadHub supports Dynamic Client Registration (DCR) and PKCE automatically.
+                    Under <strong>Authentication</strong>, select <strong>OAuth</strong>. Leave static client credentials empty — GrowSeeker supports Dynamic Client Registration (DCR) and PKCE automatically.
                   </p>
                 ),
               },
@@ -529,15 +529,15 @@ export default function SettingsDocsPage() {
                 title: 'Create, Sign In, and Install',
                 detail: (
                   <p>
-                    Review the trust prompt, check <strong>I understand and want to continue</strong>, and click <strong>Create as a plugin</strong>. Sign in to LeadHub and approve workspace access when redirected. Then open <strong>Personal plugins → LeadHub</strong> and click <strong>+</strong> to install it.
+                    Review the trust prompt, check <strong>I understand and want to continue</strong>, and click <strong>Create as a plugin</strong>. Sign in to GrowSeeker and approve workspace access when redirected. Then open <strong>Personal plugins → GrowSeeker</strong> and click <strong>+</strong> to install it.
                   </p>
                 ),
               },
               {
-                title: 'Use LeadHub in any ChatGPT conversation',
+                title: 'Use GrowSeeker in any ChatGPT conversation',
                 detail: (
                   <p>
-                    Start a new chat, type <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">@LeadHub</code> in the prompt box, and ask it to list, draft, or schedule your LinkedIn posts.
+                    Start a new chat, type <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">@GrowSeeker</code> in the prompt box, and ask it to list, draft, or schedule your LinkedIn posts.
                   </p>
                 ),
               },
@@ -549,14 +549,14 @@ export default function SettingsDocsPage() {
       {/* CURSOR GUIDE */}
       {platform === 'cursor' ? (
         <SettingsCard
-          title="Connect LeadHub to Cursor"
+          title="Connect GrowSeeker to Cursor"
           description="Add the hosted MCP server to Cursor and sign in with OAuth."
           icon={IconTerminal2}
         >
           <StepList
             steps={[
               {
-                title: 'Add LeadHub to ~/.cursor/mcp.json',
+                title: 'Add GrowSeeker to ~/.cursor/mcp.json',
                 detail: (
                   <div className="mt-2 space-y-2">
                     <p>Open Cursor Settings → MCP (or edit <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">~/.cursor/mcp.json</code>) and add:</p>
@@ -568,7 +568,7 @@ export default function SettingsDocsPage() {
                 title: 'Complete OAuth Sign-In',
                 detail: (
                   <p>
-                    Click <strong>Connect / Sign in</strong> next to <strong>leadhub</strong> in Cursor&apos;s MCP panel. Your browser opens LeadHub — approve access for your workspace and you&apos;re ready.
+                    Click <strong>Connect / Sign in</strong> next to <strong>leadhub</strong> in Cursor&apos;s MCP panel. Your browser opens GrowSeeker — approve access for your workspace and you&apos;re ready.
                   </p>
                 ),
               },
@@ -580,7 +580,7 @@ export default function SettingsDocsPage() {
       {/* AVAILABLE TOOLS */}
       <SettingsCard
         title="Available MCP Tools"
-        description="Tools exposed by the LeadHub MCP server for managing your workspace's LinkedIn content."
+        description="Tools exposed by the GrowSeeker MCP server for managing your workspace's LinkedIn content."
         icon={IconBook}
       >
         <div className="grid gap-4 md:grid-cols-2">
@@ -627,7 +627,7 @@ export default function SettingsDocsPage() {
       >
         <div className="space-y-2 text-sm text-settings-muted">
           <p>
-            API and MCP access is governed by the LeadHub{' '}
+            API and MCP access is governed by the GrowSeeker{' '}
             <Link href="/terms" className="font-medium text-settings-accent underline">
               Terms
             </Link>{' '}
@@ -641,8 +641,8 @@ export default function SettingsDocsPage() {
           </p>
           <p>
             Do not attempt to bypass rate limits or credit metering. Report suspected abuse to{' '}
-            <a href="mailto:legal@leadhub.io" className="font-medium text-settings-accent underline">
-              legal@leadhub.io
+            <a href="mailto:legal@growseeker.com" className="font-medium text-settings-accent underline">
+              legal@growseeker.com
             </a>
             .
           </p>
