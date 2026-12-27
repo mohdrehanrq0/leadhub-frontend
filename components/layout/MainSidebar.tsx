@@ -22,6 +22,7 @@ import {
   IconListDetails,
   IconLogout,
   IconNote,
+  IconInbox,
   IconSend,
   IconSettings,
   // IconTool, // Tools tab parked
@@ -65,7 +66,7 @@ const WORKSPACE_NAV: NavItem[] = [
   // { name: 'Tools', href: '/tools', icon: IconTool },
   // { name: 'Runs', href: '/research/history', icon: IconHistory },
   ...(LISTS_UI ? [{ name: 'Prospect Lists', href: '/dashboard/prospect-lists', icon: IconListDetails }] : []),
-  ...(CAMPAIGNS_UI ? [{ name: 'Campaigns', href: '/dashboard/campaigns', icon: IconSend }] : []),
+  ...(CAMPAIGNS_UI ? [{ name: 'Campaigns', href: '/dashboard/campaigns', icon: IconSend }, { name: 'Inbox', href: '/dashboard/inbox', icon: IconInbox }] : []),
   ...(CONTENT_RESEARCH_UI
     ? [{ name: 'Research Studio', href: '/dashboard/content/research', icon: IconBook2 }]
     : []),
@@ -437,7 +438,7 @@ export function MainSidebar({ isOpen, onClose, user, onLogout }: MainSidebarProp
                   [
                     'Outreach',
                     navItems.filter((item) =>
-                      ['/dashboard/prospect-lists', '/dashboard/campaigns'].includes(item.href),
+                      ['/dashboard/prospect-lists', '/dashboard/campaigns', '/dashboard/inbox'].includes(item.href),
                     ),
                   ],
                   [

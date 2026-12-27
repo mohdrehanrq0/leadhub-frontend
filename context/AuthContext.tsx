@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '../lib/api';
 import { fetchAndResolveWorkspaceId, readStoredWorkspaceId } from '../lib/workspace';
@@ -20,7 +20,11 @@ interface AuthContextType {
   loading: boolean;
   activeWorkspaceId: string | null;
   setActiveWorkspaceId: (id: string | null) => void;
-  login: (email: string, pass: string) => Promise<{ emailVerified: boolean; user: User }>;
+  login: (
+    email: string,
+    pass: string,
+    destination?: string,
+  ) => Promise<{ emailVerified: boolean; user: User }>;
   signup: (email: string, pass: string, firstName?: string, lastName?: string) => Promise<void>;
   verifyEmailOtp: (email: string, otp: string) => Promise<void>;
   resendVerificationOtp: (email: string) => Promise<string>;
@@ -43,24 +47,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [onboardingLoading, setOnboardingLoading] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setActiveWorkspaceIdState(readStoredWorkspaceId());
-    }
-    refreshUser();
-  }, []);
-
-  useEffect(() => {
-    if (user && activeWorkspaceId) {
-      setOnboardingStep(null);
-      void refreshOnboardingStatus();
-    } else {
-      setOnboardingStep(null);
-      setOnboardingLoading(false);
-    }
-  }, [activeWorkspaceId, user]);
-
-  const setActiveWorkspaceId = (id: string | null) => {
+  const setActiveWorkspaceId = useCallback((id: string | null) => {
     setActiveWorkspaceIdState(id);
     if (typeof window !== 'undefined') {
       if (id) {
@@ -69,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem('leadhub_workspace_id');
       }
     }
-  };
+  }, []);
 
   const refreshOnboardingStatus = async () => {
     setOnboardingLoading(true);
@@ -84,7 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     try {
       setLoading(true);
       const res = await api.get('/api/auth/me');
@@ -118,15 +105,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [setActiveWorkspaceId]);
 
-  const login = async (email: string, pass: string) => {
+  useEffect(() => {
+    let current = true;
+    queueMicrotask(() => {
+      if (current) void refreshUser();
+    });
+    return () => {
+      current = false;
+    };
+  }, [refreshUser]);
+
+  const login = async (email: string, pass: string, destination = POST_ONBOARDING_ROUTE) => {
     setLoading(true);
     try {
       const res = await api.post('/api/auth/login', { email, password: pass });
       const loggedInUser: User = res.data.data.user;
       const isEmailVerified = Boolean(loggedInUser.emailVerifiedAt);
-      setUser(loggedInUser);
+      setUser(isEmailVerified ? loggedInUser : null);
 
       // CRITICAL: If email is unverified, navigate immediately to verify-email
       if (!isEmailVerified) {
@@ -150,7 +147,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setOnboardingStep(step);
 
           if (step === 'completed') {
-            router.push(POST_ONBOARDING_ROUTE);
+            router.replace(destination);
           } else {
             router.push('/onboarding');
           }
@@ -269,7 +266,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         loading,
         activeWorkspaceId,
-        setActiveWorkspaceId,
+        setActiveWorkspaceId: (id) => {
+          setActiveWorkspaceId(id);
+          setOnboardingStep(null);
+          if (id && user) void refreshOnboardingStatus();
+        },
         login,
         signup,
         verifyEmailOtp,

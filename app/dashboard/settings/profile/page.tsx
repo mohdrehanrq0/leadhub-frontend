@@ -38,8 +38,18 @@ export default function ProfileSettingsPage() {
   }, []);
 
   useEffect(() => {
-    void loadRequests();
-  }, [loadRequests]);
+    const controller = new AbortController();
+    api
+      .get('/api/privacy/requests', { signal: controller.signal })
+      .then((res) => setRequests(res.data?.data ?? []))
+      .catch(() => {
+        if (!controller.signal.aborted) setRequestError(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingRequests(false);
+      });
+    return () => controller.abort();
+  }, []);
 
   const submitRequest = async (type: PrivacyRequestRow['type']) => {
     if (
@@ -75,7 +85,7 @@ export default function ProfileSettingsPage() {
     return <div className="mx-auto h-40 max-w-4xl skeleton" />;
   }
 
-  const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || '—';
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Your account';
   const isVerified = Boolean(user.emailVerifiedAt);
   const initial = user.firstName?.slice(0, 1) ?? user.email.slice(0, 1).toUpperCase();
 
@@ -103,6 +113,17 @@ export default function ProfileSettingsPage() {
             {isVerified ? 'Email verified' : 'Pending verification'}
           </span>
         </div>
+      </SettingsCard>
+      <SettingsCard
+        title="Password"
+        description="We’ll email you a link and a code to set a new password."
+      >
+        <Link
+          className={settingsBtnSecondary}
+          href={'/forgot-password?email=' + encodeURIComponent(user?.email || '')}
+        >
+          Reset password
+        </Link>
       </SettingsCard>
       <SettingsCard
         title="Your data"

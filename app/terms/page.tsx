@@ -32,7 +32,7 @@ export default function TermsPage() {
         <p>
           You must be at least 18 and able to form a binding contract. Provide accurate registration
           information and keep credentials secure. You are responsible for activity under your
-          account and API keys. Private beta access may be limited to allowlisted emails.
+          account and API keys. Verify your email address to access your workspace.
         </p>
       </LegalSection>
 

@@ -6,11 +6,15 @@ import {
   IconMail,
   IconPuzzle,
   IconRobot,
-  IconUser,
   IconUserCircle,
 } from '@tabler/icons-react';
 import type { Icon } from '@tabler/icons-react';
-import { AGENT_BUILDER_UI, EXTENSION_CONNECTION_ENABLED, OUTREACH_UI } from '@/lib/features';
+import {
+  BYOK_UI_ENABLED,
+  AGENT_BUILDER_UI,
+  EXTENSION_CONNECTION_ENABLED,
+  OUTREACH_UI,
+} from '@/lib/features';
 
 export type SettingsNavItem = {
   name: string;
@@ -28,10 +32,10 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     enabled: true,
   },
   {
-    name: 'Company Profile',
+    name: 'Content & audience',
     href: '/dashboard/settings/company',
     icon: IconBuildingSkyscraper,
-    description: 'Your company details, products, tech stack, and ideal customer profile.',
+    description: 'Manage your offer, writing style and ideal customer.',
     enabled: true,
   },
   {
@@ -47,7 +51,7 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     href: '/dashboard/settings/api-keys',
     icon: IconKey,
     description: 'Connect your AI keys (OpenAI, Gemini, etc.) and third-party services.',
-    enabled: true,
+    enabled: BYOK_UI_ENABLED,
   },
   {
     name: 'Documentation',
@@ -86,17 +90,10 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     description: 'Manage the Chrome extension and review your LinkedIn usage limits.',
     enabled: EXTENSION_CONNECTION_ENABLED,
   },
-  {
-    name: 'Your Profile',
-    href: '/dashboard/settings/founder-profile',
-    icon: IconUser,
-    description: 'Your background and company context. Used to personalize outreach emails.',
-    enabled: OUTREACH_UI,
-  },
 ];
 
 export const SETTINGS_NAV: SettingsNavItem[] = ALL_SETTINGS_NAV.filter((item) => item.enabled).map(
-  ({ enabled: _enabled, ...item }) => item,
+  ({ name, href, icon, description }) => ({ name, href, icon, description }),
 );
 
 export const SETTINGS_DEFAULT_HREF = SETTINGS_NAV[0]?.href ?? '/dashboard/settings/company';

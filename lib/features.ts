@@ -12,7 +12,7 @@ export const RECIPE_LIBRARY_NAV = true;
  * Account registration UI + /signup route.
  * Keep false to hide signup; set true to restore self-serve join.
  */
-export const AUTH_SIGNUP_UI = false;
+export const AUTH_SIGNUP_UI = true;
 
 /** Parked / killed product surfaces — default off for Week 1. */
 export const LEADS_CRM_UI = false;

@@ -99,9 +99,12 @@ export default function CampaignsPage() {
         title="Campaigns"
         description="Track LinkedIn invitations, follow-ups and completed sequences."
         actions={
+          <div className="flex gap-2">
+          <Link href="/dashboard/inbox" className={btnOutline}>Inbox</Link>
           <Link href="/dashboard/campaigns/new" className={btnPrimary}>
             <IconPlus size={16} /> Create campaign
           </Link>
+          </div>
         }
       />
 
