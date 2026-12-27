@@ -694,7 +694,7 @@ export function ArticleEditor({ articleId }: Props) {
                     active={Boolean(editor?.isActive('blockquote'))}
                     disabled={locked}
                     onClick={() => editor?.chain().focus().toggleBlockquote().run()}
-                    title="Quote"
+                    title="Quote one line. Longer quotes publish as paragraphs between dividers."
                   >
                     <IconBlockquote size={16} />
                   </ToolbarBtn>
@@ -844,6 +844,13 @@ export function ArticleEditor({ articleId }: Props) {
                 className="w-full border-0 bg-transparent text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl placeholder:text-slate-400 focus:outline-none disabled:opacity-75"
               />
             </div>
+
+            {!locked && (editorMode === 'markdown' ? /^\s*>/m.test(markdownDraft) : /<blockquote\b/i.test(bodyHtml)) && (
+              <p className="mb-4 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-900" role="note">
+                Keep LinkedIn quotes to one line. GrowSeeker publishes multi-line quotes as regular
+                paragraphs between dividers. Text that wraps on screen still counts as one line.
+              </p>
+            )}
 
             {/* Body Editor: TipTap Rich Text OR Markdown */}
             {editorMode === 'richtext' ? (

@@ -1,7 +1,7 @@
 import Home from '../components/landing/Home';
 import { publicMetadata, site } from '../lib/seo';
 
-const description = 'Research creators, organize LinkedIn prospects, run follow-up campaigns and schedule posts and articles on LinkedIn and X with GrowSeeker.';
+const description = 'Turn LinkedIn connections into clients with GrowSeeker. Organize prospects, follow up based on replies and schedule posts and articles on LinkedIn and X.';
 export const metadata = publicMetadata('/', 'LinkedIn Outreach & Social Publishing', description);
 
 const schema = {
