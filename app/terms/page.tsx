@@ -66,7 +66,7 @@ export default function TermsPage() {
           <strong>
             {PRO_MONTHLY_USD} USD / {PRO_MONTHLY_INR} INR
           </strong>{' '}
-          for a 30-day Pro period (prepaid extension via checkout). India checkout typically uses
+          per month, renewed automatically until cancelled in Billing. India checkout uses
           Razorpay (INR); international checkout may use Cryptomus. Optional credit packs may also
           be offered.
         </p>

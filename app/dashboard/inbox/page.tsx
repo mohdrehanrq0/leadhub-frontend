@@ -1,4 +1,5 @@
 'use client';
+import {Upgrade,usePro} from '@/components/billing/PlanAccess';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
 import Link from 'next/link';
@@ -35,6 +36,11 @@ const date = (at: string | number) =>
     minute: '2-digit',
   });
 export default function Inbox() {
+ const pro=usePro();
+ if(pro===undefined)return <p className="p-6">Checking your plan…</p>;
+ return pro?<PaidInbox/>:<Upgrade title="Manage campaign replies in one inbox">Your campaigns still stop when a reply is detected. Reply on LinkedIn for free, or upgrade to read and respond here.</Upgrade>
+}
+function PaidInbox(){
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);

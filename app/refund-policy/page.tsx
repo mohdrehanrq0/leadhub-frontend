@@ -31,7 +31,7 @@ export default function RefundPolicyPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>
             <strong>GrowSeeker Pro</strong> — {PRO_MONTHLY_USD} USD / {PRO_MONTHLY_INR} INR for a
-            30-day Pro period (prepaid checkout; Razorpay INR or Cryptomus intl).
+            monthly subscription through Razorpay or Cryptomus.
           </li>
           <li>
             <strong>Credit packs</strong> — optional prepaid credits for metered research/tools when
@@ -84,7 +84,7 @@ export default function RefundPolicyPage() {
 
       <LegalSection title="7. How to stop renewing Pro">
         <p>
-          Pro is prepaid for 30 days. To stop, simply skip the next purchase. Mid-period
+          Cancel renewal in Billing before the next charge. Access continues through the paid period. Mid-period
           cancellations do not automatically entitle you to a partial cash refund for unused days,
           except where required by applicable law or where we agree in writing (for example proven
           non-delivery of the paid entitlement).

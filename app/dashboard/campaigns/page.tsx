@@ -1,4 +1,5 @@
 'use client';
+import {usePro} from '@/components/billing/PlanAccess';
 
 import { useEffect, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
@@ -21,6 +22,7 @@ import { canDeleteCampaign, statusDotClass, statusLabel, type CampaignSummary } 
 import { cancelLinkedInCampaignOutbox } from '@/lib/flush-linkedin-outbox';
 
 export default function CampaignsPage() {
+ const pro=usePro();
   const router = useRouter();
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -97,7 +99,7 @@ export default function CampaignsPage() {
       <PageHeader
         eyebrow="Outreach"
         title="Campaigns"
-        description="Track LinkedIn invitations, follow-ups and completed sequences."
+        description={pro?"Run up to 10 campaigns at once.":"Free includes one active campaign. Pause it to start another or upgrade to run up to 10."}
         actions={
           <div className="flex gap-2">
           <Link href="/dashboard/inbox" className={btnOutline}>Inbox</Link>

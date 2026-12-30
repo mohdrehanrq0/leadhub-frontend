@@ -93,6 +93,8 @@ export type ContentPost = {
   firstCommentPostedAt?: string | null;
   firstCommentError?: string | null;
   lastError: string | null;
+  /** While publishing: true until the extension starts submitting to LinkedIn. */
+  preparing?: boolean;
   tags: string[];
   media: ContentPostMedia[];
   createdAt: string;
@@ -305,6 +307,18 @@ export async function scheduleContentPost(
     void flushLinkedInOutbox(2000);
   }
   return post;
+}
+
+/** Keep in sync with MANUAL_RETRY_AFTER_MS in leadhub-backend publish-recovery. */
+export const PUBLISH_RETRY_AFTER_MS = 5 * 60_000;
+
+/** Requeue a post stuck in publishing. The caller flushes the extension outbox. */
+export async function retryStuckContentPost(
+  id: string,
+  confirmedNotPublished: boolean,
+): Promise<ContentPost> {
+  const res = await api.post(`/api/content/posts/${id}/retry-publish`, { confirmedNotPublished });
+  return res.data.data as ContentPost;
 }
 
 export async function cancelScheduleContentPost(id: string): Promise<ContentPost> {

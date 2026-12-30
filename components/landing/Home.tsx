@@ -1,442 +1,348 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
-  Users,
-  Send,
+  ArrowUpRight,
   BookOpen,
-  FileText,
-  Newspaper,
-  Menu,
-  X,
-  MessageCircle,
-  UserCheck,
-  Clock,
-  ChevronRight,
-  CirclePlay,
-  ListFilter,
   CalendarDays,
+  ChartNoAxesCombined,
+  ChevronDown,
+  Puzzle,
+  Clock,
+  CirclePlay,
+  FileText,
+  Inbox,
+  Layers,
+  Menu,
+  MessageCircle,
+  Pause,
+  Play,
+  Search,
+  Send,
+  Users,
+  X,
 } from 'lucide-react';
-import { IconBrandX, IconBrandLinkedinFilled } from '@tabler/icons-react';
+import { IconBrandLinkedinFilled, IconBrandX } from '@tabler/icons-react';
 import { useAuth } from '../../context/AuthContext';
 import { LEGAL_NAV, PRO_MONTHLY_INR, PRO_MONTHLY_USD } from '../../lib/legal';
 import { AUTH_SIGNUP_UI } from '../../lib/features';
-import Journey from './Journey';
-import s from './Home.module.css';
+import { Avatar, previews, ProductFrame, ReplyAlert } from './ProductViews';
+import ScreenGallery from './ScreenGallery';
+import s from './Landing.module.css';
 
-const features = [
+const steps = [
   {
+    label: 'LinkedIn connections',
     icon: Users,
-    name: 'LinkedIn contacts',
-    title: 'Who did you mean to contact?',
-    copy: 'Sync your connections or save people from LinkedIn search. Filter by headline, check available contact details and group people into prospect lists.',
-    rows: [
-      ['Maya Chen', 'Founder · Northline', 'Connected'],
-      ['Arjun Rao', 'CEO · Papertrail', 'Connected'],
-      ['Ella Miles', 'Founder · Fieldwork', 'Connected'],
-    ],
+    title: 'Who in your network could use your help?',
+    body: 'Filter by role, check available emails and company details, then save the right contacts for your next campaign.',
+    group: 'connections',
   },
   {
+    label: 'LinkedIn campaigns',
     icon: Send,
-    name: 'Campaigns',
-    title: 'They accepted. What happens next?',
-    copy: 'Set a personalized message to follow an accepted invite, or reach out to existing connections. Choose how long to wait and only follow up if they haven’t replied.',
-    rows: [],
+    title: 'Follow up without chasing reminders.',
+    body: 'Choose what to send after someone connects and how long to wait. When they reply, the follow-up sequence stops.',
+    group: 'campaigns',
+  },
+  {
+    label: 'Campaign inbox',
+    icon: Inbox,
+    title: 'Pick up where you left off.',
+    body: 'Read the original outreach alongside each reply. Answer across LinkedIn campaigns without searching through your DMs.',
+    group: 'inbox',
+  },
+  {
+    label: 'Research Studio',
+    icon: Layers,
+    title: 'Find a fresh angle for your next post.',
+    body: 'See which topics keep coming up on LinkedIn and X. Compare them with your own posts and take the sources into your next draft.',
+    group: 'research',
+  },
+  {
+    label: 'Content calendar',
+    icon: CalendarDays,
+    title: 'Plan your week in one sitting.',
+    body: 'Preview LinkedIn posts, line up X threads and schedule first replies. Check what’s already on the calendar before picking a time.',
+    group: 'calendar',
+  },
+  {
+    label: 'Articles',
+    icon: FileText,
+    title: 'Give your best ideas more room.',
+    body: 'Turn a short post into a practical guide. Write in rich text or Markdown, add your cover and schedule the article for LinkedIn or X.',
+    group: 'articles',
+  },
+  {
+    label: 'Engagement inbox',
+    icon: MessageCircle,
+    title: 'Spot a potential client in the comments.',
+    body: 'Review questions and suggested replies across your posts. Send a resource by LinkedIn DM when someone comments with your keyword.',
+    group: 'engagement',
+  },
+  {
+    label: 'Campaign analytics',
+    icon: ChartNoAxesCombined,
+    title: 'See where conversations start.',
+    body: 'Compare invitations, connections and replies. If people accept but rarely respond, try a more specific opening question next time.',
+    group: 'analytics',
+  },
+  {
+    label: 'Chrome extension & MCP',
+    icon: Puzzle,
+    title: 'Save the good finds while you browse.',
+    body: 'Save prospects from LinkedIn with the Chrome extension. Use your research in an MCP-connected assistant without copying between tabs.',
+    group: 'extension',
+  },
+] as const;
+const workflows = [
+  {
+    icon: Search,
+    title: 'Who should I contact?',
+    body: 'Filter your connections and save the right people to a list.',
+    link: 'Build a shortlist',
+    step: 0,
+  },
+  {
+    icon: Clock,
+    title: 'Who needs a follow-up?',
+    body: 'Set the timing once and stop follow-ups when a reply comes in.',
+    link: 'Plan outreach',
+    step: 1,
   },
   {
     icon: BookOpen,
-    name: 'Research Studio',
-    title: 'What’s worth writing about?',
-    copy: 'Follow LinkedIn and X creators in a watchlist. Filter posts by engagement and export a Content Pack to ChatGPT or Claude to explore your own angle.',
-    rows: [
-      ['How we found our first 10 customers', 'LinkedIn', '82 comments'],
-      ['Why warm introductions work', 'X', '61 replies'],
-      ['Our onboarding checklist', 'LinkedIn', '39 comments'],
-    ],
+    title: 'What should I post?',
+    body: 'Compare creator posts with yours to find a topic you’ve missed.',
+    link: 'Find an idea',
+    step: 3,
   },
   {
-    icon: FileText,
-    name: 'LinkedIn posts',
-    title: 'Still sending the same link by hand?',
-    copy: 'Schedule your post and set a keyword like “guide”. When someone comments, Auto-DM can start a connection request and deliver your resource by message.',
-    rows: [
-      ['Our onboarding guide', 'Monday · 9 AM', 'Published'],
-      ['Behind the launch', 'Tuesday · 11 AM', 'Scheduled'],
-      ['A lesson from our first hire', 'Unplanned', 'Draft'],
-    ],
-  },
-  {
-    icon: IconBrandX,
-    name: 'X posts & threads',
-    title: 'A good thread takes time. Give it a slot.',
-    copy: 'Draft a thread in order, schedule a quote post or add a first reply. See what’s already planned on your X calendar before you pick a date.',
-    rows: [
-      ['What changed after 30 demos', 'Thread · 6 posts', 'Scheduled'],
-      ['A better discovery question', 'Quote post', 'Draft'],
-      ['Our launch in numbers', 'Post + reply', 'Published'],
-    ],
-  },
-  {
-    icon: Newspaper,
-    name: 'Articles',
-    title: 'Too much to fit in a post?',
-    copy: 'Write and format a full article, add a cover and schedule it for LinkedIn or X. X articles require an X Premium account.',
-    rows: [
-      ['A founder’s guide to customer interviews', 'LinkedIn', 'Scheduled'],
-      ['Inside our first product launch', 'X Premium', 'Draft'],
-      ['The case for shorter demos', 'LinkedIn', 'Published'],
-    ],
+    icon: MessageCircle,
+    title: 'Did I miss a question?',
+    body: 'Review new comments across posts and answer in context.',
+    link: 'Check comments',
+    step: 6,
   },
 ];
-
+const audiences = [
+  [
+    'Founders',
+    'Stay visible while you build.',
+    'Start with a question from a customer. Research it, schedule a post and follow up with people who ask for a closer look.',
+    4,
+  ],
+  [
+    'Agencies',
+    'Start with the clients you want.',
+    'Group prospects by industry, offer a relevant audit and keep replies from each campaign together.',
+    1,
+  ],
+  [
+    'Freelancers',
+    'Keep leads moving during client work.',
+    'Set up introductions and follow-ups before a busy week. Come back to conversations that need your attention.',
+    2,
+  ],
+  [
+    'Creators',
+    'Find the next useful thing to share.',
+    'Compare the topics your peers cover, draft an original take and plan how to share it on LinkedIn and X.',
+    3,
+  ],
+  [
+    'Sales teams',
+    'Learn from the replies you get.',
+    'Check who connected and who replied. Adjust your targeting or first message before the next campaign.',
+    7,
+  ],
+] as const;
+const faq = [
+  [
+    'Do I need to keep Chrome open?',
+    'Yes. Install and connect the GrowSeeker extension. Keep Chrome open and stay signed in to the relevant platforms for outreach, scheduled publishing, research and comment sync.',
+  ],
+  [
+    'Can I use GrowSeeker without AI?',
+    'Yes. Organize contacts, run campaigns, write posts and reply manually without an AI key. For Gemini reports and AI drafts, add your own Gemini API key in settings. Provider charges may apply.',
+  ],
+  [
+    'Can I review suggested replies?',
+    'On Pro, choose approval mode to check a suggested comment reply before it goes out. You can also turn off AI replies and write your own.',
+  ],
+  [
+    'What happens when a prospect replies?',
+    'Once GrowSeeker detects a reply, the follow-up sequence stops for that conversation. Reply in LinkedIn or use the campaign inbox on Pro.',
+  ],
+  [
+    'Can I message existing LinkedIn connections?',
+    'Yes. Choose first-degree connections from search or your synced lists to skip invitations. The extension settings let you review your daily limits.',
+  ],
+  [
+    'Does every contact include an email?',
+    'Contact and company details depend on availability. Filter your list to see which contacts have email addresses.',
+  ],
+  [
+    'Do I need X Premium to publish?',
+    'Standard X posts and threads don’t require Premium. Long-form X articles require X Premium. LinkedIn publishing works separately.',
+  ],
+];
 function Brand() {
   return (
-    <a href="#" className={s.brand}>
-      <Image src="/brand/growseeker-logo.svg" alt="" width={34} height={34} />
+    <Link href="/" className={s.brand}>
+      <Image alt="" src="/brand/growseeker-logo.svg" width={36} height={36} />
       GrowSeeker
-    </a>
+    </Link>
   );
 }
 
-function Analytics() {
-  return (
-    <>
-      <div className={s.top}>
-        <strong>Founder outreach</strong>
-        <span>● &nbsp;Active</span>
-      </div>
-      <div className={s.metrics}>
-        {['Invites sent', 'Accepted', 'Replies', 'Pending'].map((label, i) => {
-          const Icon = [Send, UserCheck, MessageCircle, Clock][i];
-          return (
-            <div key={label}>
-              <Icon size={17} color={['#2563eb', '#079975', '#8557e7', '#ce8019'][i]} />
-              {label}
-              <b>{[248, 162, 48, 86][i]}</b>
-            </div>
-          );
-        })}
-      </div>
-      <div className={s.chart}>
-        <strong>Daily activity</strong>
-        <span>Last 14 days</span>
-        <div>
-          {[23, 41, 31, 59, 49, 74, 57, 35, 62, 83, 66, 94, 72, 87].map((height, i) => (
-            <i key={i} style={{ height: height + '%', animationDelay: i * 35 + 'ms' }} />
-          ))}
-        </div>
-      </div>
-    </>
-  );
+let aosReady: Promise<typeof import('aos')> | undefined;
+function useScrollAnimation() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    aosReady ??= import('aos').then((module) => {
+      module.default.init({ once: true, offset: 60, disableMutationObserver: true });
+      return module.default;
+    });
+    const ready = aosReady;
+    void ready.then((module) => module.refreshHard());
+    return () => {
+      void ready.then((module) => module.refreshHard());
+    };
+  }, []);
 }
 
-function Preview({ active, select }: { active: number; select: (i: number) => void }) {
-  const feature = features[active];
+function Tour() {
+  const ref = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref, { amount: 0.6 });
+  const reduced = useReducedMotion();
+  const [active, set] = useState(0);
+  const [paused, pause] = useState(false);
+  useEffect(() => {
+    const tabs = list.current;
+    const item = tabs?.children[active];
+    if (!tabs || !item || tabs.scrollWidth <= tabs.clientWidth) return;
+    const offset = item.getBoundingClientRect().left - tabs.getBoundingClientRect().left;
+    tabs.scrollBy({
+      left: offset - (tabs.clientWidth - item.clientWidth) / 2,
+      behavior: reduced ? 'instant' : 'smooth',
+    });
+  }, [active, reduced]);
+  const playing = visible && !paused && !reduced;
+  useEffect(() => {
+    if (!playing) return;
+    const next = window.setTimeout(
+      () => set((i) => (i + 1) % previews.length),
+      active === 0 ? 4200 : 2800,
+    );
+    return () => window.clearTimeout(next);
+  }, [playing, active]);
   return (
-    <section className={s.frame} aria-label="Interactive product preview with sample data">
-      <div className={s.screen}>
-        <aside>
-          <Brand />
-          {features.map(({ icon: Icon, name }, i) => (
-            <button key={name} aria-pressed={active === i} onClick={() => select(i)}>
-              <Icon size={17} />
-              {name}
-            </button>
-          ))}
-        </aside>
-        <div className={s.panel} key={active} aria-live="polite">
-          <div className={s.crumb}>
-            {active < 2 ? 'Outreach' : active === 2 ? 'Research' : 'Content'}
-            <ChevronRight size={14} />
-            {feature.name}
-            <small>Sample workspace</small>
+    <div
+      ref={ref}
+      id="demo"
+      className={s.tour}
+      role="region"
+      aria-label="Interactive GrowSeeker tour with sample data"
+    >
+      <div className={s.window} onPointerDown={() => pause(true)} onFocus={() => pause(true)}>
+        <div className={s.sidebar}>
+          <div className={s.appBrand}>
+            <Image src="/brand/growseeker-logo.svg" width={29} height={29} alt="" />
+            GrowSeeker
           </div>
-          {active === 1 ? (
-            <Analytics />
-          ) : (
-            <>
-              <div className={s.top}>
-                <strong>{feature.name}</strong>
-                {active < 3 ? <ListFilter /> : <CalendarDays />}
-              </div>
-              {feature.rows.map(([title, info, status]) => (
-                <div key={title} className={s.row}>
-                  <div>
-                    <strong>{title}</strong>
-                    <br />
-                    {info}
-                  </div>
-                  <span>{status}</span>
-                </div>
-              ))}
-            </>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Story() {
-  const [reply, setReply] = useState(true);
-  const [format, setFormat] = useState(0);
-  const formats = [
-    {
-      label: 'LinkedIn post',
-      icon: IconBrandLinkedinFilled,
-      date: 'Mon · 9:00 AM',
-      title: 'We cut our onboarding call from 45 minutes to 15.',
-      body: 'We stopped showing every feature. Instead, we asked one question before the call. “What do you need to get done today?”',
-    },
-    {
-      label: 'X thread',
-      icon: IconBrandX,
-      date: 'Wed · 4:30 PM',
-      title: 'Three changes that shortened our onboarding calls',
-      body: '1/ Ask for one goal before the call.\n2/ Walk through a real task together.\n3/ Send a recap they can use tomorrow.',
-    },
-    {
-      label: 'Article',
-      icon: Newspaper,
-      date: 'Fri · 10:30 AM',
-      title: 'Inside our 15-minute onboarding call',
-      body: 'A step-by-step guide to the question we send before every call, the live exercise and the follow-up checklist.',
-    },
-  ];
-  const current = formats[format];
-  return (
-    <>
-      <section className={s.story} id="workflows">
-        <div className={s.split}>
-          <div>
-            <strong className={s.kicker}>01 &nbsp; / &nbsp; LinkedIn campaigns</strong>
-            <h2>
-              She replied.
-              <br />
-              <em>Now what?</em>
-            </h2>
-            <p>
-              You sent Maya a checklist. Your follow-up is due tomorrow. Set it to send only if she
-              hasn’t replied, so a new conversation never starts with an awkward reminder.
-            </p>
-            <div className={s.options} aria-label="Example reply status">
-              {['Maya replied', 'No reply yet'].map((label, i) => (
-                <button key={label} aria-pressed={reply === (i === 0)} onClick={() => setReply(i === 0)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className={s.sequence} aria-live="polite">
-            <div>
-              <UserCheck />
-              <div>
-                <small>MONDAY · CONNECTED</small>Maya accepted your invitation
-              </div>
-            </div>
-            <div>
-              <Send />
-              <div>
-                <small>TUESDAY · MESSAGE SENT</small>“Hi Maya, here’s the onboarding checklist you asked
-                for.”
-              </div>
-            </div>
-            <div key={String(reply)}>
-              <MessageCircle />
-              <div>
-                <small>{reply ? 'WEDNESDAY · MAYA REPLIED' : 'WEDNESDAY · WAITING'}</small>
-                {reply
-                  ? '“Thanks! How do you use this with a new client?”'
-                  : 'No new messages from Maya'}
-              </div>
-            </div>
-            <div>
-              <Clock />
-              <div>
-                <small>THURSDAY · IF NO REPLY</small>
-                {reply ? 'Follow-up skipped' : 'Follow-up scheduled'}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className={s.split}>
-        <div className={s.paper} aria-live="polite">
-          <div key={format}>
-            <div>
-              <current.icon size={25} />
-              {current.label}
-              <small>{current.date}</small>
-            </div>
-            <h3>{current.title}</h3>
-            <p>{current.body}</p>
-            <span>
-              <CalendarDays size={16} /> Scheduled
-            </span>
-          </div>
-        </div>
-        <div>
-          <strong className={s.kicker}>02 &nbsp; / &nbsp; Research & publishing</strong>
-          <h2>
-            One idea.
-            <br />
-            <em>Three ways to tell it.</em>
-          </h2>
-          <p>
-            Track creators on LinkedIn and X in Research Studio. Filter by engagement and look for
-            questions that keep coming up. Add a lesson from your own work, then write a short post, a
-            thread and a deeper article. Give each one a place on the calendar.
-          </p>
-          <div className={s.options}>
-            {formats.map(({ label }, i) => (
-              <button key={label} aria-pressed={format === i} onClick={() => setFormat(i)}>
-                {label}
+          <div className={s.navList} ref={list}>
+            {previews.map(({ name, icon: Icon }, i) => (
+              <button
+                key={name}
+                onClick={() => {
+                  set(i);
+                  pause(true);
+                }}
+                aria-pressed={i === active}
+              >
+                <Icon />
+                {name}
               </button>
             ))}
           </div>
+          <div className={s.demoUser}>
+            <Avatar id={3} /> Evan Miller
+          </div>
         </div>
-      </section>
-    </>
+        <ProductFrame index={active} />
+      </div>
+      {active === 0 && <ReplyAlert />}
+      <div className={s.controls}>
+        <span>Sample workspace</span>
+        {previews.map(({ name }, i) => (
+          <button
+            key={name}
+            aria-label={'Show ' + name}
+            aria-current={i === active}
+            onClick={() => {
+              set(i);
+              pause(true);
+            }}
+          >
+            <span />
+          </button>
+        ))}
+        {!reduced && (
+          <button
+            onClick={() => pause(!paused)}
+            aria-label={paused ? 'Play preview' : 'Pause preview'}
+          >
+            {paused ? <Play /> : <Pause />}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
-function Ribbons() {
+function UseCases() {
+  const [role, change] = useState(0);
+  const [, title, body, index] = audiences[role];
+  const reduced = useReducedMotion();
   return (
-    <svg className={s.ribbons} viewBox="0 0 1500 550" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="thread">
-          <stop stopColor="#4088ff" />
-          <stop offset=".28" stopColor="#83d9ff" />
-          <stop offset=".7" stopColor="#7b8cff" />
-          <stop offset="1" stopColor="#7864ff" />
-        </linearGradient>
-      </defs>
-      {Array.from({ length: 32 }, (_, i) => (
-        <path
-          key={i}
-          d={`M-30 ${85 + i * 8} C230 ${80 + i * 13} 130 ${580 - i * 5} 565 527 S1115 ${520 - i * 8} 1270 ${342 + i * 3} S1410 ${160 + i * 3} 1540 ${135 + i * 7}`}
-          stroke="url(#thread)"
-          fill="none"
-        />
-      ))}
-    </svg>
-  );
-}
-
-const playbooks = [
-  {
-    role: 'Agency owners',
-    goal: 'Start a website redesign conversation.',
-    pain: 'Your portfolio gets likes, but the people who need a redesign rarely ask for a proposal.',
-    steps: [
-      [
-        'Find the right buyer',
-        'Save founders of online stores from LinkedIn search. Group them by what they sell so you can share relevant work.',
-      ],
-      [
-        'Show a fix they can use',
-        'Publish a checkout teardown on LinkedIn. Offer a short audit checklist to people who comment “audit”.',
-      ],
-      [
-        'Make the next step easy',
-        'Set up keyword delivery, then ask interested founders which part of checkout loses the most buyers.',
-      ],
-    ],
-    message:
-      '“Hi Maya, here’s the checkout checklist you asked for. Would a quick walkthrough of the mobile section help?”',
-  },
-  {
-    role: 'Founders',
-    goal: 'Learn why prospects hesitate.',
-    pain: 'You need customer feedback, but a generic request for a demo gives busy buyers little reason to reply.',
-    steps: [
-      [
-        'Listen before pitching',
-        'Track people in your market in Research Studio. Look for recurring questions in their most discussed posts.',
-      ],
-      [
-        'Share a specific lesson',
-        'Turn one question into a LinkedIn post and an X thread that show how your team tackled it.',
-      ],
-      [
-        'Invite a conversation',
-        'Start a campaign for relevant first-degree connections. Ask about their experience and stop follow-ups when they reply.',
-      ],
-    ],
-    message:
-      '“Hi Maya, we’ve been looking at where new users get stuck. Which step takes the most explaining on your onboarding calls?”',
-  },
-  {
-    role: 'Freelancers',
-    goal: 'Get back in touch between projects.',
-    pain: 'When work gets busy, you lose touch with the people most likely to refer your next client.',
-    steps: [
-      [
-        'Reconnect with past clients',
-        'Sync LinkedIn connections and put former clients and collaborators into separate lists.',
-      ],
-      [
-        'Show recent work',
-        'Schedule a short case study about a problem your next client might recognize.',
-      ],
-      [
-        'Follow up with context',
-        'Share a relevant example with your list. Check replies before deciding who to follow up with personally.',
-      ],
-    ],
-    message:
-      '“Hi Maya, I just finished a product launch page and remembered your spring release. Would you like to see the layout we used?”',
-  },
-];
-
-function Playbooks() {
-  const [choice, choose] = useState(0);
-  const example = playbooks[choice];
-  return (
-    <section id="solutions" className={s.guides}>
-      <strong className={s.kicker}>Growth playbooks</strong>
-      <h2>
-        What would you like to <em>achieve?</em>
-      </h2>
-      <div className={s.options} aria-label="Choose your role">
-        {playbooks.map(({ role }, i) => (
-          <button key={role} aria-pressed={i === choice} onClick={() => choose(i)}>
-            {role}
+    <section className={s.use} id="solutions" data-aos="reveal">
+      <h2>What are you working on?</h2>
+      <div className={s.choices}>
+        {audiences.map(([name], i) => (
+          <button key={name} aria-pressed={role === i} onClick={() => change(i)}>
+            {name}
           </button>
         ))}
       </div>
-      <div className={s.guide} key={choice} aria-live="polite">
-        <div>
-          <h3>{example.goal}</h3>
-          <p>{example.pain}</p>
-          <blockquote>
-            <b>Example LinkedIn message</b>
-            {example.message}
-          </blockquote>
-        </div>
-        <ol>
-          {example.steps.map(([title, text], i) => (
-            <li key={title}>
-              <span>{i + 1}</span>
-              <div>
-                <b>{title}</b>
-                <p>{text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={role}
+          initial={{ opacity: 0, y: reduced ? 0 : 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduced ? 0 : 0.18 }}
+          className={s.useBody}
+        >
+          <h3>{title}</h3>
+          <p>{body}</p>
+          <a href={'#step-' + index}>
+            Explore {steps[index].label} <ArrowRight />
+          </a>
+        </motion.div>
+      </AnimatePresence>
     </section>
   );
 }
-
 export default function Home() {
   const { user } = useAuth();
-  const [active, select] = useState(1);
   const [open, toggle] = useState(false);
+  useScrollAnimation();
   const url = user
     ? user.emailVerifiedAt
       ? '/dashboard/prospect-lists'
@@ -447,189 +353,175 @@ export default function Home() {
         'mailto:beta@growseeker.com?subject=GrowSeeker%20beta%20access');
   const action = (
     <a className={s.primary} href={url}>
-      {user ? 'Open dashboard' : AUTH_SIGNUP_UI ? 'Get started' : 'Request access'}
-      <ArrowRight size={17} />
+      {user
+        ? user.emailVerifiedAt
+          ? 'Open dashboard'
+          : 'Verify email'
+        : AUTH_SIGNUP_UI
+          ? 'Get started'
+          : 'Request access'}
+      <ArrowRight size={18} />
     </a>
   );
   return (
-    <div className={s.home}>
-      <header>
-        <Brand />
-        <nav data-open={open} onClick={() => toggle(false)}>
-          <a href="#demo">Product</a>
-          <a href="#workflows">How it works</a>
-          <a href="#solutions">Solutions</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#faq">FAQ</a>
-          {!user && <Link href="/login">Log in</Link>}
-        </nav>
-        {!user && <Link href="/login">Log in</Link>}
-        {action}
-        <button aria-label="Toggle navigation" aria-expanded={open} onClick={() => toggle(!open)}>
-          {open ? <X /> : <Menu />}
-        </button>
-      </header>
-      <main>
-        <div className={s.intro}>
-          <div className={s.hero}>
-            <div className={s.pitch}>
-              <div className={s.eyebrow}>
-                <IconBrandLinkedinFilled size={20} />
-                <IconBrandX size={17} /> Outreach &amp; publishing
-              </div>
-              <h1>
-                Turn LinkedIn
-                <br />
-                connections
-                <br />
-                <em>into clients.</em>
-              </h1>
-              <p>
-                Find the right prospects, follow up when they don’t reply, and stay visible with
-                scheduled posts on LinkedIn and X. Manage it all in GrowSeeker.
-              </p>
-              <div className={s.actions}>
-                {action}
-                <a href="#demo">
-                  <CirclePlay size={19} />
-                  See how it works
-                </a>
-              </div>
-            </div>
-            <Journey />
-          </div>
-        </div>
-        <div className={s.tour} id="demo">
-          <strong className={s.kicker}>Interactive product tour</strong>
-          <h2>
-            See what turns outreach <em>into replies.</em>
-          </h2>
-          <p>Explore a sample workspace. Choose a tool to see how it fits into your day.</p>
-          <Preview active={active} select={select} />
-          <div className={s.explain} aria-live="polite">
-            <div>
-              <b>{features[active].name}</b>
-              <p>
-                {active === 1
-                  ? 'Compare invitations, acceptances and replies. If people connect but few reply, try a more specific opening question in your next campaign.'
-                  : features[active].copy}
-              </p>
-            </div>
-            <button onClick={() => select((active + 1) % features.length)}>
-              Next tool <ArrowRight size={16} />
-            </button>
-          </div>
-        </div>
-        <Story />
-        <Playbooks />
-        <section className={s.features} id="features">
-          <h2>
-            Explore the tools behind <em>each step.</em>
-          </h2>
-          {features.map(({ name, icon: Icon, title, copy }, i) => (
-            <article key={name}>
-              <a href="#demo" onClick={() => select(i)}>
-                <Icon size={19} />
-                {name}
-                <ArrowRight size={16} />
-              </a>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
-          ))}
-        </section>
-        <section className={s.launch}>
-          <strong className={s.kicker}>Getting started</strong>
-          <h2>
-            From a blank workspace to <em>your first list.</em>
-          </h2>
-          <div>
-            {[
-              [
-                'Connect Chrome',
-                'Install the extension from Settings. Keep the relevant account signed in and the platform open for browser actions.',
-              ],
-              [
-                'Choose a small audience',
-                'Start with a group you know, like last month’s event attendees. Give the list a name you’ll recognize later.',
-              ],
-              [
-                'Review your message',
-                'Check the names, timing and reply conditions. Pick one useful resource to share with people who asked for it.',
-              ],
-            ].map(([title, copy], i) => (
-              <div key={title}>
-                <b>0{i + 1}</b>
-                <h3>{title}</h3>
-                <p>{copy}</p>
-              </div>
-            ))}
-          </div>
-          <p>
-            <strong>Before connecting an account</strong> ·{' '}
-            <a href="https://www.linkedin.com/help/linkedin/answer/a1341543">
-              LinkedIn prohibits extensions that scrape or automate activity
-            </a>
-            . These features can lead to account restrictions. Daily limits do not change platform rules.
-          </p>
-        </section>
-        <section id="pricing" className={s.price}>
-          <div>
-            GrowSeeker Pro
-            <h2>
-              {PRO_MONTHLY_USD} <small>for 30 days</small>
-            </h2>
-            In India, pay {PRO_MONTHLY_INR} via Razorpay.
-          </div>
-          <div>
-            <p>One prepaid plan for prospect lists, outreach campaigns, research and publishing.</p>
+    <div
+      className={s.home}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') toggle(false);
+      }}
+    >
+      <header className={s.header}>
+        <div className={s.bar}>
+          <Brand />
+          <nav id="public-nav" data-open={open} onClick={() => toggle(false)}>
+            <a href="#demo">Product</a>
+            <a href="#workflows">How it works</a>
+            <a href="#solutions">Solutions</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+            {!user && (
+              <Link className={s.mobileLogin} href="/login">
+                Log in
+              </Link>
+            )}
+          </nav>
+          <div className={s.account}>
+            {!user && <Link href="/login">Log in</Link>}
             {action}
           </div>
+          <button
+            aria-label="Toggle navigation"
+            className={s.toggle}
+            aria-controls="public-nav"
+            aria-expanded={open}
+            onClick={() => toggle(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+      <main>
+        <section className={s.hero}>
+          <div className={s.pitch}>
+            <div className={s.badge}>
+              <IconBrandLinkedinFilled color="#0968bf" />
+              <IconBrandX /> <span /> Outreach &amp; publishing
+            </div>
+            <h1>
+              Find prospects, publish content,
+              <br /> and turn <em>conversations into clients.</em>
+            </h1>
+            <p>
+              Grow your presence on LinkedIn and X, automate LinkedIn outreach, and manage every
+              reply from one workspace.
+            </p>
+            <div className={s.actions}>
+              {action}
+              <a className={s.secondary} href="#demo">
+                <CirclePlay size={19} />
+                Explore the product
+              </a>
+            </div>
+          </div>
+          <Tour />
         </section>
-        <section id="faq" className={s.faq}>
+        <section className={s.problems} id="workflows" data-aos="reveal">
+          <h2>Too much to keep in your head?</h2>
+          <p>Start with the task that keeps slipping through the cracks.</p>
+          <div className={s.tiles}>
+            {workflows.map(({ icon: Icon, title, body, link, step }) => (
+              <a key={step} href={'#step-' + step}>
+                <span>
+                  <Icon size={21} />
+                </span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+                <strong>
+                  {link} <ArrowUpRight size={16} />
+                </strong>
+              </a>
+            ))}
+          </div>
+        </section>
+        <div id="features">
+          {steps.map(({ icon: Icon, title, body, label, group }, i) => (
+            <section key={label} id={'step-' + i} className={s.feature} data-aos="reveal">
+              <div className={s.copy}>
+                <span>
+                  <Icon />
+                  {label}
+                </span>
+                <h2>{title}</h2>
+                <p>{body}</p>
+              </div>
+              <ScreenGallery group={group} />
+            </section>
+          ))}
+        </div>
+        <UseCases />
+        <section className={s.plans} id="pricing">
+          <h2>Build your audience for free.</h2>
+          <p>Publish consistently on LinkedIn and X. Upgrade when you need more campaigns, deeper research or one inbox for prospect replies.</p>
+          <div className={s.planGrid}>
+            <article>
+              <h3>Free</h3>
+              <div><strong>₹0</strong> forever</div>
+              <p>No payment details required.</p>
+              <ul>
+                <li>Unlimited prospects, 5 lists and full connection sync</li>
+                <li>400 LinkedIn profile email checks a month</li>
+                <li>1 active campaign with a single sequence</li>
+                <li>50 posts per network each month</li>
+                <li>10 LinkedIn articles and 5 X articles a month</li>
+                <li>4 research profiles with 10 recent posts each</li>
+                <li>10 automatic replies and 50 AI requests a day</li>
+                <li>50 MCP tool calls a month</li>
+              </ul>
+              <a href={url}>{user?'Open dashboard':'Start free'}</a>
+            </article>
+            <article>
+              <h3>Pro</h3>
+              <div><strong>{PRO_MONTHLY_INR}</strong> / month in India</div>
+              <p>{PRO_MONTHLY_USD} per month internationally</p>
+              <ul>
+                <li>Unlimited lists, advanced filters and CSV export</li>
+                <li>2,000 LinkedIn profile email checks a month</li>
+                <li>10 active campaigns and a unified reply inbox</li>
+                <li>300 LinkedIn posts and 500 X posts a month</li>
+                <li>50 LinkedIn articles and 30 X articles a month</li>
+                <li>50 research profiles, Patterns and Opportunities</li>
+                <li>Custom reply style, review controls and up to 50 automatic replies a day</li>
+                <li>2,000 MCP tool calls a month</li>
+              </ul>
+              <a href={user?.emailVerifiedAt?'/dashboard/billing':url}>{user?'View Pro in Billing':'Create an account for Pro'}</a>
+            </article>
+          </div>
+          <p>Pro renews monthly through Razorpay in India or Cryptomus internationally. Cancel in Billing anytime. Free accounts are never charged automatically.</p>
+          <p>Profile checks find emails only when visible to you. AI features use your Gemini key. Provider charges and platform limits may apply.</p>
+        </section>
+        <section id="faq" className={s.faq} data-aos="reveal">
           <h2>Before you start</h2>
-          {[
-            [
-              'Do I need to keep Chrome open?',
-              'Yes. Connect the GrowSeeker Chrome extension and keep the relevant platform open and signed in for scheduled publishing, outreach and research.',
-            ],
-            [
-              'Can I message people I already know?',
-              'Yes. Choose first-degree connections from People Search or your synced lists to skip the invitation. Set daily limits in extension settings.',
-            ],
-            [
-              'Does every contact include an email?',
-              'No. GrowSeeker adds available contact and company details as it processes profiles within daily limits. You can filter for contacts with email.',
-            ],
-            [
-              'Can I publish without X Premium?',
-              'You can schedule standard X posts and threads. Long-form X articles require Premium. LinkedIn posts and articles work independently.',
-            ],
-          ].map(([question, answer]) => (
-            <details key={question}>
-              <summary>{question}</summary>
-              <p>{answer}</p>
+          {faq.map(([q, a]) => (
+            <details key={q}>
+              <summary>
+                {q}
+                <ChevronDown />
+              </summary>
+              <p>{a}</p>
             </details>
           ))}
         </section>
-        <section className={s.end}>
-          <Ribbons />
-          <h2>
-            Start your next
-            <br />
-            <em>client conversation.</em>
-          </h2>
+        <section className={s.end} data-aos="reveal">
+          <h2>Your next client starts with a conversation.</h2>
+          <p>Find the right people, share your expertise and keep the conversation going.</p>
           {action}
-          <Link href="/contact">
-            Talk to us <ArrowRight size={16} />
-          </Link>
         </section>
       </main>
-      <footer>
+      <footer className={s.footer}>
         <Brand />
-        {LEGAL_NAV.map((item) => (
-          <Link key={item.href} href={item.href}>
-            {item.label}
+        {LEGAL_NAV.map(({ href, label }) => (
+          <Link key={href} href={href}>
+            {label}
           </Link>
         ))}
       </footer>

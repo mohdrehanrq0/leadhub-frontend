@@ -1,4 +1,5 @@
 'use client';
+import {activateCampaign} from '@/lib/campaign-activation';
 
 import { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -187,7 +188,7 @@ export default function CampaignDetailPage() {
   async function startCampaign() {
     setBusy(true);
     try {
-      await api.post(`/api/campaigns/${campaignId}/start`);
+      if(!await activateCampaign(campaignId)){await loadCampaign();return;}
       flushLinkedInOutbox(2500, campaignId);
       window.setTimeout(() => flushLinkedInOutbox(2500, campaignId), 2_000);
       window.setTimeout(() => flushLinkedInOutbox(2500, campaignId), 8_000);

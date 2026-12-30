@@ -7,7 +7,6 @@ import { getApiBaseUrl } from '@/lib/api-base';
 import {
   SettingsCard,
   SettingsPanel,
-  settingsBtnSecondary,
 } from '@/components/settings/primitives';
 import {
   IconBook,
@@ -16,16 +15,14 @@ import {
   IconCheck,
   IconCode,
   IconCopy,
-  IconKey,
   IconLink,
   IconPlugConnected,
-  IconRobot,
   IconShieldCheck,
   IconSparkles,
   IconTerminal2,
 } from '@tabler/icons-react';
 
-type GuidePlatform = 'claude' | 'grok' | 'chatgpt' | 'cursor';
+type GuidePlatform = 'claude' | 'chatgpt' | 'cursor';
 
 const PRODUCTION_MCP_URL = 'https://api.growseeker.com/mcp';
 const CLAUDE_PLUGIN_REPO_URL = 'https://github.com/mohdrehanrq0/leadhub-claude-plugin';
@@ -123,27 +120,6 @@ export default function SettingsDocsPage() {
     return PRODUCTION_MCP_URL;
   }, []);
 
-  const grokApiSnippet = useMemo(
-    () =>
-      JSON.stringify(
-        {
-          model: 'grok-4',
-          input: 'List my latest 5 LinkedIn drafts in GrowSeeker.',
-          tools: [
-            {
-              type: 'mcp',
-              server_url: mcpUrl,
-              server_label: 'leadhub',
-              authorization: 'Bearer lh_your_service_api_key',
-            },
-          ],
-        },
-        null,
-        2,
-      ),
-    [mcpUrl],
-  );
-
   const cursorConfigSnippet = useMemo(
     () =>
       JSON.stringify(
@@ -160,30 +136,8 @@ export default function SettingsDocsPage() {
     [mcpUrl],
   );
 
-  const claudeDesktopLocalSnippet = useMemo(
-    () =>
-      JSON.stringify(
-        {
-          mcpServers: {
-            'leadhub-content': {
-              command: 'node',
-              args: ['/path/to/leadhub-mcp/dist/index.js'],
-              env: {
-                LEADHUB_BASE_URL: mcpUrl.replace(/\/mcp$/, ''),
-                LEADHUB_API_KEY: 'lh_your_service_api_key',
-              },
-            },
-          },
-        },
-        null,
-        2,
-      ),
-    [mcpUrl],
-  );
-
   const platformTabs: Array<{ id: GuidePlatform; label: string; badge: string; icon: React.ComponentType<{ className?: string }> }> = [
     { id: 'claude', label: 'Claude', badge: 'OAuth / Plugin', icon: IconSparkles },
-    { id: 'grok', label: 'Grok Bot', badge: 'API Key', icon: IconRobot },
     { id: 'chatgpt', label: 'ChatGPT', badge: 'OAuth Plugin', icon: IconBrandOpenai },
     { id: 'cursor', label: 'Cursor', badge: 'OAuth', icon: IconTerminal2 },
   ];
@@ -193,14 +147,8 @@ export default function SettingsDocsPage() {
       {/* Overview / Endpoint Card */}
       <SettingsCard
         title="GrowSeeker MCP Server"
-        description="Connect your GrowSeeker workspace to Claude, Grok Bot, ChatGPT, or Cursor using the hosted Model Context Protocol (MCP) server."
+        description="Connect your GrowSeeker workspace to Claude, ChatGPT, or Cursor using the hosted Model Context Protocol (MCP) server."
         icon={IconPlugConnected}
-        actions={
-          <Link href="/dashboard/settings/developer-api" className={settingsBtnSecondary}>
-            <IconKey className="h-4 w-4" />
-            Manage API Keys
-          </Link>
-        }
       >
         <div className="space-y-4">
           <CopyBox label="Hosted MCP Server URL (Streamable HTTP)" value={mcpUrl} />
@@ -212,14 +160,6 @@ export default function SettingsDocsPage() {
               </p>
               <p className="mt-1 text-sm text-settings-ink">
                 Used by <strong>Claude</strong>, <strong>ChatGPT</strong>, and <strong>Cursor</strong>. Sign in with your GrowSeeker account and pick a workspace.
-              </p>
-            </div>
-            <div className="rounded-xl border border-settings-line bg-settings-canvas p-3.5">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-settings-muted">
-                Static Bearer API Key
-              </p>
-              <p className="mt-1 text-sm text-settings-ink">
-                Used by <strong>Grok Bot</strong>, the <strong>xAI API</strong>, and custom scripts. Uses an <code className="rounded bg-settings-soft px-1 py-0.5 text-xs">lh_...</code> key from Developer API.
               </p>
             </div>
             <div className="rounded-xl border border-settings-line bg-settings-canvas p-3.5">
@@ -377,115 +317,6 @@ export default function SettingsDocsPage() {
             </div>
           </SettingsCard>
 
-          <SettingsCard
-            title="Method 3: Claude Desktop Local Config (Advanced / Stdio)"
-            description="Alternative local setup using the leadhub-mcp package and a static API key — useful for local development or custom setups."
-            icon={IconCode}
-          >
-            <StepList
-              steps={[
-                {
-                  title: 'Create a GrowSeeker Service API Key',
-                  detail: (
-                    <p>
-                      Go to{' '}
-                      <Link href="/dashboard/settings/developer-api" className="font-medium text-settings-accent underline">
-                        Settings → Developer API
-                      </Link>{' '}
-                      and create a key with <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">content:read</code> and <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">content:write</code> scopes.
-                    </p>
-                  ),
-                },
-                {
-                  title: 'Add to claude_desktop_config.json',
-                  detail: (
-                    <div className="mt-2 space-y-2">
-                      <p>
-                        Open <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">~/Library/Application Support/Claude/claude_desktop_config.json</code> (macOS) and add:
-                      </p>
-                      <CopyBox label="claude_desktop_config.json" value={claudeDesktopLocalSnippet} />
-                    </div>
-                  ),
-                },
-                {
-                  title: 'Restart Claude Desktop',
-                  detail: <p>Quit and reopen Claude Desktop so it loads the local MCP server.</p>,
-                },
-              ]}
-            />
-          </SettingsCard>
-        </div>
-      ) : null}
-
-      {/* GROK BOT GUIDE */}
-      {platform === 'grok' ? (
-        <div className="space-y-5">
-          <SettingsCard
-            title="Connect GrowSeeker to Grok Bot (Custom Connector)"
-            description="Grok connects using a static Bearer API key instead of OAuth."
-            icon={IconRobot}
-            actions={
-              <Link href="/dashboard/settings/developer-api" className={settingsBtnSecondary}>
-                <IconKey className="h-4 w-4" />
-                Create API Key
-              </Link>
-            }
-          >
-            <StepList
-              steps={[
-                {
-                  title: 'Create a GrowSeeker Service API Key',
-                  detail: (
-                    <p>
-                      Go to{' '}
-                      <Link href="/dashboard/settings/developer-api" className="font-medium text-settings-accent underline">
-                        Settings → Developer API
-                      </Link>{' '}
-                      and create a new token. Select <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">content:read</code> to let Grok read posts, and add <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">content:write</code> if Grok should create, edit, or schedule posts. Copy the <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">lh_...</code> key.
-                    </p>
-                  ),
-                },
-                {
-                  title: 'Open Custom Connectors in Grok Bot',
-                  detail: (
-                    <p>
-                      In Grok Bot, open <strong>Connect apps → Add a custom connector</strong>.
-                    </p>
-                  ),
-                },
-                {
-                  title: 'Enter the MCP URL and Authorization Header',
-                  detail: (
-                    <div className="mt-2 space-y-2.5">
-                      <CopyBox label="Server URL" value={mcpUrl} />
-                      <CopyBox label="Authorization Header" value="Authorization: Bearer lh_your_service_api_key" />
-                    </div>
-                  ),
-                },
-                {
-                  title: 'Save and test',
-                  detail: (
-                    <p>
-                      Save the connector and ask Grok: <em>&quot;Show my upcoming scheduled LinkedIn posts from GrowSeeker.&quot;</em>
-                    </p>
-                  ),
-                },
-              ]}
-            />
-          </SettingsCard>
-
-          <SettingsCard
-            title="Connect via xAI Grok API (Responses API)"
-            description="Use GrowSeeker MCP programmatically in your own Grok bot or backend."
-            icon={IconCode}
-          >
-            <div className="space-y-3">
-              <p className="text-sm text-settings-muted">
-                Pass the hosted MCP URL and your <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">lh_...</code> key in the <code className="rounded bg-settings-canvas px-1 py-0.5 text-xs">tools</code> array:
-              </p>
-              <CopyBox label="xAI Responses API Payload" value={grokApiSnippet} />
-            </div>
-          </SettingsCard>
         </div>
       ) : null}
 
@@ -635,9 +466,7 @@ export default function SettingsDocsPage() {
             <Link href="/acceptable-use" className="font-medium text-settings-accent underline">
               Acceptable Use Policy
             </Link>
-            . Keep API keys secret, scope them to the minimum permissions needed, and revoke unused
-            keys. You are responsible for lawful use of prospect data retrieved or submitted via the
-            API.
+            . You are responsible for lawful use of prospect data.
           </p>
           <p>
             Do not attempt to bypass rate limits or credit metering. Report suspected abuse to{' '}
@@ -655,27 +484,23 @@ export default function SettingsDocsPage() {
         description="Common issues and how workspace permissions work."
         icon={IconShieldCheck}
       >
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2">
           <div className="rounded-xl border border-settings-line bg-settings-canvas p-3.5 text-sm">
             <p className="font-semibold text-settings-ink">401 Unauthorized</p>
             <p className="mt-1 text-xs leading-5 text-settings-muted">
-              For Claude/ChatGPT/Cursor, reconnect the integration to refresh your OAuth session. For Grok, check that your <code className="rounded bg-settings-soft px-1">lh_...</code> key is active and prefixed with <code className="rounded bg-settings-soft px-1">Bearer </code>.
+              For Claude/ChatGPT/Cursor, reconnect the integration to refresh your OAuth session.
             </p>
           </div>
           <div className="rounded-xl border border-settings-line bg-settings-canvas p-3.5 text-sm">
             <p className="font-semibold text-settings-ink">403 or Read-Only Error</p>
             <p className="mt-1 text-xs leading-5 text-settings-muted">
-              Your API key is missing <code className="rounded bg-settings-soft px-1">content:read</code> or <code className="rounded bg-settings-soft px-1">content:write</code>. Create a new key in Developer API with the required scopes.
+              Reconnect and approve the required workspace permissions.
             </p>
           </div>
           <div className="rounded-xl border border-settings-line bg-settings-canvas p-3.5 text-sm">
             <p className="font-semibold text-settings-ink">Revoking Access</p>
             <p className="mt-1 text-xs leading-5 text-settings-muted">
-              Each connection is scoped to one workspace. Revoke an API key anytime in{' '}
-              <Link href="/dashboard/settings/developer-api" className="font-medium text-settings-accent underline">
-                Developer API
-              </Link>{' '}
-              or remove the connector in your AI client.
+              Remove the workspace connector in your AI client.
             </p>
           </div>
         </div>

@@ -1,4 +1,5 @@
 'use client';
+import { GeminiSettings } from '@/components/settings/PersonalGemini';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -114,6 +115,7 @@ export default function ProfileSettingsPage() {
           </span>
         </div>
       </SettingsCard>
+      <GeminiSettings />
       <SettingsCard
         title="Password"
         description="We’ll email you a link and a code to set a new password."

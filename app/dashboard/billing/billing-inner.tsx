@@ -1,35 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { IconCheck, IconLoader2, IconReceipt, IconSparkles } from '@tabler/icons-react';
+import { IconReceipt } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import api from '../../../lib/api';
-import { BYOK_UI_ENABLED } from '../../../lib/features';
 import { useAuth } from '../../../context/AuthContext';
 import { PageHeader } from '../../../components/layout/PageHeader';
-import { detectIsIndiaUser, formatPackPrice } from '../../../lib/currency';
-import { CreditCheckoutModal, type CreditPack } from '../../../components/billing/CreditCheckoutModal';
-
-type PlanInfo = {
-  plan: 'free' | 'pro';
-  status: string;
-  proUntil: string | null;
-  isPro: boolean;
-  upgradeUrl: string;
-  periodDays: number;
-  proPack: {
-    id: string;
-    slug: string;
-    name: string;
-    description: string | null;
-    priceInrPaise: number;
-    priceUsdCents: number;
-    isActive: boolean;
-  } | null;
-};
-
+import { detectIsIndiaUser } from '@/lib/currency';
 type PaymentRow = {
   id: string;
   status: string;
@@ -57,219 +34,207 @@ export default function BillingPage() {
   return <WorkspaceBilling key={activeWorkspaceId} />;
 }
 
+type Usage = {
+  isPro: boolean;
+  proUntil: string | null;
+  limits: Record<string, number | null>;
+  used: Record<string, number>;
+  subscription: { status: string; provider: string } | null;
+};
+const sections = [
+  [
+    'Workspace',
+    ['lists', 'Prospect lists'],
+    ['campaigns', 'Active campaigns'],
+    ['creators', 'Research profiles'],
+  ],
+  [
+    'Monthly allowance',
+    ['linkedin', 'LinkedIn posts'],
+    ['linkedin_article', 'LinkedIn articles'],
+    ['x', 'X posts'],
+    ['x_article', 'X articles'],
+    ['enrichment', 'Connection checks'],
+    ['mcp', 'MCP tool calls'],
+  ],
+  ['Today', ['ai', 'Gemini requests'], ['replies', 'Automatic replies']],
+] as const;
 function WorkspaceBilling() {
-  const searchParams = useSearchParams();
-  const [historyError, setHistoryError] = useState(false);
-  const isIndia = detectIsIndiaUser();
-
-  const [plan, setPlan] = useState<PlanInfo | null>(null);
+  const [plan, set] = useState<Usage>();
   const [payments, setPayments] = useState<PaymentRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [checkoutPack, setCheckoutPack] = useState<CreditPack | null>(null);
-  const [pollingCrypto, setPollingCrypto] = useState(false);
-
+  const [historyError, setHistoryError] = useState(false);
+  const [loading, busy] = useState(false);
+  const [india, region] = useState(detectIsIndiaUser);
+  const [error, fail] = useState('');
   const load = useCallback(async () => {
     try {
-      setLoading(true);
-      const [planRes, payRes] = await Promise.all([
-        api.get('/api/billing/plan'),
-        api.get('/api/credits/payments', { params: { limit: 20 } }).catch(() => null),
-      ]);
-      setPlan(planRes.data.data);
-      setHistoryError(!payRes);
-      setPayments(payRes?.data.data ?? []);
-    } catch (err) {
-      toast.error(errorMessage(err, 'Failed to load billing.'));
-    } finally {
-      setLoading(false);
+      const { data } = await api.get('/api/billing/usage');
+      set(data.data);
+      fail('');
+      const sub = data.data.subscription;
+      if (sub && ['active', 'pending', 'cancelling', 'past_due'].includes(sub.status))
+        region(sub.provider === 'razorpay');
+      api
+        .get('/api/credits/payments', { params: { limit: 20 } })
+        .then((r) => {
+          setPayments(r.data.data || []);
+          setHistoryError(false);
+        })
+        .catch(() => setHistoryError(true));
+    } catch {
+      fail('Unable to load billing. Try again.');
     }
   }, []);
-
   useEffect(() => {
-    void load();
-  }, [load]);
-
-  useEffect(() => {
-    const payment = searchParams.get('payment');
-    const orderId = searchParams.get('order_id');
-    if (payment !== 'cryptomus' || !orderId) return;
-
-    let cancelled = false;
-    let attempts = 0;
-    setPollingCrypto(true);
-
-    const poll = async () => {
-      while (!cancelled && attempts < 40) {
-        attempts += 1;
-        try {
-          const res = await api.get('/api/credits/cryptomus/status', {
-            params: { order_id: orderId },
-          });
-          const status = res.data.data?.status;
-          if (status === 'succeeded') {
-            toast.success('Payment confirmed — Pro is active.');
-            await load();
-            setPollingCrypto(false);
-            return;
-          }
-          if (status === 'failed' || status === 'cancelled') {
-            toast.error('Payment failed or was cancelled.');
-            setPollingCrypto(false);
-            return;
-          }
-        } catch {
-          // keep polling
-        }
-        await new Promise((r) => setTimeout(r, 3000));
-      }
-      if (!cancelled) {
-        toast.message('Still confirming payment… check back shortly.');
-        setPollingCrypto(false);
-      }
-    };
-
-    void poll();
+    const start=window.setTimeout(load,0);
+    window.addEventListener('focus', load);
     return () => {
-      cancelled = true;
+      window.clearTimeout(start);
+      window.removeEventListener('focus', load);
     };
-  }, [searchParams, load]);
-
-  if (loading && !plan) {
-    return <div className="h-40 max-w-4xl skeleton" />;
+  }, [load]);
+  async function change(action: string) {
+    if (
+      loading ||
+      (action === 'cancel' &&
+        !confirm('Cancel automatic renewal? Paid access continues until your current period ends.'))
+    )
+      return;
+    busy(true);
+    try {
+      const { data } = await api.post('/api/billing/subscription/' + action, {
+        region: india ? 'IN' : 'INTL',
+      });
+      if (data.url) {
+        window.location.assign(data.url);
+        return;
+      }
+      await load();
+      toast.success(action === 'cancel' ? 'Cancellation confirmed' : 'Subscription checked');
+    } catch (e) {
+      toast.error(errorMessage(e, 'Could not update subscription.'));
+    } finally {
+      busy(false);
+    }
   }
-
   if (!plan)
     return (
-      <section className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6">
-        <h1 className="text-lg font-semibold">Billing could not load</h1>
-        <button type="button" className="mt-3 font-medium text-blue-700" onClick={() => void load()}>
-          Try again
-        </button>
-      </section>
+      <div className="p-6">{error ? <button onClick={load}>{error}</button> : 'Loading your plan…'}</div>
     );
-  const proPack = plan.proPack?.isActive ? plan.proPack : null;
-  const price = proPack
-    ? formatPackPrice(proPack.priceInrPaise, proPack.priceUsdCents, isIndia ? 'INR' : 'USD')
-    : null;
-  const checkoutAsPack: CreditPack | null = proPack
-    ? {
-        id: proPack.id,
-        slug: proPack.slug,
-        name: proPack.name,
-        description: proPack.description,
-        credits: 0,
-        priceInrPaise: proPack.priceInrPaise,
-        priceUsdCents: proPack.priceUsdCents,
-        isCustom: false,
-        isActive: proPack.isActive,
-      }
-    : null;
-
+  const state = plan.subscription?.status;
+  const pending = state === 'pending',
+    managed = !!state && ['active', 'pending', 'past_due', 'cancelling', 'creating'].includes(state);
   return (
     <div className="mx-auto max-w-5xl space-y-5 text-slate-900">
       <PageHeader
         eyebrow="Workspace"
-        title="Billing"
-        description="Manage your plan and review recent payments."
-        actions={
-          <Link
-            className="text-sm font-semibold text-blue-700 hover:underline"
-            href="/dashboard/settings/profile"
-          >
-            Account settings →
-          </Link>
-        }
+        title="Plan and usage"
+        description="Track your limits and manage your subscription."
       />
-
-      {pollingCrypto && (
-        <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <IconLoader2 size={16} className="animate-spin" />
-          Confirming crypto payment…
-        </div>
-      )}
-
-      <section className="grid items-center gap-6 rounded-3xl bg-gradient-to-br from-[#0d1935] via-[#16377a] to-blue-600 p-6 text-white sm:grid-cols-[1fr_auto] sm:p-8">
+      {error && <p role="alert">{error}</p>}
+      <section className="grid gap-6 rounded-3xl bg-slate-950 p-6 text-white md:grid-cols-[1fr_auto] md:p-8">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-blue-200">Current plan</p>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight">
-            {plan.isPro ? 'GrowSeeker Pro' : 'GrowSeeker Free'}
-          </h2>
-          <p className="mt-2 text-sm text-blue-100">
+          <p className="text-xs font-semibold uppercase tracking-widest text-indigo-200">Current plan</p>
+          <h2 className="my-2 text-3xl font-semibold">GrowSeeker {plan.isPro ? 'Pro' : 'Free'}</h2>
+          <p className="max-w-lg text-sm leading-6 text-slate-300">
             {plan.isPro
-              ? plan.proUntil
-                ? 'Active until ' +
-                  new Date(plan.proUntil).toLocaleDateString(undefined, {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })
-                : 'Pro access is active'
-              : 'Save profiles and import people who comment on posts.'}
+              ? 'Campaign inbox, advanced research and custom reply controls are included.'
+              : 'Keep unlimited prospects and sync all your connections. Pro adds 10 active campaigns, a shared campaign inbox, Patterns, Opportunities and customizable AI replies.'}
           </p>
-        </div>
-        {checkoutAsPack ? (
-          <div className="rounded-2xl border border-white/20 bg-white/10 p-4">
-            <p className="text-sm text-blue-100">
-              <strong className="mr-1 text-2xl font-semibold text-white">{price}</strong> for{' '}
-              {plan.periodDays} days
+          {plan.proUntil && plan.isPro && (
+            <p className="mt-3 text-sm">Paid through {new Date(plan.proUntil).toLocaleDateString()}</p>
+          )}
+          {managed && (
+            <p className="mt-2 text-indigo-200">
+              {plan.subscription?.provider} ·{' '}
+              {state === 'cancelling' ? 'Renewal turned off' : state?.replace('_', ' ')}
             </p>
-            <button
-              type="button"
-              disabled={loading || pollingCrypto}
-              onClick={() => setCheckoutPack(checkoutAsPack)}
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-60"
+          )}
+        </div>
+        <div className="flex max-w-xs flex-col items-start gap-3 text-sm">
+          {!managed && !plan.isPro && (
+            <select
+              aria-label="Billing region"
+              className="rounded-lg bg-slate-800 p-2"
+              value={india ? 'IN' : 'INTL'}
+              onChange={(e) => region(e.target.value === 'IN')}
             >
-              <IconSparkles size={17} />
-              {plan.isPro ? 'Extend Pro' : 'Upgrade to Pro'}
+              <option value="IN">India · Razorpay</option>
+              <option value="INTL">International · Cryptomus</option>
+            </select>
+          )}
+          {((!managed && !plan.isPro) || pending) && (
+            <>
+              <button
+                disabled={loading}
+                onClick={() => change('start')}
+                className="rounded-xl bg-indigo-500 px-5 py-3 font-semibold hover:bg-indigo-600"
+              >
+                {pending ? 'Resume checkout' : 'Upgrade to Pro'} · {india ? '₹499' : '$9'}/month
+              </button>
+              <p className="text-xs leading-5 text-slate-300">
+                Renews monthly after authorization. Cancel here anytime.{' '}
+                {!india && 'A funded Cryptomus account is required.'}
+              </p>
+            </>
+          )}
+          {managed && (
+            <button disabled={loading} onClick={() => change('refresh')} className="font-medium underline">
+              Check payment status
             </button>
-            <p className="mt-2 text-center text-xs text-blue-100">Prepaid · No automatic renewal</p>
-          </div>
-        ) : (
-          <Link className="text-sm underline" href="/contact">
-            Checkout unavailable · Contact support
-          </Link>
-        )}
+          )}
+          {managed && state !== 'cancelling' && state !== 'creating' && (
+            <button
+              disabled={loading}
+              onClick={() => change('cancel')}
+              className="text-slate-300 underline"
+            >
+              {pending ? 'Cancel checkout' : 'Cancel renewal'}
+            </button>
+          )}
+        </div>
       </section>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-semibold">{plan.isPro ? 'Included with Pro' : 'What Pro adds'}</h2>
-          <ul className="mt-4 space-y-3 text-sm text-slate-600">
-            {[
-              'Import people who reacted to a post',
-              'Import People Search results and event attendees',
-              'Export results to CSV',
-              'Withdraw pending invitations',
-            ].map((label) => (
-              <li key={label} className="flex items-start gap-2">
-                <IconCheck size={17} className="mt-0.5 shrink-0 text-emerald-600" />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-semibold">Payments and renewals</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            Each purchase adds {plan.periodDays} days of Pro access. To stop, skip the next purchase.
-          </p>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            {isIndia
-              ? 'Pay in INR with Razorpay or choose Cryptomus for a USD quote.'
-              : 'Pay with Cryptomus. Your checkout total is shown in USD.'}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-4 text-sm font-medium text-blue-700">
-            <Link href="/refund-policy">Refund policy ↗</Link>
-            <Link href="/contact">Billing support ↗</Link>
+      {sections.map(([title, ...items]) => (
+        <section key={title} className="rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 className="mb-4 font-semibold">{title}</h2>
+          <div className="grid gap-x-7 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map(([k, label]) => {
+              const used = Number(plan.used[k] || 0),
+                cap = plan.limits[k],
+                ratio = cap ? used / cap : 0;
+              return (
+                <div key={k}>
+                  <div className="flex justify-between gap-2 text-sm">
+                    <span>{label}</span>
+                    <strong className="tabular-nums">
+                      {used} / {cap ?? '∞'}
+                    </strong>
+                  </div>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={
+                        'h-full rounded-full ' +
+                        (ratio >= 1 ? 'bg-rose-500' : ratio >= 0.8 ? 'bg-amber-500' : 'bg-indigo-500')
+                      }
+                      style={{ width: Math.min(100, ratio * 100) + '%' }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </section>
-      </div>
-
+      ))}
+      <p className="text-xs leading-5 text-slate-500">
+        Daily and calendar-month limits reset at midnight UTC. Scheduled posts reserve a slot in their
+        scheduled month. Connection checks use the extension and count even when a profile has no visible
+        email. Gemini uses your own key.
+      </p>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-semibold">
             <IconReceipt size={19} className="text-blue-600" />
-            Payment history
+            Earlier credit and prepaid purchases
           </h2>
           <button
             type="button"
@@ -282,12 +247,10 @@ function WorkspaceBilling() {
         </div>
         {historyError ? (
           <p role="alert" className="text-sm text-amber-800">
-            Payment history couldn’t load. Refresh to try again.
+            Earlier credit and prepaid purchases couldn’t load. Refresh to try again.
           </p>
         ) : payments.length === 0 ? (
-          <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">
-            No payments yet. Future purchases will appear here.
-          </p>
+          <p className="rounded-xl bg-slate-50 p-5 text-sm text-slate-600">No previous purchases.</p>
         ) : (
           <>
             <p className="text-xs text-slate-500">Up to 20 recent payments</p>
@@ -325,23 +288,6 @@ function WorkspaceBilling() {
           </>
         )}
       </section>
-
-      {BYOK_UI_ENABLED && (
-        <p className="text-xs text-text-200">
-          Need API keys?{' '}
-          <Link href="/dashboard/settings/api-keys" className="font-semibold text-primary underline">
-            Configure BYOK providers
-          </Link>
-        </p>
-      )}
-
-      <CreditCheckoutModal
-        periodDays={plan.periodDays}
-        pack={checkoutPack}
-        open={Boolean(checkoutPack)}
-        onClose={() => setCheckoutPack(null)}
-        onSuccess={() => void load()}
-      />
     </div>
   );
 }

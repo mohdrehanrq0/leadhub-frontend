@@ -1,4 +1,5 @@
 'use client';
+import {Upgrade,usePro} from '@/components/billing/PlanAccess';
 
 import { Discovery } from '@/components/content-research/Discovery';
 import { CreatorPatterns, SelectionDraft } from '@/components/content-research/CreatorPatterns';
@@ -490,6 +491,7 @@ function profileIdentity(
 }
 
 export default function ResearchStudioPage() {
+ const pro=usePro();
   const [studio, setStudio] = useState<ResearchProject | null>(null);
   const [readiness, setReadiness] = useState<StudioReadiness | null>(null);
   const [tab, setTab] = useState<TabId>('profiles');
@@ -883,8 +885,8 @@ export default function ResearchStudioPage() {
         {(
           [
             ['profiles', 'Profiles'],
-            ['patterns', 'Patterns'],
-            ['discovery', 'Opportunities'],
+            ['patterns', pro?'Patterns':'Patterns · Pro'],
+            ['discovery', pro?'Opportunities':'Opportunities · Pro'],
             ['about', 'About you'],
           ] as const
         ).map(([id, label]) => (
@@ -904,7 +906,7 @@ export default function ResearchStudioPage() {
         ))}
       </nav>
 
-      {tab === 'discovery' ? <Discovery /> : tab === 'patterns' ? <CreatorPatterns /> : tab === 'profiles' ? (
+      {!pro&&(tab==='patterns'||tab==='discovery')?<Upgrade title="Discover patterns and opportunities">Compare creators and find gaps in the topics they cover with Pro.</Upgrade>:tab === 'discovery' ? <Discovery /> : tab === 'patterns' ? <CreatorPatterns /> : tab === 'profiles' ? (
         <div className="flex min-w-0 flex-1 flex-col items-stretch gap-6 pt-6 lg:flex-row lg:items-start lg:gap-8">
           {/* Left rail — Stitch asymmetric master-detail */}
           <aside className="flex w-full shrink-0 flex-col gap-5 rounded-lg border border-zinc-200/80 bg-white p-4 lg:w-[300px] lg:self-start shadow-sm">

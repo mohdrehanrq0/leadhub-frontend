@@ -1,4 +1,5 @@
 'use client';
+import {usePro} from '@/components/billing/PlanAccess';
 
 import { useCallback, useEffect, useMemo, useState, useReducer, useRef } from 'react';
 import Link from 'next/link';
@@ -82,6 +83,7 @@ type SyncStatus = {
 };
 
 export function LinkedInConnectionsPanel() {
+ const pro=usePro();
   const [rows, setRows] = useState<ConnectionRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -759,7 +761,7 @@ export function LinkedInConnectionsPanel() {
             Headline contains
           </span>
           <input
-            value={headline}
+            disabled={!pro} title={pro?undefined:'Advanced filters are included in Pro'} value={headline}
             onChange={(event) => setHeadline(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
@@ -777,7 +779,7 @@ export function LinkedInConnectionsPanel() {
             Contact
           </span>
           <select
-            value={contactFilter}
+            disabled={!pro} title={pro?undefined:'Advanced filters are included in Pro'} value={contactFilter}
             onChange={(event) => {
               setPage(1);
               setContactFilter(event.target.value as ContactFilter);
@@ -902,21 +904,21 @@ export function LinkedInConnectionsPanel() {
           </button>
           <button
             type="button"
-            disabled={exporting || importing}
+            disabled={!pro||exporting || importing} title={pro?undefined:'Export with Pro'}
             onClick={() => void handleExport('csv')}
             className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-800 disabled:opacity-60"
           >
             {exporting ? <IconLoader2 size={14} className="animate-spin" /> : <IconDownload size={14} />}
-            Export CSV
+            Export CSV {!pro&&'· Pro'}
           </button>
           <button
             type="button"
-            disabled={exporting || importing}
+            disabled={!pro||exporting || importing} title={pro?undefined:'Export with Pro'}
             onClick={() => void handleExport('xlsx')}
             className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 text-sm font-semibold text-teal-800 disabled:opacity-60"
           >
             {exporting ? <IconLoader2 size={14} className="animate-spin" /> : <IconDownload size={14} />}
-            Export Excel
+            Export Excel {!pro&&'· Pro'}
           </button>
         </div>
       ) : null}

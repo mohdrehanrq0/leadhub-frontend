@@ -67,6 +67,7 @@ const WORKSPACE_NAV: NavItem[] = [
   // { name: 'Runs', href: '/research/history', icon: IconHistory },
   ...(LISTS_UI ? [{ name: 'Prospect Lists', href: '/dashboard/prospect-lists', icon: IconListDetails }] : []),
   ...(CAMPAIGNS_UI ? [{ name: 'Campaigns', href: '/dashboard/campaigns', icon: IconSend }, { name: 'Inbox', href: '/dashboard/inbox', icon: IconInbox }] : []),
+  ...(CONTENT_UI ? [{ name: 'Engagement Inbox', href: '/dashboard/engagement', icon: IconInbox }] : []),
   ...(CONTENT_RESEARCH_UI
     ? [{ name: 'Research Studio', href: '/dashboard/content/research', icon: IconBook2 }]
     : []),
@@ -92,7 +93,6 @@ const WORKSPACE_NAV: NavItem[] = [
         },
       ]
     : []),
-  // { name: 'API', href: '/dashboard/settings/developer-api', icon: IconCode },
   { name: 'Extension', href: '/dashboard/settings/extension', icon: IconPuzzle },
   { name: 'Billing', href: '/dashboard/billing', icon: IconCoin },
 ];
@@ -175,12 +175,6 @@ export function MainSidebar({ isOpen, onClose, user, onLogout }: MainSidebarProp
         pathname === '/research/history' ||
         pathname.startsWith('/research/history/') ||
         pathname.startsWith('/research/jobs')
-      );
-    }
-    if (href === '/dashboard/settings/developer-api') {
-      return (
-        pathname.startsWith('/dashboard/settings/developer-api') ||
-        pathname.startsWith('/dashboard/settings/api-keys')
       );
     }
     if (href === '/dashboard/content') {
@@ -445,7 +439,7 @@ export function MainSidebar({ isOpen, onClose, user, onLogout }: MainSidebarProp
                     'Publishing',
                     navItems.filter(
                       (item) =>
-                        item.href.startsWith('/dashboard/content') ||
+                        item.href === '/dashboard/engagement' || item.href.startsWith('/dashboard/content') ||
                         item.href.startsWith('/dashboard/x-content'),
                     ),
                   ],

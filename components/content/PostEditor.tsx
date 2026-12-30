@@ -28,6 +28,7 @@ import { useAuth } from '@/context/AuthContext';
 import {
   CONTENT_MEDIA_RULES,
   CONTENT_MEDIA_RULES_HINT,
+  PUBLISH_RETRY_AFTER_MS,
   cancelScheduleContentPost,
   createContentPost,
   deleteContentPost,
@@ -36,6 +37,7 @@ import {
   getLinkedInIdentity,
   previewSnippet,
   retryFirstComment,
+  retryStuckContentPost,
   scheduleContentPost,
   statusBadgeClass,
   statusLabel,
@@ -120,6 +122,8 @@ export function PostEditor({ postId }: Props) {
   const [loading, setLoading] = useState(Boolean(postId));
   const [saving, setSaving] = useState(false);
   const [scheduling, setScheduling] = useState(false);
+  const [retryingPublish, setRetryingPublish] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const [syncingIdentity, setSyncingIdentity] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('mobile');
@@ -221,6 +225,28 @@ export function PostEditor({ postId }: Props) {
 
   const charCount = [...body].length;
   const locked = post?.status === 'publishing' || post?.status === 'published';
+  const publishStuck =
+    post?.status === 'publishing' &&
+    now - new Date(post.updatedAt).getTime() >= PUBLISH_RETRY_AFTER_MS;
+
+  // The extension publishes in the background, so refresh until the status settles.
+  const publishingId = post?.status === 'publishing' ? post.id : null;
+  useEffect(() => {
+    if (!publishingId) return;
+    let active = true;
+    const timer = setInterval(() => {
+      setNow(Date.now());
+      getContentPost(publishingId)
+        .then((data) => {
+          if (active) setPost(data);
+        })
+        .catch(() => undefined);
+    }, 15_000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [publishingId]);
 
   function snapScheduleInputsToNow() {
     const local = toLocalInputValue(null);
@@ -436,6 +462,41 @@ export function PostEditor({ postId }: Props) {
       );
     } finally {
       setScheduling(false);
+    }
+  }
+
+  async function handleRetryPublish() {
+    if (!post) return;
+    // Submission had started, so the post may be live even though we never heard back.
+    const mayBeLive = !post.preparing;
+    if (
+      mayBeLive &&
+      !window.confirm(
+        'This post may already be live. Check your LinkedIn profile first. Retry only if it is not there.',
+      )
+    ) {
+      return;
+    }
+    setRetryingPublish(true);
+    try {
+      setPost(await retryStuckContentPost(post.id, mayBeLive));
+      const flushed = await flushLinkedInOutbox(4500);
+      if (flushed) {
+        toast.success('Retrying via the GrowSeeker extension.');
+      } else {
+        toast.error(
+          'Queued, but the extension is unreachable. Reload the GrowSeeker extension, refresh this tab, and keep LinkedIn open.',
+        );
+      }
+      // Pick up the extension's claim so the status keeps refreshing.
+      setPost(await getContentPost(post.id));
+    } catch (err) {
+      toast.error(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          'Could not retry publishing.',
+      );
+    } finally {
+      setRetryingPublish(false);
     }
   }
 
@@ -1286,6 +1347,24 @@ export function PostEditor({ postId }: Props) {
                 <IconCalendar size={16} />
                 {whenMode === 'now' ? 'Publish now' : 'Schedule post'}
               </button>
+              {publishStuck ? (
+                <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                  <p className="text-xs text-amber-800">
+                    {post.preparing
+                      ? 'Publishing stalled before anything was sent to LinkedIn. You can retry safely.'
+                      : 'Publishing was never confirmed. Check your LinkedIn profile before retrying.'}
+                  </p>
+                  <button
+                    type="button"
+                    className={`${btnOutline} mt-2 w-full`}
+                    disabled={retryingPublish}
+                    onClick={() => void handleRetryPublish()}
+                  >
+                    <IconRefresh size={16} className={retryingPublish ? 'animate-spin' : undefined} />
+                    {retryingPublish ? 'Retrying…' : 'Retry publishing'}
+                  </button>
+                </div>
+              ) : null}
               {post?.status === 'scheduled' || post?.status === 'failed' ? (
                 <button
                   type="button"

@@ -1,7 +1,8 @@
 import Home from '../components/landing/Home';
 import { publicMetadata, site } from '../lib/seo';
 
-const description = 'Turn LinkedIn connections into clients with GrowSeeker. Organize prospects, follow up based on replies and schedule posts and articles on LinkedIn and X.';
+const description =
+  'Find prospects, publish content, and turn conversations into clients. Manage LinkedIn outreach, schedule posts on LinkedIn and X, and reply with GrowSeeker.';
 export const metadata = publicMetadata('/', 'LinkedIn Outreach & Social Publishing', description);
 
 const schema = {
@@ -16,6 +17,11 @@ const schema = {
       description,
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
+      offers: [
+        { '@type':'Offer', name:'Free', price:'0', priceCurrency:'INR', url:site+'/#pricing' },
+        { '@type':'Offer', name:'Pro monthly India', price:'499', priceCurrency:'INR', url:site+'/#pricing' },
+        { '@type':'Offer', name:'Pro monthly international', price:'9', priceCurrency:'USD', url:site+'/#pricing' },
+      ],
     },
   ],
 };

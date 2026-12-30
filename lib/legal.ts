@@ -16,5 +16,5 @@ export const LEGAL_NAV = [
   { href: '/contact', label: 'Contact' },
 ] as const;
 
-export const PRO_MONTHLY_USD = '$4.99';
-export const PRO_MONTHLY_INR = '₹449';
+export const PRO_MONTHLY_USD = '$9';
+export const PRO_MONTHLY_INR = '₹499';

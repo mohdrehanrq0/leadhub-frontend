@@ -1,4 +1,6 @@
 'use client';
+import { EngagementAlerts } from '@/components/engagement/Alerts';
+import { GeminiDialog } from '@/components/settings/PersonalGemini';
 
 import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -110,6 +112,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               : 'p-4 sm:p-6 xl:p-8',
           )}
         >
+          <GeminiDialog />
+          <EngagementAlerts />
           {children}
         </main>
       </div>

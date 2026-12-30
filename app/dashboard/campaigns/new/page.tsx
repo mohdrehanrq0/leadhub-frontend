@@ -1,4 +1,5 @@
 'use client';
+import {activateCampaign} from '@/lib/campaign-activation';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -469,7 +470,7 @@ export default function NewCampaignPage() {
       }
 
       if (start) {
-        await api.post(`/api/campaigns/${campaignId}/start`);
+        if(!await activateCampaign(campaignId)){router.push('/dashboard/campaigns/'+campaignId);return;}
         flushLinkedInOutbox();
         window.setTimeout(() => flushLinkedInOutbox(), 2_000);
         window.setTimeout(() => flushLinkedInOutbox(), 8_000);

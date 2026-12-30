@@ -1,7 +1,6 @@
 import {
   IconBook,
   IconBuildingSkyscraper,
-  IconCode,
   IconKey,
   IconMail,
   IconPuzzle,
@@ -10,6 +9,7 @@ import {
 } from '@tabler/icons-react';
 import type { Icon } from '@tabler/icons-react';
 import {
+  CONTENT_UI,
   BYOK_UI_ENABLED,
   AGENT_BUILDER_UI,
   EXTENSION_CONNECTION_ENABLED,
@@ -39,12 +39,11 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     enabled: true,
   },
   {
-    name: 'Developer API',
-    href: '/dashboard/settings/developer-api',
-    icon: IconCode,
-    description:
-      'Create API tokens to integrate GrowSeeker with your apps. Includes docs and code examples.',
-    enabled: true,
+    name: 'Engagement AI',
+    href: '/dashboard/settings/engagement',
+    icon: IconRobot,
+    description: 'Control comment monitoring and replies.',
+    enabled: CONTENT_UI,
   },
   {
     name: 'API Keys',
@@ -58,7 +57,7 @@ const ALL_SETTINGS_NAV: (SettingsNavItem & { enabled: boolean })[] = [
     href: '/dashboard/settings/docs',
     icon: IconBook,
     description:
-      'Step-by-step guides to connect GrowSeeker MCP with Claude, Grok Bot, ChatGPT, and Cursor.',
+      'Step-by-step guides to connect GrowSeeker MCP with Claude, ChatGPT, and Cursor.',
     enabled: true,
   },
   {

@@ -42,13 +42,6 @@ export default function ResearchTeamPage() {
           </Link>{' '}
           — company details and ICP.
         </p>
-        <p>
-          <Link href="/dashboard/settings/developer-api" className="font-medium text-brand-main hover:underline">
-            Developer API
-          </Link>{' '}
-          — call <code className="rounded bg-slate-100 px-1">/api/research/*</code> with a service
-          key for CRM sync.
-        </p>
       </div>
     </div>
   );

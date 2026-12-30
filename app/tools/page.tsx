@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 import {
   IconBrandLinkedin,
   IconCoin,
-  IconKey,
   IconLoader2,
   IconMail,
   IconPlayerPlay,
@@ -24,7 +23,6 @@ import {
 import { getBrowserFingerprint } from '@/lib/fingerprint';
 import { AUTH_SIGNUP_UI } from '@/lib/features';
 import { useAuth } from '@/context/AuthContext';
-import { ToolsApiDocs } from '@/components/tools/ToolsApiDocs';
 import { cn } from '@/lib/utils';
 import { spinnerClass } from '@/components/ui/styles';
 
@@ -270,21 +268,12 @@ export default function ToolsPage() {
           </h1>
           <p className="mt-1.5 max-w-xl text-sm text-slate-600">
             {isLoggedIn
-              ? 'Run LinkedIn profile scraper, company scraper, and email finder using your workspace credits or call them directly via API.'
+              ? 'Run LinkedIn profile scraper, company scraper, and email finder using your workspace credits.'
               : `Try LinkedIn scrapers and email finder without signing up. Guests get ${session?.guest.grant ?? 10} free credits.`}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {isLoggedIn ? (
-            <Link
-              href="/dashboard/settings/developer-api"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
-            >
-              <IconKey size={16} />
-              API Keys
-            </Link>
-          ) : null}
           <div className="inline-flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-4 py-2 shadow-sm">
             <IconCoin size={18} className="text-amber-600" />
             <div>
@@ -314,7 +303,7 @@ export default function ToolsPage() {
             <>
               <p className="font-semibold">You&apos;re out of workspace credits</p>
               <p className="mt-1 text-amber-900/80">
-                Top up your workspace credits to keep running tools and API calls.
+                Top up your workspace credits to keep running tools.
               </p>
               <div className="mt-3">
                 <Link
@@ -329,7 +318,7 @@ export default function ToolsPage() {
             <>
               <p className="font-semibold">You&apos;ve used all your free guest credits</p>
               <p className="mt-1 text-amber-900/80">
-                Log in or sign up to get free user credits, workspace access, and API keys.
+                Log in or sign up to get free user credits and workspace access.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {AUTH_SIGNUP_UI ? (
@@ -365,8 +354,6 @@ export default function ToolsPage() {
         ))}
       </div>
 
-      {/* API Documentation */}
-      <ToolsApiDocs prices={priceMap} isLoggedIn={isLoggedIn} />
 
       {/* Run modal */}
       {activeTool ? (

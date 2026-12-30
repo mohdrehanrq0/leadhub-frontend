@@ -1,4 +1,5 @@
 'use client';
+import {usePro} from '@/components/billing/PlanAccess';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -15,6 +16,7 @@ import type { LeadList } from '@/components/leads/types';
 type PageTab = ListFilter | 'linkedin_connections';
 
 export default function ProspectListsPage() {
+ const pro=usePro();
   const router = useRouter();
   const [lists, setLists] = useState<LeadList[]>([]);
   const [loading, setLoading] = useState(true);
@@ -95,9 +97,9 @@ export default function ProspectListsPage() {
       <PageHeader
         eyebrow="Prospects"
         title="Prospect lists"
-        description="Group prospects by audience or sync your existing LinkedIn connections."
+        description={pro?'Unlimited prospect lists and full LinkedIn sync.':tab==='linkedin_connections'?'Sync all connections. Free includes 400 profile checks each month.':`Unlimited prospects · ${lists.length} of 5 free lists`}
         actions={
-          tab === 'linkedin_connections' ? null : (
+          tab === 'linkedin_connections' ? null : pro===false&&lists.length>=5?<a href="/dashboard/billing" className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white">Unlock unlimited lists</a>: (
             <button
               type="button"
               onClick={() => setCreateOpen(true)}

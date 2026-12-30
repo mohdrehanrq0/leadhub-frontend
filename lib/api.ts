@@ -54,6 +54,31 @@ api.interceptors.response.use(
     const status = error.response?.status;
     const originalRequest = error.config;
 
+    const failure = error.response?.data;
+    const missing = failure?.code === 'GEMINI_KEY_REQUIRED' ||
+      failure?.message === 'Add your personal Gemini API key to continue.';
+    if ((missing || failure?.code === 'GEMINI_KEY_INVALID') && originalRequest &&
+        !originalRequest._geminiPrompted && typeof window !== 'undefined' &&
+        window.location.pathname.startsWith('/dashboard')) {
+      originalRequest._geminiPrompted = true;
+      const saved = await new Promise<boolean>((done) => {
+        const unhandled = window.dispatchEvent(new CustomEvent('gemini-key', {
+          cancelable: true,
+          detail: { reason: missing ? 'missing' : 'invalid', done },
+        }));
+        if (unhandled) done(false);
+      });
+      // Retry only generation/preference requests rejected before any operation.
+      const retryable = originalRequest.url === '/api/content-research/studio/gemini-report' ||
+        originalRequest.url === '/api/engagement/settings' ||
+        (originalRequest.url === '/api/engagement/action' &&
+          JSON.parse(originalRequest.data || '{}').action === 'generate');
+      if (saved && retryable &&
+          (originalRequest.headers['X-Workspace-ID'] ?? null) === localStorage.getItem('leadhub_workspace_id')) {
+        return api(originalRequest);
+      }
+    }
+
     // Avoid intercepting auth form/refresh calls (prevents loops). Guests still hit /me on
     // public pages — those 401s must not bounce to /login (see isPublicPath below).
     const url = originalRequest?.url ?? '';
