@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { CouponAdmin, type Offer } from '@/components/billing/CouponAdmin';
 import { IconReceipt } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import api from '../../../lib/api';
@@ -39,7 +40,8 @@ type Usage = {
   proUntil: string | null;
   limits: Record<string, number | null>;
   used: Record<string, number>;
-  subscription: { status: string; provider: string } | null;
+  canManageCoupons: boolean;
+  subscription: { priceMinor?: number; status: string; provider: string } | null;
 };
 const sections = [
   [
@@ -60,6 +62,8 @@ const sections = [
   ['Today', ['ai', 'Gemini requests'], ['replies', 'Automatic replies']],
 ] as const;
 function WorkspaceBilling() {
+  const [code, setCode] = useState('');
+  const [offer, apply] = useState<Offer>();
   const [plan, set] = useState<Usage>();
   const [payments, setPayments] = useState<PaymentRow[]>([]);
   const [historyError, setHistoryError] = useState(false);
@@ -86,13 +90,30 @@ function WorkspaceBilling() {
     }
   }, []);
   useEffect(() => {
-    const start=window.setTimeout(load,0);
+    const start = window.setTimeout(load, 0);
     window.addEventListener('focus', load);
     return () => {
       window.clearTimeout(start);
       window.removeEventListener('focus', load);
     };
   }, [load]);
+  async function coupon(activate = false) {
+    busy(true);
+    try {
+      const res = await api.post('/api/billing/coupons/' + (activate ? 'redeem' : 'preview'), { code });
+      if (activate) {
+        apply(undefined);
+        setCode('');
+        await load();
+        toast.success('Pro activated. No automatic charges.');
+      } else apply(res.data.data);
+    } catch (e) {
+      apply(undefined);
+      toast.error(errorMessage(e, 'Could not apply code.'));
+    } finally {
+      busy(false);
+    }
+  }
   async function change(action: string) {
     if (
       loading ||
@@ -104,6 +125,7 @@ function WorkspaceBilling() {
     try {
       const { data } = await api.post('/api/billing/subscription/' + action, {
         region: india ? 'IN' : 'INTL',
+        coupon: action === 'start' && !plan?.subscription?.status?.includes('pending') ? offer : undefined,
       });
       if (data.url) {
         window.location.assign(data.url);
@@ -122,6 +144,16 @@ function WorkspaceBilling() {
       <div className="p-6">{error ? <button onClick={load}>{error}</button> : 'Loading your plan…'}</div>
     );
   const state = plan.subscription?.status;
+  const monthly = new Intl.NumberFormat(india ? 'en-IN' : 'en-US', {
+    style: 'currency',
+    currency: india ? 'INR' : 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(
+    (state === 'pending' && plan.subscription?.priceMinor
+      ? plan.subscription.priceMinor
+      : Math.round(((india ? 49900 : 900) * (100 - (offer?.value || 0))) / 100)) / 100,
+  );
   const pending = state === 'pending',
     managed = !!state && ['active', 'pending', 'past_due', 'cancelling', 'creating'].includes(state);
   return (
@@ -142,7 +174,7 @@ function WorkspaceBilling() {
               : 'Keep unlimited prospects and sync all your connections. Pro adds 10 active campaigns, a shared campaign inbox, Patterns, Opportunities and customizable AI replies.'}
           </p>
           {plan.proUntil && plan.isPro && (
-            <p className="mt-3 text-sm">Paid through {new Date(plan.proUntil).toLocaleDateString()}</p>
+            <p className="mt-3 text-sm">Access through {new Date(plan.proUntil).toLocaleDateString()}</p>
           )}
           {managed && (
             <p className="mt-2 text-indigo-200">
@@ -163,14 +195,60 @@ function WorkspaceBilling() {
               <option value="INTL">International · Cryptomus</option>
             </select>
           )}
-          {((!managed && !plan.isPro) || pending) && (
+          {!managed && !plan.isPro && (
+            <>
+              <form
+                className="flex w-full gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void coupon();
+                }}
+              >
+                <input
+                  placeholder="Coupon code"
+                  aria-label="Coupon code"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 uppercase placeholder:normal-case"
+                  disabled={loading}
+                  maxLength={32}
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value.toUpperCase());
+                    apply(undefined);
+                  }}
+                />
+                <button
+                  type="submit"
+                  disabled={loading || !code.trim()}
+                  className="rounded-lg bg-white px-3 font-semibold text-indigo-800 disabled:opacity-60"
+                >
+                  Apply
+                </button>
+              </form>
+              {offer?.kind === 'percent' && (
+                <p className="text-emerald-300">{offer.value}% off every month on this subscription.</p>
+              )}
+              {offer?.kind === 'months' && (
+                <>
+                  <button
+                    disabled={loading}
+                    onClick={() => coupon(true)}
+                    className="rounded-xl bg-emerald-400 px-5 py-3 font-semibold text-slate-950"
+                  >
+                    Activate Pro free for {offer.value} {offer.value === 1 ? 'month' : 'months'}
+                  </button>
+                  <p>No card required. Access ends automatically.</p>
+                </>
+              )}
+            </>
+          )}
+          {((!managed && !plan.isPro && offer?.kind !== 'months') || pending) && (
             <>
               <button
-                disabled={loading}
+                disabled={loading || (!pending && !!code.trim() && !offer)}
                 onClick={() => change('start')}
                 className="rounded-xl bg-indigo-500 px-5 py-3 font-semibold hover:bg-indigo-600"
               >
-                {pending ? 'Resume checkout' : 'Upgrade to Pro'} · {india ? '₹499' : '$9'}/month
+                {pending ? 'Resume checkout' : 'Upgrade to Pro'} · {monthly}/month
               </button>
               <p className="text-xs leading-5 text-slate-300">
                 Renews monthly after authorization. Cancel here anytime.{' '}
@@ -194,6 +272,7 @@ function WorkspaceBilling() {
           )}
         </div>
       </section>
+      {plan.canManageCoupons && <CouponAdmin />}
       {sections.map(([title, ...items]) => (
         <section key={title} className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="mb-4 font-semibold">{title}</h2>
