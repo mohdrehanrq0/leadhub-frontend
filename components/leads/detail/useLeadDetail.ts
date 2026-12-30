@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import api from '../../../lib/api';
-import { getApiBaseUrl } from '../../../lib/api-base';
+import { getBrowserApiBaseUrl } from '../../../lib/api-base';
 import { useAuth } from '../../../context/AuthContext';
 import { useLinkedInSnapshot } from '../../enrichment/useEnrichmentData';
 import type { EnrichmentFact } from '../../enrichment/types';
@@ -173,7 +173,7 @@ export function useLeadDetail(leadIdOverride?: string | null) {
 
   useEffect(() => {
     if (!lead || !id || lead.enrichmentStatus !== 'in_progress') return;
-    const es = new EventSource(`${getApiBaseUrl()}/api/leads/${id}/enrichment-status`, { withCredentials: true });
+    const es = new EventSource(`${getBrowserApiBaseUrl()}/api/leads/${id}/enrichment-status`, { withCredentials: true });
     sseRef.current = es;
     es.onmessage = (event) => {
       try {

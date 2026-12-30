@@ -3,11 +3,11 @@
  */
 
 import axios from 'axios';
-import { getApiBaseUrl } from './api-base';
+import { getBrowserApiBaseUrl } from './api-base';
 
 /** Separate client so 401 on guest session does not bounce to /login */
 const publicApi = axios.create({
-  baseURL: getApiBaseUrl(),
+  baseURL: getBrowserApiBaseUrl(),
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });

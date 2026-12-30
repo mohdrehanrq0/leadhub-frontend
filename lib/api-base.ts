@@ -38,3 +38,12 @@ export function getApiBaseUrl(): string {
 
   return 'http://localhost:4001';
 }
+
+/** OAuth connector and extension configuration still use the direct API origin. */
+export function getBrowserApiBaseUrl(): string {
+  if (typeof window !== 'undefined' &&
+      ['growseeker.com', 'www.growseeker.com'].includes(window.location.hostname)) {
+    return window.location.origin;
+  }
+  return getApiBaseUrl();
+}

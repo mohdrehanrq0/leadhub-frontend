@@ -1,8 +1,8 @@
 import axios from 'axios';
-import { getApiBaseUrl } from './api-base';
+import { getBrowserApiBaseUrl } from './api-base';
 
 const api = axios.create({
-  baseURL: getApiBaseUrl(),
+  baseURL: getBrowserApiBaseUrl(),
   withCredentials: true, // Send httpOnly cookies automatically
   headers: {
     'Content-Type': 'application/json',
@@ -92,7 +92,7 @@ api.interceptors.response.use(
       // Try to refresh the token first
       try {
         await axios.post(
-          `${getApiBaseUrl()}/api/auth/refresh`,
+          `${getBrowserApiBaseUrl()}/api/auth/refresh`,
           {},
           { withCredentials: true },
         );
