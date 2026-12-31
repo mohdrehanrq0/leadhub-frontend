@@ -155,8 +155,15 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          We do not currently use Google Analytics, PostHog, Mixpanel, or similar marketing
-          analytics SDKs on the website or extension.
+          With your permission, the website sends selected events to PostHog to measure acquisition,
+          setup, feature use and checkout attempts. Events include random browser and session IDs,
+          page categories, campaign source category, timestamps, payment provider choice, subscription status and broad
+          error categories. PostHog receives standard network information such as the IP address.
+          We request that geographic enrichment be disabled. This integration does not record sessions
+          or send prospect details, message text, email addresses, credentials or payment details.
+          Separately, server billing analytics send PostHog subscription events, observation times,
+          provider, currency, plan amounts and daily recurring revenue totals without account identifiers,
+          payment credentials or browser IDs. The Chrome extension does not run this tracker. Change your choice in <Link href="/cookies">Cookie settings</Link>.
         </p>
       </LegalSection>
 

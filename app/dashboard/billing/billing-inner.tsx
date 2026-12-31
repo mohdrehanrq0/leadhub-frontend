@@ -1,4 +1,5 @@
 'use client';
+import { action as trackAction } from '@/lib/posthog';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { CouponAdmin, type Offer } from '@/components/billing/CouponAdmin';
@@ -74,6 +75,7 @@ function WorkspaceBilling() {
     try {
       const { data } = await api.get('/api/billing/usage');
       set(data.data);
+      if(data.data.isPro && data.data.subscription?.status==='active') trackAction('active_subscription_seen');
       fail('');
       const sub = data.data.subscription;
       if (sub && ['active', 'pending', 'cancelling', 'past_due'].includes(sub.status))
@@ -121,6 +123,7 @@ function WorkspaceBilling() {
         !confirm('Cancel automatic renewal? Paid access continues until your current period ends.'))
     )
       return;
+    if(action==='start')trackAction('upgrade_clicked',india?'razorpay':'cryptomus');
     busy(true);
     try {
       const { data } = await api.post('/api/billing/subscription/' + action, {

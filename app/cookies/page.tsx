@@ -1,3 +1,4 @@
+import {AnalyticsChoice} from '@/components/common/Analytics';
 import { publicMetadata } from '../../lib/seo';
 import Link from 'next/link';
 import { LegalSection, LegalShell } from '../../components/legal/LegalShell';
@@ -54,10 +55,12 @@ export default function CookiesPage() {
 
       <LegalSection title="3. Analytics and advertising">
         <p>
-          GrowSeeker does not currently load Google Analytics, PostHog, Mixpanel, Segment, or similar
-          marketing analytics SDKs on the website or extension. If that changes, this policy will be
-          updated.
-        </p>
+          When optional analytics is enabled, we ask before sending website usage events to PostHog.
+          This browser stores your choice locally. After you agree, we store a random browser ID,
+          a first campaign source category and a session identifier. Sessions rotate after 30 minutes
+          of inactivity. You can stop future analytics and clear the identifiers here. Your choice
+          does not affect product access. We do not enable advertising pixels or session recording through this integration.
+        </p><AnalyticsChoice/>
       </LegalSection>
 
       <LegalSection title="4. Third-party cookies">

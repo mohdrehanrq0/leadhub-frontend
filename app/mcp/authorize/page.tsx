@@ -6,6 +6,7 @@ import { AuthSplitLayout } from '../../../components/layout/AuthSplitLayout';
 import { btnOutline, btnPrimary, spinnerClass } from '../../../components/ui/styles';
 import { useAuth } from '../../../context/AuthContext';
 import api from '../../../lib/api';
+import { action } from '../../../lib/posthog';
 
 type Workspace = { id: string; name: string };
 type ContextResponse = { success: true; data: { clientName: string; workspaces: Workspace[] } };
@@ -72,6 +73,7 @@ function McpAuthorizeForm() {
         '/api/mcp-oauth/decision',
         { request, decision, workspaceId: decision === 'approve' ? workspaceId : undefined },
       );
+      if (decision === 'approve') action('mcp_connection_approved');
       window.location.href = res.data.data.redirectTo;
     } catch (err: unknown) {
       const message =

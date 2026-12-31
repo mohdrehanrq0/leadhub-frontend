@@ -1,3 +1,4 @@
+import {apiEvent} from './posthog';
 import axios from 'axios';
 import { getBrowserApiBaseUrl } from './api-base';
 
@@ -49,7 +50,10 @@ api.interceptors.request.use((config) => {
 
 // Response interceptor — handle 401 by redirecting to login (protected routes only)
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    apiEvent(response.config.method,response.config.url,response.status,response.data?.success!==false);
+    return response;
+  },
   async (error) => {
     const status = error.response?.status;
     const originalRequest = error.config;
@@ -81,6 +85,7 @@ api.interceptors.response.use(
 
     // Avoid intercepting auth form/refresh calls (prevents loops). Guests still hit /me on
     // public pages — those 401s must not bounce to /login (see isPublicPath below).
+    apiEvent(originalRequest?.method,originalRequest?.url,status??0,false);
     const url = originalRequest?.url ?? '';
     const isAuthRequest =
       url.includes('/api/auth/login') ||

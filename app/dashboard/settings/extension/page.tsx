@@ -1,4 +1,5 @@
 'use client';
+import { action as trackAction } from '@/lib/posthog';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -366,6 +367,7 @@ export default function ExtensionSettingsPage() {
       const viaRuntime = await sendToExtensionRuntime({ kind: 'set-api-base', apiBase });
       if (viaRuntime.ok) {
         const connected = await sendToExtensionRuntime({ kind: 'connect', token });
+        trackAction(connected.ok?'extension_connected':'extension_connect_failed');
         if (connected.ok) {
           connectedViaBridge = true;
           toast.success('Extension connected.');
@@ -394,7 +396,9 @@ export default function ExtensionSettingsPage() {
             rememberExtensionId(data.extensionId);
             window.clearTimeout(timeout);
             window.removeEventListener('message', onMessage);
+            if(data.result?.ok===true&&!data.result.error)trackAction('extension_connected');
             if (data.result?.error) {
+              trackAction('extension_connect_failed');
               toast.error(data.result.error);
               resolve(false);
               return;

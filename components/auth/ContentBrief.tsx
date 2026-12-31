@@ -1,4 +1,5 @@
 'use client';
+import { action as trackAction } from '@/lib/posthog';
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
@@ -76,6 +77,7 @@ export default function ContentBrief({ setup = false }: { setup?: boolean }) {
     setBusy(true);
     try {
       await api.put('/api/onboarding/brief', data, { headers: { 'X-Workspace-ID': activeWorkspaceId } });
+      trackAction(setup?'onboarding_completed':'brief_saved');
       if (setup) {
         await refreshOnboardingStatus();
         router.replace('/dashboard/content/research');
