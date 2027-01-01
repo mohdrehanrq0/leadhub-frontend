@@ -200,7 +200,9 @@ export default async function Article(props: Props) {
             alt={p.cover.alt}
             width={p.cover.width}
             height={p.cover.height}
-            priority
+            sizes="(max-width: 980px) 90vw, 930px"
+            preload
+            fetchPriority="high"
           />
           <figcaption>{p.cover.alt}</figcaption>
         </figure>
@@ -280,6 +282,8 @@ export default async function Article(props: Props) {
                     alt={s.image.alt}
                     width={s.image.width}
                     height={s.image.height}
+                    sizes="(max-width: 800px) 90vw, 690px"
+                    loading="lazy"
                   />
                   <figcaption>{s.image.caption ?? s.image.alt}</figcaption>
                 </figure>
