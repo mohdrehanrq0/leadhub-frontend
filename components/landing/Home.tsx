@@ -379,6 +379,7 @@ export default function Home() {
             <a href="#solutions">Solutions</a>
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
+            <Link href="/blog">Blog</Link>
             {!user && (
               <Link className={s.mobileLogin} href="/login">
                 Log in
@@ -519,6 +520,7 @@ export default function Home() {
       </main>
       <footer className={s.footer}>
         <Brand />
+        <Link href="/blog">Blog</Link>
         {LEGAL_NAV.map(({ href, label }) => (
           <Link key={href} href={href}>
             {label}

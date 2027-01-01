@@ -218,3 +218,7 @@ export function apiEvent(method: string | undefined, url: string | undefined, st
       status_group: status >= 500 ? 'server' : status >= 400 ? 'client' : 'network',
     });
 }
+
+export function tourEvent(event: 'tour_started' | 'tour_step_viewed' | 'tour_skipped' | 'tour_completed' | 'tour_action_selected' | 'tour_replayed' | 'tour_task_completed' | 'tour_sample_opened' | 'tour_goal_selected', step: number, action?: 'research' | 'linkedin' | 'lists' | 'campaigns' | 'extension' | 'brand' | 'leads' | 'both') {
+  emit(event, { step: step + 1, ...(action ? { action } : {}) });
+}

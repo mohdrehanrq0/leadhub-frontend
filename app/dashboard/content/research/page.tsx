@@ -926,6 +926,7 @@ export default function ResearchStudioPage() {
                     profileUrl: profileUrl.trim(),
                   });
                   const profile = pasted.profile;
+                  window.dispatchEvent(new Event('tour:research'));
                   setQueuingScrapeId(profile.id);
                   setProfileUrl('');
                   setCreatorQuery('');
@@ -972,7 +973,7 @@ export default function ResearchStudioPage() {
             >
               <input
                 className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-[13px] text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-0 disabled:opacity-60"
-                placeholder="Paste LinkedIn or X profile URL..."
+                data-practice="research" placeholder="Paste LinkedIn or X profile URL..."
                 value={profileUrl}
                 onChange={(e) => setProfileUrl(e.target.value)}
                 disabled={adding}

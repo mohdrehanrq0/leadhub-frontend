@@ -515,7 +515,7 @@ export default function NewCampaignPage() {
         }
       />
 
-      <div className="flex gap-2">
+      <div data-practice="campaigns" data-unsaved={!!name.trim() || stepIndex > 0 || !!selectedListIds.length} className="flex gap-2">
         {steps.map((s, i) => (
           <div
             key={s}

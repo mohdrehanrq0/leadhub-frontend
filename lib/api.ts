@@ -12,7 +12,7 @@ const api = axios.create({
 
 /** Pages guests may browse without being bounced to /login on 401. */
 function isPublicPath(pathname: string): boolean {
-  if (pathname === '/') return true;
+  if (pathname === '/' || pathname === '/blog' || pathname.startsWith('/blog/')) return true;
 
   const exact = new Set([
     '/login',

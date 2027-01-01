@@ -229,6 +229,7 @@ export function MainSidebar({ isOpen, onClose, user, onLogout }: MainSidebarProp
           <div key={item.name} className="space-y-1">
             <button
               type="button"
+              data-tour={item.href}
               aria-expanded={isGroupExpanded}
               title={!showExpandedChrome ? item.name : undefined}
               onClick={() => {
@@ -301,6 +302,7 @@ export function MainSidebar({ isOpen, onClose, user, onLogout }: MainSidebarProp
         <Link
           key={item.href}
           href={item.href}
+          data-tour={item.href}
           aria-current={active ? 'page' : undefined}
           title={!showExpandedChrome ? item.name : undefined}
           onClick={() => {
@@ -464,6 +466,15 @@ export function MainSidebar({ isOpen, onClose, user, onLogout }: MainSidebarProp
                     </div>
                   ),
               )}
+              <button type="button" title="Help · Replay tour" aria-label="Help · Replay tour"
+                onClick={() => {
+                  if (window.innerWidth < 768) onClose();
+                  window.dispatchEvent(new Event('gs-replay-tour'));
+                }}
+                className="flex w-full items-center justify-center gap-3 rounded-lg py-2 text-sm font-medium text-sidebar-text hover:bg-sidebar-hover">
+                <span aria-hidden className="grid size-5 place-items-center rounded-full border border-current text-xs">?</span>
+                {showExpandedChrome && <span className="w-full max-w-[80%] text-left">Help · Replay tour</span>}
+              </button>
             </nav>
 
             {/* Credits meter hidden while Pro billing is primary. Re-enable when credit packs return. */}

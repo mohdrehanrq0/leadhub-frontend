@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 
 export const site = 'https://growseeker.com';
 export const publicPaths = [
-  '/', '/tools', '/contact', '/privacy', '/terms', '/cookies', '/dpa',
+  '/', '/blog', '/tools', '/contact', '/privacy', '/terms', '/cookies', '/dpa',
   '/acceptable-use', '/refund-policy',
 ] as const;
 
-export function publicMetadata(path: typeof publicPaths[number], title: string, description: string): Metadata {
+export function publicMetadata(path: typeof publicPaths[number] | `/blog/${string}`, title: string, description: string): Metadata {
   const url = new URL(path, site).href;
   const image = site + '/brand/growseeker-social.png';
   const fullTitle = title + ' | GrowSeeker';

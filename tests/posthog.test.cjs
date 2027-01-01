@@ -36,3 +36,9 @@ test('separates failures and ignores polling and unknown requests',()=>{
 test('logout rotates the browser identity',()=>{
  const {api,calls}=client();api.choose('yes');api.pageView('/');api.apiEvent('post','/api/auth/logout',200,true);api.pageView('/');assert.notEqual(calls[0].distinct_id,calls[1].distinct_id)
 });
+test('tour analytics use consent and one-based progress',()=>{
+ const {api,calls}=client();
+ api.tourEvent('tour_started',0);assert.equal(calls.length,0);
+ api.choose('yes');api.tourEvent('tour_action_selected',7,'lists');
+ assert.equal(calls[0].properties.step,8);assert.equal(calls[0].properties.action,'lists');
+});

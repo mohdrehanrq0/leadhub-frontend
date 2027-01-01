@@ -66,7 +66,7 @@ export default function ProspectListsPage() {
       toast.success(`List "${created.name}" created.`);
       setCreateOpen(false);
       await fetchLists();
-      if (created?.id) router.push(`/dashboard/prospect-lists/${created.id}`);
+      if (created?.id && window.dispatchEvent(new Event('tour:lists',{cancelable:true}))) router.push(`/dashboard/prospect-lists/${created.id}`);
     } catch (err) {
       toast.error(errorMessage(err, 'Failed to create list.'));
     } finally {
@@ -102,7 +102,7 @@ export default function ProspectListsPage() {
           tab === 'linkedin_connections' ? null : pro===false&&lists.length>=5?<a href="/dashboard/billing" className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white">Unlock unlimited lists</a>: (
             <button
               type="button"
-              onClick={() => setCreateOpen(true)}
+              data-practice="lists" onClick={() => setCreateOpen(true)}
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-main px-4 text-sm font-semibold text-white hover:bg-brand-main/90"
             >
               <IconPlus size={16} />

@@ -319,7 +319,7 @@ export function PostEditor({ postId }: Props) {
     }
   }
 
-  async function ensureSaved(): Promise<ContentPost | null> {
+  async function ensureSaved(fromSaveButton = false): Promise<ContentPost | null> {
     const tags = tagsRaw
       .split(',')
       .map((t) => t.trim())
@@ -338,7 +338,7 @@ export function PostEditor({ postId }: Props) {
       const created = await createContentPost(payload);
       setPost(created);
       setDirty(false);
-      router.replace(`/dashboard/content/${created.id}`);
+      if (!fromSaveButton) router.replace(`/dashboard/content/${created.id}`);
       saved = created;
     } else {
       const id = post?.id || postId!;
@@ -378,7 +378,10 @@ export function PostEditor({ postId }: Props) {
   async function handleSave() {
     setSaving(true);
     try {
-      await ensureSaved();
+      const saved = await ensureSaved(true);
+      if (!saved) return;
+      const follow = window.dispatchEvent(new Event('tour:linkedin', {cancelable:true}));
+      if (follow && !postId && !post) router.replace(`/dashboard/content/${saved.id}`);
       toast.success('Draft saved.');
     } catch (err) {
       toast.error(
@@ -681,7 +684,7 @@ export function PostEditor({ postId }: Props) {
           </p>
           <div className="flex-1 overflow-auto p-4">
             <textarea
-              ref={textareaRef}
+              ref={textareaRef} data-practice="linkedin" data-unsaved={dirty}
               value={body}
               disabled={locked}
               onChange={(e) => {

@@ -1,4 +1,5 @@
 'use client';
+import { ProductTour } from '@/components/tour/ProductTour';
 import { EngagementAlerts } from '@/components/engagement/Alerts';
 import { GeminiDialog } from '@/components/settings/PersonalGemini';
 
@@ -14,7 +15,7 @@ import { parkedRedirectFor } from '../../lib/parked-routes';
 import { watchExtensionAnnouncement } from '../../lib/extension-bridge';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout, onboardingStep, onboardingLoading } = useAuth();
+  const { user, loading, logout, activeWorkspaceId, onboardingStep, onboardingLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -97,6 +98,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </button>
           <span className="ml-3 font-semibold text-text-100">GrowSeeker</span>
         </header>
+        {activeWorkspaceId && onboardingStep === 'completed' && (
+          <ProductTour key={user.id + activeWorkspaceId} name={user.firstName} workspace={activeWorkspaceId} />
+        )}
         <main
           className={cn(
             'thin-scrollbar min-w-0 focus-visible:outline-blue-500 flex-1 overflow-auto',

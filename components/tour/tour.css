@@ -1,0 +1,293 @@
+/* Portaled outside the dashboard so neither the card nor the spotlight takes layout space. */
+.gs-tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  pointer-events: none;
+  overflow: clip;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.gs-tour-layer[data-ready='true'] {
+  opacity: 1;
+}
+.gs-tour-layer[data-mode='modal'] {
+  pointer-events: auto;
+  background: rgba(9, 20, 45, 0.54);
+}
+.gs-spot,
+.gs-tour-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+}
+.gs-spot {
+  border-radius: 12px;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 5px #437aff,
+    0 0 0 100vmax rgba(9, 20, 45, 0.42);
+  transition:
+    opacity 160ms ease,
+    transform 220ms ease-out,
+    width 220ms ease-out,
+    height 220ms ease-out;
+}
+.gs-tour-layer[data-mode='target'] .gs-spot {
+  opacity: 1;
+}
+.gs-tour-card {
+  background: white;
+  border-radius: 20px;
+  outline: none;
+  pointer-events: auto;
+  box-shadow:
+    0 18px 55px #0b1d4833,
+    0 2px 10px #12275014;
+  transition: transform 220ms cubic-bezier(0.22, 0.72, 0.28, 1);
+}
+.gs-tour-layer:not([data-ready='true']) .gs-tour-card {
+  pointer-events: none;
+  transition: none;
+}
+.gs-tour-card::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: white;
+  transform: rotate(45deg);
+}
+.gs-tour-card[data-side='center']::before {
+  display: none;
+}
+.gs-tour-card[data-side='top']::before {
+  bottom: -6px;
+  left: calc(var(--tip) - 7px);
+}
+.gs-tour-card[data-side='bottom']::before {
+  top: -6px;
+  left: calc(var(--tip) - 7px);
+}
+.gs-tour-card[data-side='left']::before {
+  right: -6px;
+  top: calc(var(--tip) - 7px);
+}
+.gs-tour-card[data-side='right']::before {
+  left: -6px;
+  top: calc(var(--tip) - 7px);
+}
+.gs-coach {
+  position: relative;
+  max-height: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: white;
+  border-radius: inherit;
+  padding: 20px 22px;
+  color: #445777;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.gs-step {
+  animation: gs-step-in 190ms ease-out;
+}
+@keyframes gs-step-in {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.gs-tour-layer[data-mode='modal'] .gs-buttons {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.gs-tour-layer[data-mode='modal'] .gs-coach h2 {
+  font-size: 23px;
+  letter-spacing: -0.5px;
+  margin: 12px 0;
+}
+.gs-tour-layer[data-mode='modal'] .gs-buttons button {
+  padding: 12px;
+  text-align: left;
+}
+.gs-tour-layer[data-mode='modal'] .gs-buttons button::after {
+  content: '›';
+  float: right;
+}
+.gs-coach .gs-row,
+.gs-coach .gs-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.gs-coach .gs-row {
+  color: #2456b7;
+  font-size: 12px;
+}
+.gs-coach progress {
+  width: 92px;
+  height: 6px;
+  accent-color: #2563eb;
+}
+.gs-coach .gs-row button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  padding: 5px;
+}
+.gs-coach h2 {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+  margin: 5px 0;
+  color: #112750;
+}
+.gs-coach .gs-buttons {
+  margin-top: 10px;
+}
+.gs-coach button,
+.gs-coach li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid #d1dff6;
+  font-size: 13px;
+  font-weight: 600;
+  color: #23457e;
+}
+.gs-coach button:hover,
+.gs-coach button[aria-pressed='true'],
+.gs-coach .gs-primary {
+  background: #2159d0;
+  color: white;
+  cursor: pointer;
+}
+.gs-coach button:focus-visible {
+  outline: 3px solid #3374f6 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #3b82f627 !important;
+}
+.gs-coach .gs-example {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px dashed #afc6ed;
+}
+.gs-example strong {
+  color: #435b83;
+  font-size: 12px;
+}
+.gs-example p,
+.gs-example textarea {
+  margin: 8px 0;
+}
+.gs-example textarea {
+  width: 100%;
+  border: 1px solid #98b6e3;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.gs-tour-card .gs-coach .gs-buttons {
+  margin-top: 16px;
+}
+.gs-tour-card .gs-coach button {
+  transition:
+    background-color 120ms,
+    color 120ms;
+  cursor: pointer;
+}
+.gs-tour-card .gs-row button:hover {
+  background: #eff5ff;
+  color: #1c48aa;
+}
+.gs-tour-card .gs-coach .gs-primary {
+  margin-left: auto;
+}
+.gs-tour-layer[data-mode='modal'] .gs-coach .gs-primary {
+  margin-left: 0;
+}
+.gs-tour-card .gs-coach h2 {
+  margin: 10px 0 7px;
+  letter-spacing: -0.3px;
+  font-size: 20px;
+}
+.gs-tour-card .gs-coach .gs-example {
+  background: #f6f9ff;
+}
+.gs-tour-card .gs-coach progress {
+  flex: 1;
+  min-width: 25px;
+  max-width: 115px;
+}
+@media (max-width: 640px) {
+  .gs-coach {
+    padding: 14px 16px 16px;
+    font-size: 14px;
+  }
+  .gs-coach .gs-buttons button {
+    min-height: 42px;
+    flex-grow: 1;
+  }
+  .gs-coach .gs-example textarea {
+    font-size: 16px;
+  }
+  .gs-tour-card {
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-tour-layer,
+  .gs-tour-layer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.gs-quick {
+  position: fixed;
+  z-index: 35;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 32px);
+  background: white;
+  border: 1px solid #cdddfa;
+  border-radius: 16px;
+  box-shadow: 0 6px 26px #172e5b1c;
+  font-size: 13px;
+}
+.gs-quick summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: #224eb7;
+}
+.gs-quick[open] {
+  width: 348px;
+  padding: 0 14px 16px;
+  max-height: 50dvh;
+  overflow: auto;
+}
+.gs-quick[open] summary {
+  padding-left: 0; padding-right:64px;
+}
+.gs-quick[open] ol {
+  display: grid;
+  gap: 9px;
+}
+.gs-quick[open] strong {
+  display: none;
+}
+.gs-quick[open] button {
+  position: absolute;
+  top: 13px;
+  right: 14px;
+}
