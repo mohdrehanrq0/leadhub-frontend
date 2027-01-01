@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { publicMetadata, site } from '@/lib/seo';
-import { posts, byline } from './posts';
+import { byline, postCatalog } from './posts';
 
 export const metadata = publicMetadata(
   '/blog',
@@ -10,7 +10,7 @@ export const metadata = publicMetadata(
 );
 
 export default function Blog() {
-  const ordered = [...posts].sort((a, b) => b.published.localeCompare(a.published));
+  const ordered = [...postCatalog].sort((a, b) => b.published.localeCompare(a.published));
   return (
     <>
       <script
@@ -26,6 +26,9 @@ export default function Blog() {
               headline: p.title,
               url: site + '/blog/' + p.slug,
               datePublished: p.published,
+              dateModified: p.updated,
+              keywords: p.tags.join(', '),
+              articleSection: p.category,
               image: site + p.cover.src,
             })),
           }).replace(/</g, '\\u003c'),
@@ -50,6 +53,11 @@ export default function Blog() {
             <small>{p.category}</small>
             <h2>{p.title}</h2>
             <p>{p.description}</p>
+            <ul className="tags">
+              {p.tags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
             <address>
               {p.author} · {byline(p)}
             </address>

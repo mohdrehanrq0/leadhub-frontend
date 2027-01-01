@@ -3,23 +3,32 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { site, publicMetadata } from '@/lib/seo';
-import { posts, byline } from '../posts';
+import {
+  formatPublished,
+  getPostCard,
+  loadPost,
+  plainText,
+  postSlugs,
+  readingMinutes,
+  relatedPosts,
+  wordCount,
+} from '../posts';
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return posts.map(({ slug }) => ({ slug }));
+  return postSlugs.map((slug) => ({ slug }));
 }
 
 async function read({ params }: Props) {
   const { slug } = await params;
-  return posts.find((p) => p.slug === slug) ?? notFound();
+  return (await loadPost(slug)) ?? notFound();
 }
 
 function renderInline(text: string) {
-  const pattern = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g;
+  const pattern = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g;
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -46,6 +55,8 @@ function renderInline(text: string) {
       }
     } else if (match[3]) {
       nodes.push(<strong key={key++}>{match[3]}</strong>);
+    } else if (match[4]) {
+      nodes.push(<em key={key++}>{match[4]}</em>);
     }
     lastIndex = pattern.lastIndex;
   }
@@ -57,13 +68,16 @@ function renderInline(text: string) {
 }
 
 export async function generateMetadata(props: Props) {
-  const p = await read(props);
+  const { slug } = await props.params;
+  const p = getPostCard(slug) ?? notFound();
   const canonical = site + '/blog/' + p.slug;
   const coverUrl = site + p.cover.src;
   const meta = publicMetadata(`/blog/${p.slug}`, p.title, p.description);
   return {
     ...meta,
+    keywords: [p.primaryKeyword, ...p.tags],
     authors: [{ name: p.author }],
+    category: p.category,
     alternates: {
       ...meta.alternates,
       canonical,
@@ -76,6 +90,7 @@ export async function generateMetadata(props: Props) {
       modifiedTime: p.updated,
       authors: [p.author],
       section: p.category,
+      tags: p.tags,
       images: [
         {
           url: coverUrl,
@@ -99,6 +114,7 @@ export default async function Article(props: Props) {
   const p = await read(props);
   const url = site + '/blog/' + p.slug;
   const coverUrl = site + p.cover.src;
+  const related = relatedPosts(p.slug);
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -109,10 +125,13 @@ export default async function Article(props: Props) {
         mainEntityOfPage: url,
         url,
         articleSection: p.category,
+        keywords: p.tags.join(', '),
         inLanguage: 'en',
         datePublished: p.published,
         dateModified: p.updated,
         image: coverUrl,
+        wordCount: wordCount(p),
+        timeRequired: 'PT' + readingMinutes(p) + 'M',
         author: { '@type': 'Person', name: p.author },
         publisher: {
           '@type': 'Organization',
@@ -133,7 +152,7 @@ export default async function Article(props: Props) {
         mainEntity: p.faq.map(([name, text]) => ({
           '@type': 'Question',
           name,
-          acceptedAnswer: { '@type': 'Answer', text },
+          acceptedAnswer: { '@type': 'Answer', text: plainText(text) },
         })),
       },
     ],
@@ -152,15 +171,26 @@ export default async function Article(props: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
-      <div className="intro">
-        <Link href="/blog">← All articles</Link>　<small>{p.category}</small>
+      <header className="intro">
+        <p>
+          <Link href="/blog">← All articles</Link>
+        </p>
+        <p className="eyebrow">{p.category}</p>
         <h1>{p.title}</h1>
+        <ul className="tags" aria-label="Article tags">
+          {p.tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
         <address>
-          By {p.author} · {byline(p)}
+          By {p.author} ·{' '}
+          <time dateTime={p.published}>{formatPublished(p.published)}</time>
+          {' · '}
+          {readingMinutes(p)} min read
           {p.updated !== p.published && (
             <>
               {' '}
-              · Updated <time>{p.updated}</time>
+              · Updated <time dateTime={p.updated}>{formatPublished(p.updated)}</time>
             </>
           )}
         </address>
@@ -172,8 +202,9 @@ export default async function Article(props: Props) {
             height={p.cover.height}
             priority
           />
+          <figcaption>{p.cover.alt}</figcaption>
         </figure>
-      </div>
+      </header>
       <div className="reading">
         <nav aria-label="Table of contents">
           <small>In this guide</small>
@@ -189,8 +220,21 @@ export default async function Article(props: Props) {
           {p.pricesChecked && <p className="prices-note">{p.pricesChecked}</p>}
           <aside>
             <small>Quick answer</small>
-            {renderInline(p.answer)}
+            <p>{renderInline(p.answer)}</p>
           </aside>
+          <section id="example">
+            <h2>Before and after</h2>
+            <div className="example">
+              <blockquote>
+                <small>Before</small>
+                {p.example[0]}
+              </blockquote>
+              <blockquote>
+                <small>After</small>
+                {p.example[1]}
+              </blockquote>
+            </div>
+          </section>
           {p.sections.map((s) => (
             <section key={s.id} id={s.id}>
               <h2>{s.heading}</h2>
@@ -210,7 +254,9 @@ export default async function Article(props: Props) {
                     <thead>
                       <tr>
                         {s.table.headers.map((h) => (
-                          <th key={h}>{h}</th>
+                          <th key={h} scope="col">
+                            {h}
+                          </th>
                         ))}
                       </tr>
                     </thead>
@@ -235,7 +281,7 @@ export default async function Article(props: Props) {
                     width={s.image.width}
                     height={s.image.height}
                   />
-                  {s.image.caption && <figcaption>{s.image.caption}</figcaption>}
+                  <figcaption>{s.image.caption ?? s.image.alt}</figcaption>
                 </figure>
               )}
             </section>
@@ -256,7 +302,22 @@ export default async function Article(props: Props) {
               {ctaLabel}
             </Link>
           </aside>
-          <Link href="/blog">← Back to the blog</Link>
+          {related.length > 0 && (
+            <nav className="related" aria-label="Related articles">
+              <h2>Related guides</h2>
+              <ul>
+                {related.map((item) => (
+                  <li key={item.slug}>
+                    <Link href={'/blog/' + item.slug}>{item.title}</Link>
+                    <small>{item.category}</small>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+          <p>
+            <Link href="/blog">← Back to the blog</Link>
+          </p>
         </div>
       </div>
     </article>

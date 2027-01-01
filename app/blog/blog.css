@@ -4,11 +4,11 @@
   min-height: 100dvh;
   font-size: 16px;
 }
-.gs-blog :is(header, footer, main) {
+.gs-blog > :is(header, footer, main) {
   width: min(1100px, 90%);
   margin: auto;
 }
-.gs-blog :is(header, footer) {
+.gs-blog > :is(header, footer) {
   display: flex;
   align-items: center;
   gap: clamp(12px, 3vw, 36px);
@@ -17,7 +17,7 @@
   font-size: 14px;
   font-weight: 600;
 }
-.gs-blog header a:first-child {
+.gs-blog > header a:first-child {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -191,11 +191,11 @@
   .gs-blog .reading {
     font-size: 16px;
   }
-  .gs-blog header .cta {
+  .gs-blog > header .cta {
     padding: 9px;
     font-size: 12px;
   }
-  .gs-blog header img {
+  .gs-blog > header img {
     width: 25px;
   }
   .gs-blog .intro a {
@@ -279,4 +279,70 @@
 }
 .gs-blog .table-wrap tr:last-child td {
   border-bottom: none;
+}
+.gs-blog .eyebrow {
+  margin: 0;
+  color: #1736eb;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.gs-blog .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+.gs-blog .tags li {
+  border: 1px solid #d5def0;
+  background: #f4f7ff;
+  color: #31405b;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.gs-blog .story .tags {
+  margin: 12px 0 0;
+}
+.gs-blog .hero-figure figcaption {
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #536180;
+  border-top: 1px solid #dfe6f1;
+  background: #f7f9fd;
+}
+.gs-blog .example {
+  display: grid;
+  gap: 16px;
+}
+.gs-blog .example blockquote {
+  margin: 0;
+}
+.gs-blog .example small {
+  display: block;
+  margin-bottom: 8px;
+}
+.gs-blog .related {
+  margin-top: 44px;
+}
+.gs-blog .related ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+.gs-blog .related li {
+  display: grid;
+  gap: 4px;
+}
+.gs-blog .related small {
+  color: #536180;
 }
