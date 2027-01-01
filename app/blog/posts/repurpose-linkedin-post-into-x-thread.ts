@@ -86,7 +86,8 @@ const post: Post = {
       "id": "scheduling-rhythm",
       "heading": "Should you publish the LinkedIn post and X thread at the exact same hour?",
       "paragraphs": [
-        "Stagger them by 4 to 24 hours. Publishing on LinkedIn in the morning and scheduling the X thread for later that evening (for example, 6:30 PM IST when US East Coast tech founders open X) lets you catch both feeds cleanly and makes it easier to reply to comments on each platform—see [how to manage and reply to comments on LinkedIn and X](/blog/manage-reply-linkedin-x-comments)."
+        "Stagger them by 4 to 24 hours. Publishing on LinkedIn in the morning and scheduling the X thread for later that evening (for example, 6:30 PM IST when US East Coast tech founders open X) lets you catch both feeds cleanly and makes it easier to reply to comments on each platform—see [how to manage and reply to comments on LinkedIn and X](/blog/manage-reply-linkedin-x-comments).",
+        "If you publish adapted versions of the same idea on your blog as well, a [keyword cannibalization audit](/blog/keyword-cannibalization-audit) helps you check that those pages are not competing with each other in search."
       ]
     },
     {

@@ -96,7 +96,8 @@ const post: Post = {
       "heading": "How do you close and schedule X threads cleanly?",
       "paragraphs": [
         "End your final post with a tight 1-line recap and one natural next step — either a genuine experience question that sparks replies, or a clean pointer to a deeper blog guide or free tool if readers want more. Following clear, reader-first structure — just like [Google's helpful content principles](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) — keeps your threads genuinely useful rather than manipulative.",
-        "Preview the entire thread end-to-end before publishing so numbering, line breaks and image crops look crisp on mobile. In GrowSeeker, you can write, preview and schedule full multi-post X threads right beside your LinkedIn calendar (and even adapt one thread cleanly into a LinkedIn post) on GrowSeeker Free (₹0 forever). Next, compare where to spend most of your time in [LinkedIn vs X for B2B](/blog/linkedin-vs-x-for-b2b)."
+        "Preview the entire thread end-to-end before publishing so numbering, line breaks and image crops look crisp on mobile. In GrowSeeker, you can write, preview and schedule full multi-post X threads right beside your LinkedIn calendar (and even adapt one thread cleanly into a LinkedIn post) on GrowSeeker Free (₹0 forever). Next, compare where to spend most of your time in [LinkedIn vs X for B2B](/blog/linkedin-vs-x-for-b2b).",
+        "For a closer look at this, read our guide to [X Articles vs threads](/blog/x-articles-vs-threads)."
       ],
       "image": {
         "src": "/landing/screens/x-threads.webp",

@@ -28,7 +28,8 @@ const post: Post = {
       "paragraphs": [
         "Not every comment deserves the same amount of time or urgency. Sorting incoming comments mentally (or via status) into four simple triage buckets lets you handle 20 comments in under ten minutes without missing a single commercial opportunity.",
         "Priority 1 is always a Target Buyer Question or Objection — answer these first with genuine specificity. Priority 2 is a Resource or Template Request (deliver cleanly while interest is high). Priority 3 is a Substantive Peer Insight (deepen the relationship). Priority 4 is Light Praise ('Great post!') where a brief, warm acknowledgment or reaction suffices.",
-        "If you publish on both LinkedIn and X, pair this triage method with our cross-channel walkthrough on [how to manage and reply to comments on your LinkedIn and X posts](/blog/manage-reply-linkedin-x-comments) and our [LinkedIn engagement strategy](/blog/linkedin-engagement-strategy)."
+        "If you publish on both LinkedIn and X, pair this triage method with our cross-channel walkthrough on [how to manage and reply to comments on your LinkedIn and X posts](/blog/manage-reply-linkedin-x-comments) and our [LinkedIn engagement strategy](/blog/linkedin-engagement-strategy).",
+        "For a closer look at this, read our guide to [LinkedIn company page messaging](/blog/linkedin-company-page-messaging)."
       ],
       "table": {
         "headers": [

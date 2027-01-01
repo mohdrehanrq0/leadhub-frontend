@@ -27,7 +27,8 @@ const post: Post = {
       "heading": "Why does trust come before tactics in LinkedIn social selling?",
       "paragraphs": [
         "B2B buyers rarely suffer from a shortage of vendors — they suffer from a shortage of people they trust not to waste their time or budget. Every action you take on LinkedIn either adds a tiny deposit to your trust account or makes a withdrawal.",
-        "Deposits include clear profile positioning, honest trade-off posts, genuinely helpful comments and concise messages with zero pressure. Withdrawals include fake flattery, hidden pricing games, constant self-promotion and aggressive follow-up bumps. Official platform-aligned social selling resources are also shared via [LinkedIn Sales Solutions](https://business.linkedin.com/sales-solutions) and the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/)."
+        "Deposits include clear profile positioning, honest trade-off posts, genuinely helpful comments and concise messages with zero pressure. Withdrawals include fake flattery, hidden pricing games, constant self-promotion and aggressive follow-up bumps. Official platform-aligned social selling resources are also shared via [LinkedIn Sales Solutions](https://business.linkedin.com/sales-solutions) and the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/).",
+        "For a closer look at this, read our guide to [LinkedIn SSI score](/blog/linkedin-ssi-score)."
       ],
       "table": {
         "headers": [

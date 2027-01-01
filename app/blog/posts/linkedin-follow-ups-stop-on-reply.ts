@@ -71,7 +71,8 @@ const post: Post = {
       "heading": "What should you do the moment a prospect replies?",
       "paragraphs": [
         "Once the sequence stops, treat the thread like a real conversation—not a script. If they ask for the checklist, send it right away without gating it behind a calendar link. If they say 'Not right now,' thank them politely and close the loop cleanly.",
-        "Need ideas for that crucial first message right after someone accepts? Read [what to send after a client accepts your LinkedIn connection request](/blog/first-message-after-linkedin-connection-accepted). And to keep every live thread organized once replies roll in, see [how to track LinkedIn leads and replies without a separate CRM](/blog/track-linkedin-leads-replies-without-crm)."
+        "Need ideas for that crucial first message right after someone accepts? Read [what to send after a client accepts your LinkedIn connection request](/blog/first-message-after-linkedin-connection-accepted). And to keep every live thread organized once replies roll in, see [how to track LinkedIn leads and replies without a separate CRM](/blog/track-linkedin-leads-replies-without-crm).",
+        "For a closer look at this, read our guide to [not now sales objection](/blog/not-now-sales-objection)."
       ]
     },
     {

@@ -27,7 +27,9 @@ const post: Post = {
       "heading": "Which five metrics actually belong in a B2B LinkedIn content analytics review?",
       "paragraphs": [
         "LinkedIn shows dozens of numbers across personal profiles and Pages, yet most B2B founders only need five metrics to make sharp editorial decisions. Mixing visibility metrics with buyer-intent signals stops you from drifting into vanity content.",
-        "Review official personal-profile and Page analytics definitions in the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/). For exact engagement-rate math, pair this weekly ritual with [LinkedIn engagement rate](/blog/linkedin-engagement-rate) and [LinkedIn engagement strategy](/blog/linkedin-engagement-strategy)."
+        "Review official personal-profile and Page analytics definitions in the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/). For exact engagement-rate math, pair this weekly ritual with [LinkedIn engagement rate](/blog/linkedin-engagement-rate) and [LinkedIn engagement strategy](/blog/linkedin-engagement-strategy).",
+        "For a closer look at this, read our guide to [LinkedIn post to signup conversion](/blog/linkedin-post-to-signup-conversion).",
+        "If this applies to you, our walkthrough on [LinkedIn profile search appearances](/blog/linkedin-profile-search-appearances) covers the details."
       ],
       "table": {
         "headers": [

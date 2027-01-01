@@ -76,7 +76,9 @@ const post: Post = {
       "heading": "How should you adapt tone and formatting between LinkedIn and X?",
       "paragraphs": [
         "True repurposing respects how each platform reads. LinkedIn favors slightly warmer professional context, clear two-line paragraphs and practical B2B framing. X favors tighter sentences, faster pacing, sharper contrast and clean numbered threads.",
-        "Never auto-crosspost a 250-word LinkedIn essay straight to X without trimming — it either truncates awkwardly or reads like a corporate memo. Spend three minutes tightening each bullet into a standalone X post, and check the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/) when adapting document posts or LinkedIn Articles."
+        "Never auto-crosspost a 250-word LinkedIn essay straight to X without trimming — it either truncates awkwardly or reads like a corporate memo. Spend three minutes tightening each bullet into a standalone X post, and check the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/) when adapting document posts or LinkedIn Articles.",
+        "For a closer look at this, read our guide to [LinkedIn document post PDF](/blog/linkedin-document-post-pdf).",
+        "If this applies to you, our walkthrough on [LinkedIn carousel vs video](/blog/linkedin-carousel-vs-video) covers the details."
       ],
       "bullets": [
         "LinkedIn -> X thread: turn each H2 or bullet into its own crisp sub-post with a tight 1-line opener.",

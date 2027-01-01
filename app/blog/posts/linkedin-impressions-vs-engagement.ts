@@ -28,7 +28,8 @@ const post: Post = {
       "paragraphs": [
         "An impression is logged when your post is displayed on a LinkedIn member's screen (note that the same person seeing your post twice can generate multiple impressions, whereas 'Members reached' counts unique viewers where shown). Impressions tell you distribution — how widely LinkedIn showed your post.",
         "Engagement captures deliberate actions readers take after seeing it: reactions, comments, reposts, saves/sends and clicks. Official definitions of post analytics are maintained in the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/).",
-        "Think of impressions as foot traffic walking past a shop window, and engagement as people stopping, stepping inside and asking a question. You need some foot traffic, yet ten serious buyers stepping inside beats a thousand distracted passersby."
+        "Think of impressions as foot traffic walking past a shop window, and engagement as people stopping, stepping inside and asking a question. You need some foot traffic, yet ten serious buyers stepping inside beats a thousand distracted passersby.",
+        "For a closer look at this, read our guide to [LinkedIn members reached vs impressions](/blog/linkedin-members-reached-vs-impressions)."
       ],
       "table": {
         "headers": [

@@ -70,7 +70,9 @@ const post: Post = {
       "heading": "How do you keep comment-to-DM workflows safe and natural on LinkedIn?",
       "paragraphs": [
         "Do not run comment-to-DM on every single post—once every week or two is plenty. Mix them with regular conversation posts like those in [how to write LinkedIn posts that start client conversations](/blog/linkedin-posts-that-start-client-conversations).",
-        "Keep daily DM volume reasonable, avoid sending identical links to hundreds of people in a single hour, and always follow up like a human if the commenter replies with a question. For broader comment hygiene across LinkedIn and X, read [how to manage and reply to comments on your LinkedIn and X posts](/blog/manage-reply-linkedin-x-comments)."
+        "Keep daily DM volume reasonable, avoid sending identical links to hundreds of people in a single hour, and always follow up like a human if the commenter replies with a question. For broader comment hygiene across LinkedIn and X, read [how to manage and reply to comments on your LinkedIn and X posts](/blog/manage-reply-linkedin-x-comments).",
+        "For a closer look at this, read our guide to [LinkedIn engagement bait examples](/blog/linkedin-engagement-bait-examples).",
+        "If this applies to you, our walkthrough on [LinkedIn lead magnet conversion](/blog/linkedin-lead-magnet-conversion) covers the details."
       ]
     },
     {

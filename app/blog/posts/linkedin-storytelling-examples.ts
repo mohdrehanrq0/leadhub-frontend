@@ -89,7 +89,8 @@ const post: Post = {
       "heading": "How do you capture and schedule work stories before you forget them?",
       "paragraphs": [
         "The hardest part of storytelling is remembering what happened on Tuesday when you sit down to write on Friday. Keep a tiny \"Story Log\" with three columns — What happened, What surprised me, What a buyer can learn — and drop one sentence in right after interesting calls or product reviews.",
-        "Review post formatting guidance in the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/), and check [LinkedIn post length](/blog/linkedin-post-length) to see when a story works best as a crisp 150-word note versus a deeper 350-word breakdown. In GrowSeeker, you can draft your story log into scheduled LinkedIn and X posts from one workspace and reply to readers inside the comment monitor."
+        "Review post formatting guidance in the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/), and check [LinkedIn post length](/blog/linkedin-post-length) to see when a story works best as a crisp 150-word note versus a deeper 350-word breakdown. In GrowSeeker, you can draft your story log into scheduled LinkedIn and X posts from one workspace and reply to readers inside the comment monitor.",
+        "For a closer look at this, read our guide to [LinkedIn recommendation request](/blog/linkedin-recommendation-request)."
       ],
       "image": {
         "src": "/landing/screens/composer.webp",

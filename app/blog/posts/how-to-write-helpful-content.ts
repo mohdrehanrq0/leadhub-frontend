@@ -64,7 +64,9 @@ const post: Post = {
       "heading": "What original evidence proves your article was written by someone who actually does the work?",
       "paragraphs": [
         "Anyone (or any generic prompt) can list five high-level tips. What makes an article genuinely helpful is showing *how* those tips work when reality gets messy: concrete before-and-after rewrites, clean decision matrices comparing Option A vs. Option B, real cropped screenshots of a workflow, and honest notes on when an approach does *not* fit.",
-        "Whenever you use a hypothetical scenario to protect client privacy, label it transparently as an example. Never fabricate statistics, fake case studies or anonymous quotes — one suspicious number destroys the credibility of an entire 1,200-word guide."
+        "Whenever you use a hypothetical scenario to protect client privacy, label it transparently as an example. Never fabricate statistics, fake case studies or anonymous quotes — one suspicious number destroys the credibility of an entire 1,200-word guide.",
+        "For a closer look at this, read our guide to [article author bio SEO](/blog/article-author-bio-seo).",
+        "If this applies to you, our walkthrough on [blog screenshot SEO](/blog/blog-screenshot-seo) covers the details."
       ],
       "bullets": [
         "Add at least one scannable comparison table or checklist per guide.",

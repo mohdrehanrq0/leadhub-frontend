@@ -27,7 +27,8 @@ const post: Post = {
       "heading": "How do you write an opening hook when learning how to write LinkedIn posts?",
       "paragraphs": [
         "LinkedIn folds longer text posts after roughly two to three lines on mobile. Those first ~150 characters are your entire headline. If you waste them on throat-clearing (\"I've been thinking a lot lately about...\"), nobody taps \"see more.\"",
-        "Open directly inside the moment, observation or contrast: name the exact audience, the concrete situation or the unexpected result. Never use fake clickbait that the body fails to pay off — buyers remember when a hook wastes their time. For 25 tested hook formulas, see [LinkedIn hooks examples](/blog/linkedin-hooks-examples)."
+        "Open directly inside the moment, observation or contrast: name the exact audience, the concrete situation or the unexpected result. Never use fake clickbait that the body fails to pay off — buyers remember when a hook wastes their time. For 25 tested hook formulas, see [LinkedIn hooks examples](/blog/linkedin-hooks-examples).",
+        "For a closer look at this, read our guide to [LinkedIn image alt text examples](/blog/linkedin-image-alt-text-examples)."
       ],
       "bullets": [
         "Line 1: state a concrete observation, client question or clear contrast.",

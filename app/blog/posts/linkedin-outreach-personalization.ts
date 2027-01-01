@@ -73,7 +73,8 @@ const post: Post = {
       "id": "examples",
       "heading": "What do weak vs. strong personalized LinkedIn openers look like?",
       "paragraphs": [
-        "Compare how tiny shifts in specificity immediately separate genuine peer notes from automated templates:"
+        "Compare how tiny shifts in specificity immediately separate genuine peer notes from automated templates:",
+        "The same research behind a strong opener also helps later: a [sales call preparation template](/blog/sales-call-preparation-template) shows how much of it to review before a first call."
       ],
       "bullets": [
         "Weak: \"Loved your recent post on LinkedIn!\" -> Strong: \"Liked your point yesterday about why agency proposals stall when pricing sits on page 12.\"",

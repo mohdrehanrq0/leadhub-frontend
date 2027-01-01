@@ -28,7 +28,8 @@ const post: Post = {
       "paragraphs": [
         "There are two legitimate ways to calculate LinkedIn engagement rate, and each answers a slightly different question. Pick one primary formula for your weekly scorecard and never mix formulas mid-month.",
         "Formula 1 — Engagement Rate by Impressions (ER-I): ((Reactions + Comments + Reposts + Clicks if available) / Impressions) × 100. This measures how compelling a post was to the people who actually saw it in their feed.",
-        "Formula 2 — Engagement Rate by Followers (ER-F): ((Reactions + Comments + Reposts) / Total Followers) × 100. This measures what slice of your built audience actively interacted with a post, which is useful when comparing across accounts of different sizes. Official analytics definitions for personal profiles and Pages are also documented in the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/)."
+        "Formula 2 — Engagement Rate by Followers (ER-F): ((Reactions + Comments + Reposts) / Total Followers) × 100. This measures what slice of your built audience actively interacted with a post, which is useful when comparing across accounts of different sizes. Official analytics definitions for personal profiles and Pages are also documented in the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/).",
+        "For a closer look at this, read our guide to [LinkedIn saves vs sends](/blog/linkedin-saves-vs-sends)."
       ],
       "table": {
         "headers": [

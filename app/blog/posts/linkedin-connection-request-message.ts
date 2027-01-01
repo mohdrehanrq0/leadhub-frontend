@@ -28,7 +28,9 @@ const post: Post = {
       "paragraphs": [
         "On LinkedIn, a personalized note helps most when you share real context: you read their post, attended the same webinar, work in the same niche, know a mutual connection, or genuinely noticed something specific about their company.",
         "If your note only says \"I'd like to add you to my professional network\" or relies on generic flattery, skipping the note entirely can be cleaner — provided your profile photo and headline immediately explain who you are. Also note that LinkedIn limits the number of personalized invite notes on free accounts, so save custom notes for your highest-priority prospects.",
-        "Keep your invite volume conservative and respectful of [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement). Once someone accepts, follow up thoughtfully using our guide to [what to send after a LinkedIn connection request is accepted](/blog/first-message-after-linkedin-connection-accepted)."
+        "Keep your invite volume conservative and respectful of [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement). Once someone accepts, follow up thoughtfully using our guide to [what to send after a LinkedIn connection request is accepted](/blog/first-message-after-linkedin-connection-accepted).",
+        "If this applies to you, our walkthrough on [LinkedIn pending invitations](/blog/linkedin-pending-invitations) covers the details.",
+        "If a teammate is already connected to the prospect, [Sales Navigator TeamLink](/blog/sales-navigator-teamlink) explains how to find that warmer introduction."
       ],
       "bullets": [
         "Keep notes under 200 characters so they display cleanly on mobile notifications.",

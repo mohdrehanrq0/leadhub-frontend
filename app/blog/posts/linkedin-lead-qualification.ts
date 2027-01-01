@@ -28,7 +28,8 @@ const post: Post = {
       "paragraphs": [
         "Fit answers one question: if this person wanted to buy tomorrow, would they be a profitable, straightforward client? Check four public facts on their LinkedIn profile and company page before adding them to any outreach list.",
         "First, confirm decision authority — look at their current title relative to company size (a Founder buys at a 15-person company; a VP or Head of Department often leads buying at a 150-person company). Second, check company size and business model so your pricing sits comfortably inside their normal operating budget. Third, verify geography and language fit. Fourth, open their website for 15 seconds to make sure the business is active and matches your niche.",
-        "If you are still building your initial targeting rules, start with [how to find clients on LinkedIn](/blog/how-to-find-clients-on-linkedin) and [how to build a prospect list](/blog/how-to-build-a-prospect-list)."
+        "If you are still building your initial targeting rules, start with [how to find clients on LinkedIn](/blog/how-to-find-clients-on-linkedin) and [how to build a prospect list](/blog/how-to-build-a-prospect-list).",
+        "When you need to see who on your team already knows people at a target account, a [Sales Navigator relationship map](/blog/sales-navigator-relationship-map) helps you spot the warmest path in."
       ],
       "bullets": [
         "Authority check: does this person own the problem or just execute tasks assigned by someone else?",
@@ -43,7 +44,8 @@ const post: Post = {
       "paragraphs": [
         "Fit tells you who could buy eventually; intent signals tell you who might care this month. Scanning a prospect's Activity tab takes 20 seconds and often hands you both qualification proof and your exact opening line.",
         "Strong public signals include posting about a bottleneck in your domain, commenting thoughtfully on industry discussions, announcing a product launch or expansion, stepping into a new leadership role within the past 90 days, or hiring for a role adjacent to your offer. You can learn more about structured buyer-signal workflows via [LinkedIn Sales Solutions](https://business.linkedin.com/sales-solutions).",
-        "Activity itself is a critical signal. Even a perfect ICP fit rarely replies on LinkedIn if their last post or comment was two years ago. Prioritizing active users keeps your acceptance and reply rates healthy."
+        "Activity itself is a critical signal. Even a perfect ICP fit rarely replies on LinkedIn if their last post or comment was two years ago. Prioritizing active users keeps your acceptance and reply rates healthy.",
+        "You can also read our guide to [B2B sales champion enablement](/blog/b2b-sales-champion-enablement) for a step-by-step breakdown."
       ],
       "table": {
         "headers": [
@@ -80,7 +82,12 @@ const post: Post = {
       "paragraphs": [
         "Skip complicated 100-point enterprise scoring models. Use the 0-to-6 rubric above: 5–6 points = Priority A (write a tailored message right away), 3–4 points = Priority B (group into a clean segment list with a shared relevance angle), 0–2 points = Disqualify and move on.",
         "Here is a fictional worked example for a B2B technical SEO agency qualifying two profiles. Profile 1 is the Head of Marketing at a 40-person SaaS startup that just launched 12 new integration pages and posted on LinkedIn four days ago (Fit 2 + Activity 2 + Intent 2 = 6/6 -> Priority A). Profile 2 is a Marketing Intern at a 3-person agency with no LinkedIn activity (Fit 0 + Activity 0 + Intent 0 = 0/6 -> Skip).",
-        "Scoring before messaging ensures your limited weekly outreach slots go strictly to high-probability conversations. Next, learn what public details you can ethically verify in [LinkedIn contact enrichment](/blog/linkedin-contact-enrichment)."
+        "Scoring before messaging ensures your limited weekly outreach slots go strictly to high-probability conversations. Next, learn what public details you can ethically verify in [LinkedIn contact enrichment](/blog/linkedin-contact-enrichment).",
+        "If this applies to you, our walkthrough on [LinkedIn profile views to leads](/blog/linkedin-profile-views-to-leads) covers the details.",
+        "Our related guide to [LinkedIn discovery call questions](/blog/linkedin-discovery-call-questions) goes deeper on this point.",
+        "For a closer look at this, read our guide to [LinkedIn lead gen forms vs landing pages](/blog/linkedin-lead-gen-forms-vs-landing-pages).",
+        "If this applies to you, our walkthrough on [LinkedIn cost per qualified lead](/blog/linkedin-cost-per-qualified-lead) covers the details.",
+        "Our related guide to [LinkedIn lead gen form questions](/blog/linkedin-lead-gen-form-questions) goes deeper on this point."
       ],
       "quote": "Rule of thumb: spending 45 seconds disqualifying a bad lead saves you 10 days of dead follow-ups."
     },

@@ -28,7 +28,8 @@ const post: Post = {
       "paragraphs": [
         "You do not have to turn away referrals outside your niche, but your outbound LinkedIn campaigns must speak to one specific buyer at a time. When a founder sees you understand their exact industry jargon, unit economics and common bottlenecks, you instantly move out of the \"commodity vendor\" bucket.",
         "Pick one primary vertical for your next 60 days — such as B2B SaaS (10–50 staff), Shopify D2C brands, or local multi-location clinics — and build a dedicated prospect list around one urgent problem they already budget for. If you run an Indian web agency targeting overseas clients, pair this with our dedicated guide on [getting US, UK and UAE clients on LinkedIn as an Indian web agency](/blog/get-us-uk-uae-clients-linkedin-indian-web-agency).",
-        "Keep your founder profile headline aligned with that positioning so prospects who click your name immediately see specialist credibility."
+        "Keep your founder profile headline aligned with that positioning so prospects who click your name immediately see specialist credibility.",
+        "If this applies to you, our walkthrough on [we already have a vendor response](/blog/we-already-have-a-vendor-response) covers the details."
       ],
       "bullets": [
         "One vertical + one clear deliverable per campaign (e.g., 'Webflow migration for B2B SaaS', not 'everything digital').",
@@ -88,7 +89,8 @@ const post: Post = {
       "paragraphs": [
         "Agency founders juggle client delivery alongside sales, so outreach dies whenever it relies on heroic daily manual effort. Run a lean, four-step sequence from the founder's personal profile (buyers reply far more often to founders than to generic company pages): pitch-free connection request, Day-1 observation DM, Day-5 micro-value follow-up, and Day-12 polite closeout.",
         "Pair outbound with two short LinkedIn posts per week answering real client questions — prospects routinely check your recent posts before replying to your DM. Keep outreach pacing conservative and respectful of [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement).",
-        "In GrowSeeker, agency owners can keep LinkedIn content scheduling, prospect lists and stop-on-reply follow-up campaigns inside one workspace — starting free (₹0 forever) and upgrading to Pro (₹499/month India, $9/month international) when they want Campaign Inbox and Research Studio Patterns."
+        "In GrowSeeker, agency owners can keep LinkedIn content scheduling, prospect lists and stop-on-reply follow-up campaigns inside one workspace — starting free (₹0 forever) and upgrading to Pro (₹499/month India, $9/month international) when they want Campaign Inbox and Research Studio Patterns.",
+        "When a prospect pushes back on budget during that sequence, a calm [price objection response](/blog/price-objection-response) keeps the conversation open."
       ],
       "image": {
         "src": "/blog/linkedin-content-and-outreach-one-workspace/workspace-loop.webp",

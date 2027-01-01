@@ -28,7 +28,8 @@ const post: Post = {
       "paragraphs": [
         "Founders care about time, cash efficiency, revenue traction and avoiding management headaches. They hate jargon, long preambles and multi-step enterprise sales processes. Get straight to the point in three short sentences.",
         "Template A (Website/Product Observation): \"Hi [Name] — took a look at [Company]'s [Specific page/flow] after seeing your update on [Topic]. Spotted one spot where [Specific buyer friction] might slow down signups. Happy to send a 3-bullet note if useful — no pitch attached.\"",
-        "Template B (Growth Trigger): \"Hi [Name] — saw [Company] just rolled out [Feature/Market]. Curious if [Problem area] is something you're handling yourself right now, or delegating to the team?\""
+        "Template B (Growth Trigger): \"Hi [Name] — saw [Company] just rolled out [Feature/Market]. Curious if [Problem area] is something you're handling yourself right now, or delegating to the team?\"",
+        "For a closer look at this, read our guide to [send me more information response](/blog/send-me-more-information-response)."
       ],
       "bullets": [
         "Tone: peer-to-peer, direct, zero corporate buzzwords.",

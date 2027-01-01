@@ -28,7 +28,9 @@ const post: Post = {
       "paragraphs": [
         "Before posting a single update or sending a cold DM, make sure a stranger can repeat what your product does in one breath. Early startups leak trust when their homepage and LinkedIn bio read like abstract slogans ('Reimagining workflow synergy with AI').",
         "Write a plain positioning sentence naming three things: who it is for, the exact job it replaces or simplifies, and one concrete difference (such as pricing simplicity, all-in-one workflow or speed). Early-stage startup playbooks in the [Y Combinator Startup Library](https://www.ycombinator.com/library) emphasize talking directly to users and sharpening positioning around real, urgent problems long before scaling paid channels.",
-        "Test your positioning line in real LinkedIn conversations and profile headlines first — if prospects immediately ask 'Does it do X too?', your positioning clicked."
+        "Test your positioning line in real LinkedIn conversations and profile headlines first — if prospects immediately ask 'Does it do X too?', your positioning clicked.",
+        "For a closer look at this, read our guide to [LinkedIn founder vs company page reach](/blog/linkedin-founder-vs-company-page-reach).",
+        "If this applies to you, our walkthrough on [LinkedIn thought leader ads](/blog/linkedin-thought-leader-ads) covers the details."
       ],
       "bullets": [
         "Name one primary buyer first (e.g., boutique agencies or solo founders) rather than 'all businesses'.",

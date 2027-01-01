@@ -28,7 +28,8 @@ const post: Post = {
       "paragraphs": [
         "Set up one simple capture habit across four channels you already check every day: discovery and demo call notes, LinkedIn DM objections, client onboarding/support emails, and comment sections on niche LinkedIn posts.",
         "Whenever a buyer asks 'How does X work?', 'Why did Y happen?', or 'Should we choose A or B?', paste their exact sentence into a single Idea Bank note without polishing the wording. Raw buyer phrasing gives you stronger hooks and stronger search keywords than formal marketing copy.",
-        "You only need 10 to 15 real buyer questions to fuel an entire quarter of publishing. Pair this habit with [LinkedIn content research](/blog/linkedin-content-research) and [content research workflow](/blog/content-research-workflow)."
+        "You only need 10 to 15 real buyer questions to fuel an entire quarter of publishing. Pair this habit with [LinkedIn content research](/blog/linkedin-content-research) and [content research workflow](/blog/content-research-workflow).",
+        "For a closer look at this, read our guide to [LinkedIn poll questions for customer research](/blog/linkedin-poll-questions-for-customer-research)."
       ],
       "bullets": [
         "Pre-purchase questions: pricing trade-offs, timelines, DIY vs. hiring, risk and setup effort.",

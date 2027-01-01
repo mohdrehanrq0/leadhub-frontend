@@ -79,7 +79,9 @@ const post: Post = {
       "paragraphs": [
         "The gold in competitor content analysis is always what is *missing*. Look for four recurring B2B blind spots: topics competitors explain only in vague theory (you publish a concrete worked example), audiences they ignore (e.g., everyone talks about US enterprise, nobody addresses small agencies or solo founders), pricing/process transparency they hide, and practical comparison questions they dodge.",
         "For a dedicated framework on prioritizing those blind spots, pair this with [content gap analysis](/blog/content-gap-analysis) and [LinkedIn content research](/blog/linkedin-content-research).",
-        "In GrowSeeker, Research Studio lets you track competitor and peer creators side by side so you can compare hooks, topics and Patterns/Opportunities (Pro) in minutes instead of manually copying URLs into spreadsheets."
+        "In GrowSeeker, Research Studio lets you track competitor and peer creators side by side so you can compare hooks, topics and Patterns/Opportunities (Pro) in minutes instead of manually copying URLs into spreadsheets.",
+        "For a closer look at this, read our guide to [LinkedIn competitor analytics](/blog/linkedin-competitor-analytics).",
+        "If this applies to you, our walkthrough on [X Lists for competitor monitoring](/blog/x-lists-for-competitor-monitoring) covers the details."
       ],
       "image": {
         "src": "/landing/screens/creators.webp",

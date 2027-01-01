@@ -26,7 +26,8 @@ const post: Post = {
       "id": "fourteen-day-checklist",
       "heading": "What 14-day checklist powers a repeatable B2B content distribution strategy?",
       "paragraphs": [
-        "Distribution only fails when you treat it as an optional afterthought. Bake this lightweight 14-day checklist directly into your publishing SOP so every strong blog guide gets distributed calmly in under 45 total minutes:"
+        "Distribution only fails when you treat it as an optional afterthought. Bake this lightweight 14-day checklist directly into your publishing SOP so every strong blog guide gets distributed calmly in under 45 total minutes:",
+        "If one of your distribution assets is a demo video, our guide to [product video SEO](/blog/product-video-seo) shows how to publish it so search can find it."
       ],
       "table": {
         "headers": [
@@ -74,7 +75,10 @@ const post: Post = {
       "heading": "Why does native value outperform bare link drops on LinkedIn and X?",
       "paragraphs": [
         "Both LinkedIn and X feeds reward posts that deliver real standalone value inside the timeline rather than forcing scrollers to click off-platform blindly. If your post only says 'We just wrote a guide on X, click here,' busy buyers scroll straight past.",
-        "Instead, give away one complete, genuinely usable slice right inside the post — the comparison table, the 3-step checklist or the concrete before/after rewrite — and let curious readers who want the full playbook click naturally. For turning one article into ten distinct social pieces without repetition, read [how to repurpose blog content](/blog/how-to-repurpose-blog-content) and [LinkedIn article vs post](/blog/linkedin-article-vs-post)."
+        "Instead, give away one complete, genuinely usable slice right inside the post — the comparison table, the 3-step checklist or the concrete before/after rewrite — and let curious readers who want the full playbook click naturally. For turning one article into ten distinct social pieces without repetition, read [how to repurpose blog content](/blog/how-to-repurpose-blog-content) and [LinkedIn article vs post](/blog/linkedin-article-vs-post).",
+        "For a closer look at this, read our guide to [LinkedIn company page featured posts](/blog/linkedin-company-page-featured-posts).",
+        "If this applies to you, our walkthrough on [LinkedIn UTM tracking](/blog/linkedin-utm-tracking) covers the details.",
+        "You can also read our guide to [LinkedIn event speaker promotion](/blog/linkedin-event-speaker-promotion) for a step-by-step breakdown."
       ],
       "bullets": [
         "Never paste your blog's meta description verbatim as a social caption.",

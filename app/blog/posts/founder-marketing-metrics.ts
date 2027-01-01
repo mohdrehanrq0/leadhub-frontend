@@ -92,7 +92,10 @@ const post: Post = {
       "paragraphs": [
         "Here is a fictional Friday review for a solo SaaS founder: Week 4 scorecard — Median LinkedIn impressions: 1,150 (steady); Qualified ICP conversations: 9 (up from 5); New Free signups: 24 (up); Activated users completing Step 1: 11 (46%); New Pro upgrades: 3. Attribution note: 2 upgrades came from LinkedIn workflow teardowns and 1 from a comparison blog post.",
         "Action for Monday takes 30 seconds to decide: keep the exact LinkedIn teardown cadence, investigate why 13 of 24 signups stalled before Step 1, and publish two more comparison articles next month.",
-        "In GrowSeeker, founders can track LinkedIn post performance, monitor comments cleanly, and run stop-on-reply outreach from one workspace alongside their weekly scorecard — pairing smoothly with [founder led marketing](/blog/founder-led-marketing) and [solo founder marketing strategy](/blog/solo-founder-marketing-strategy)."
+        "In GrowSeeker, founders can track LinkedIn post performance, monitor comments cleanly, and run stop-on-reply outreach from one workspace alongside their weekly scorecard — pairing smoothly with [founder led marketing](/blog/founder-led-marketing) and [solo founder marketing strategy](/blog/solo-founder-marketing-strategy).",
+        "For a closer look at this, read our guide to [LinkedIn company page CTA](/blog/linkedin-company-page-cta).",
+        "If this applies to you, our walkthrough on [LinkedIn dark social attribution](/blog/linkedin-dark-social-attribution) covers the details.",
+        "Our related guide to [LinkedIn webinar attribution](/blog/linkedin-webinar-attribution) goes deeper on this point."
       ],
       "image": {
         "src": "/landing/screens/analytics.webp",

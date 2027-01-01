@@ -42,7 +42,8 @@ const post: Post = {
       "paragraphs": [
         "Timing turns a cold message into a helpful interruption. Before adding someone to an outreach list, scan for public signals that indicate change inside their business. Change creates new budgets and new questions.",
         "LinkedIn surfaces several reliable signals without needing third-party spyware: new leadership hires (new VPs or founders often review vendors in their first 90 days), open job postings related to your skill area, product launches, market expansion announcements and public questions asked in posts or comments. You can also review official buyer-signal guidance from [LinkedIn Sales Solutions](https://business.linkedin.com/sales-solutions).",
-        "Assign each signal to a specific outreach angle. When five accounts share the same trigger — say, launching a new B2B product line — you can write one sharp, genuinely relevant angle for all five while still personalizing the opening line."
+        "Assign each signal to a specific outreach angle. When five accounts share the same trigger — say, launching a new B2B product line — you can write one sharp, genuinely relevant angle for all five while still personalizing the opening line.",
+        "For a closer look at this, read our guide to [Sales Navigator alerts](/blog/sales-navigator-alerts)."
       ],
       "table": {
         "headers": [

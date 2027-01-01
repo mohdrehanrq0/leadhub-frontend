@@ -97,7 +97,9 @@ const post: Post = {
       "heading": "How do you draft and schedule cleanly without switching five apps?",
       "paragraphs": [
         "Write all three posts in one uninterrupted 40-minute block while your mini-briefs are fresh. Draft plain text first, write two alternate hooks per post, format cleanly for mobile, and adapt the strongest one or two into concise X posts or threads.",
-        "Here is a fictional Friday sprint for a solo SaaS founder: 9:00–9:20 AM he reviews 6 captured notes and compares two creator hooks in GrowSeeker Research Studio; 9:20–10:00 AM he drafts and schedules Tuesday, Thursday and Friday LinkedIn posts plus two X threads in the exact same workspace. For the rest of the week, he only spends 10 minutes a day replying to comments."
+        "Here is a fictional Friday sprint for a solo SaaS founder: 9:00–9:20 AM he reviews 6 captured notes and compares two creator hooks in GrowSeeker Research Studio; 9:20–10:00 AM he drafts and schedules Tuesday, Thursday and Friday LinkedIn posts plus two X threads in the exact same workspace. For the rest of the week, he only spends 10 minutes a day replying to comments.",
+        "For a closer look at this, read our guide to [LinkedIn saved posts workflow](/blog/linkedin-saved-posts-workflow).",
+        "If this applies to you, our walkthrough on [X bookmarks research system](/blog/x-bookmarks-research-system) covers the details."
       ],
       "image": {
         "src": "/landing/screens/composer.webp",

@@ -70,7 +70,8 @@ const post: Post = {
       "paragraphs": [
         "Never mix list building and copywriting inside the same chaotic window. Spend the first 20 minutes qualifying 8 to 10 active ICP profiles (checking role, company site and one recent post or trigger), and the next 25 minutes adding them to segmented lists and writing crisp, under-55-word openers.",
         "Follow early startup outreach principles from the [Y Combinator Startup Library](https://www.ycombinator.com/library): talk to real users directly, stay genuinely curious about their workflow pain, and listen closely to how they describe alternatives.",
-        "In GrowSeeker, syncing LinkedIn connections, organizing prospect lists and running stop-on-reply follow-up sequences through your signed-in Chrome workflow saves solo founders from manual spreadsheet tracking. For broader context, see [founder led marketing](/blog/founder-led-marketing) and [how to get first 10 SaaS customers](/blog/how-to-get-first-10-saas-customers)."
+        "In GrowSeeker, syncing LinkedIn connections, organizing prospect lists and running stop-on-reply follow-up sequences through your signed-in Chrome workflow saves solo founders from manual spreadsheet tracking. For broader context, see [founder led marketing](/blog/founder-led-marketing) and [how to get first 10 SaaS customers](/blog/how-to-get-first-10-saas-customers).",
+        "For a closer look at this, read our guide to [LinkedIn Live run of show](/blog/linkedin-live-run-of-show)."
       ],
       "bullets": [
         "Check your existing 1st-degree connections first — warm conversations book twice as fast.",

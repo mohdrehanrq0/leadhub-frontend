@@ -82,7 +82,8 @@ const post: Post = {
       "heading": "Why do genuine conversations beat broadcasting for organic X growth?",
       "paragraphs": [
         "X is a conversational network first and a publishing network second. Treat your 15-minute daily reply window like attending a great niche meetup: reply thoughtfully to builders at your own stage (peers who actually engage back and form real friendships) as well as respected larger voices in your space.",
-        "Skip lazy one-word replies. Add one concrete takeaway from your own experience, ask a genuinely curious question, or share a crisp nuance. When people reply back on your own posts, answer warmly within a few hours so threads stay alive. Pair this with [X marketing strategy for startups](/blog/x-marketing-strategy-for-startups) and [20 X thread ideas](/blog/x-thread-ideas)."
+        "Skip lazy one-word replies. Add one concrete takeaway from your own experience, ask a genuinely curious question, or share a crisp nuance. When people reply back on your own posts, answer warmly within a few hours so threads stay alive. Pair this with [X marketing strategy for startups](/blog/x-marketing-strategy-for-startups) and [20 X thread ideas](/blog/x-thread-ideas).",
+        "For a closer look at this, read our guide to [X Communities for founders](/blog/x-communities-for-founders)."
       ],
       "quote": "On X, building genuine peer friendships with 20 operators at your exact stage accelerates organic growth faster than chasing retweets from mega-accounts."
     },

@@ -74,7 +74,8 @@ const post: Post = {
       "heading": "How do you assign clear pipeline ownership in a 2-to-15 person agency?",
       "paragraphs": [
         "When 'everyone' is responsible for following up on a proposal, nobody does it. Every single row in your pipeline needs one named owner — typically the founder or managing partner for boutique agencies — responsible for ensuring the next dated action actually happens.",
-        "Split top-of-funnel list research from deal closing if you have an operations assistant or co-founder: Partner A can shortlist 30 verified ICP leads and draft initial proof posts, while Partner B owns warm DM replies, discovery calls and proposals. Small-business sales management guidance from the [U.S. Small Business Administration](https://www.sba.gov/business-guide/manage-your-business/marketing-sales) highlights clear accountability as the simplest driver of consistent close rates."
+        "Split top-of-funnel list research from deal closing if you have an operations assistant or co-founder: Partner A can shortlist 30 verified ICP leads and draft initial proof posts, while Partner B owns warm DM replies, discovery calls and proposals. Small-business sales management guidance from the [U.S. Small Business Administration](https://www.sba.gov/business-guide/manage-your-business/marketing-sales) highlights clear accountability as the simplest driver of consistent close rates.",
+        "For a closer look at this, read our guide to [B2B sales pipeline velocity](/blog/b2b-sales-pipeline-velocity)."
       ],
       "bullets": [
         "One owner per active deal — never leave a warm prospect unassigned.",

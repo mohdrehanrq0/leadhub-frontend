@@ -81,7 +81,8 @@ const post: Post = {
       "heading": "How should founders pick scheduling times across multiple buyer timezones?",
       "paragraphs": [
         "Schedule posts for when your primary buyers open LinkedIn and X — typically Tuesday–Friday mornings (8:30–10:30 AM) or early afternoons in your target market's local timezone. If you serve overseas markets (for example, building in India for UK, UAE or US clients), scheduling eliminates late-night manual posting while keeping your feed right at the top of buyers' morning scroll.",
-        "For a detailed India-to-global timing grid, see [how to schedule LinkedIn posts from India for US, UK and UAE audiences](/blog/schedule-linkedin-posts-india-us-uk-uae-timing), and pair your X calendar with [X marketing strategy for startups](/blog/x-marketing-strategy-for-startups)."
+        "For a detailed India-to-global timing grid, see [how to schedule LinkedIn posts from India for US, UK and UAE audiences](/blog/schedule-linkedin-posts-india-us-uk-uae-timing), and pair your X calendar with [X marketing strategy for startups](/blog/x-marketing-strategy-for-startups).",
+        "For a closer look at this, read our guide to [X pinned post examples](/blog/x-pinned-post-examples)."
       ],
       "quote": "Schedule the publishing; keep the conversations 100% live and human."
     },
@@ -89,7 +90,8 @@ const post: Post = {
       "id": "single-workspace",
       "heading": "Why should busy founders schedule LinkedIn and X from one workspace?",
       "paragraphs": [
-        "Paying for separate LinkedIn schedulers, X thread tools and comment trackers wastes both cash and cognitive bandwidth. In GrowSeeker, founders can schedule LinkedIn posts and LinkedIn Articles alongside X posts, X threads and X Articles (X Articles require X Premium) in one calendar, monitor comments across both platforms cleanly, and run conservative stop-on-reply LinkedIn outreach right beside their content — starting free (₹0 forever; Pro ₹499/month India or $9/month international)."
+        "Paying for separate LinkedIn schedulers, X thread tools and comment trackers wastes both cash and cognitive bandwidth. In GrowSeeker, founders can schedule LinkedIn posts and LinkedIn Articles alongside X posts, X threads and X Articles (X Articles require X Premium) in one calendar, monitor comments across both platforms cleanly, and run conservative stop-on-reply LinkedIn outreach right beside their content — starting free (₹0 forever; Pro ₹499/month India or $9/month international).",
+        "If this applies to you, our walkthrough on [LinkedIn page admin roles](/blog/linkedin-page-admin-roles) covers the details."
       ],
       "image": {
         "src": "/landing/screens/composer.webp",

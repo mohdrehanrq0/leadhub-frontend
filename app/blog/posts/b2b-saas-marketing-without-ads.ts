@@ -27,7 +27,8 @@ const post: Post = {
       "heading": "Which organic channels deliver fastest in B2B SaaS marketing without ads?",
       "paragraphs": [
         "Organic channels run on two different clocks: fast feedback channels (direct LinkedIn/X outreach, niche commenting, founder posts) bring conversations this week, while compounding search channels (SEO how-to guides, alternatives/comparison pages, free templates) take months to ramp and then send high-intent buyers every day for years.",
-        "The cleanest ad-free SaaS strategy runs one fast channel and one compounding channel side by side so you get demos this month *and* build an organic moat for next quarter. Early-stage growth principles in the [Y Combinator Startup Library](https://www.ycombinator.com/library) highlight matching channel speed to company stage instead of waiting passively for traffic."
+        "The cleanest ad-free SaaS strategy runs one fast channel and one compounding channel side by side so you get demos this month *and* build an organic moat for next quarter. Early-stage growth principles in the [Y Combinator Startup Library](https://www.ycombinator.com/library) highlight matching channel speed to company stage instead of waiting passively for traffic.",
+        "For a closer look at this, read our guide to [LinkedIn ads vs organic posts](/blog/linkedin-ads-vs-organic-posts)."
       ],
       "table": {
         "headers": [

@@ -84,7 +84,11 @@ const post: Post = {
       "heading": "How do you turn LinkedIn feedback into faster product-market fit?",
       "paragraphs": [
         "Keep a simple weekly 'Language & Objection Log' with three columns: Exact Buyer Quote, Frequency This Week, and Product or Copy Change Shipped. Whenever you hear the same hesitation three times in LinkedIn DMs or comments, fix it immediately — either in the product UI, on the pricing page or inside your next LinkedIn teardown post.",
-        "Pair pre-PMF LinkedIn discovery with [founder led marketing](/blog/founder-led-marketing) and track the handful of numbers that actually matter in [founder marketing metrics](/blog/founder-marketing-metrics)."
+        "Pair pre-PMF LinkedIn discovery with [founder led marketing](/blog/founder-led-marketing) and track the handful of numbers that actually matter in [founder marketing metrics](/blog/founder-marketing-metrics).",
+        "For a closer look at this, read our guide to [LinkedIn video captions](/blog/linkedin-video-captions).",
+        "If this applies to you, our walkthrough on [LinkedIn company page examples](/blog/linkedin-company-page-examples) covers the details.",
+        "Our related guide to [LinkedIn Product Page vs Company Page](/blog/linkedin-product-page-vs-company-page) goes deeper on this point.",
+        "You can also read our guide to [LinkedIn Live vs recorded webinar](/blog/linkedin-live-vs-recorded-webinar) for a step-by-step breakdown."
       ],
       "quote": "Before product-market fit, a blunt 'no, because...' reply on LinkedIn is often more valuable than ten polite likes."
     },

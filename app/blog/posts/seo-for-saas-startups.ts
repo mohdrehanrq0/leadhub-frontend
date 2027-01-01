@@ -27,7 +27,11 @@ const post: Post = {
       "heading": "Which technical basics matter first in SEO for SaaS startups?",
       "paragraphs": [
         "Before writing a single blog post, make sure Google can actually crawl, index and understand your pages cleanly. Surprisingly many brand-new SaaS sites accidentally block indexing, leave `/blog` out of `sitemap.xml`, or ship slow JavaScript-only pages with duplicate titles.",
-        "Run a crisp 30-minute technical hygiene check aligned with [Google's SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide): verify your live `robots.txt` and `sitemap.xml` include every public landing and blog URL, submit the sitemap in Google Search Console, ensure every page has a unique `<title>`, meta description (120–155 chars), single H1 and self-referencing canonical tag, compress images cleanly with descriptive alt text, and add clean structured data (`BlogPosting`, `FAQPage`, `BreadcrumbList`)."
+        "Run a crisp 30-minute technical hygiene check aligned with [Google's SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide): verify your live `robots.txt` and `sitemap.xml` include every public landing and blog URL, submit the sitemap in Google Search Console, ensure every page has a unique `<title>`, meta description (120–155 chars), single H1 and self-referencing canonical tag, compress images cleanly with descriptive alt text, and add clean structured data (`BlogPosting`, `FAQPage`, `BreadcrumbList`).",
+        "If this applies to you, our walkthrough on [JavaScript blog indexing](/blog/javascript-blog-indexing) covers the details.",
+        "Our related guide to [brand entity SEO for SaaS](/blog/brand-entity-seo-for-saas) goes deeper on this point.",
+        "You can also read our guide to [SaaS blog traffic drop](/blog/saas-blog-traffic-drop) for a step-by-step breakdown.",
+        "For a closer look at this, read our guide to [blog URL migration checklist](/blog/blog-url-migration-checklist)."
       ],
       "table": {
         "headers": [
@@ -86,7 +90,8 @@ const post: Post = {
       "heading": "Which free metrics track SEO progress cleanly for a lean SaaS?",
       "paragraphs": [
         "Check Google Search Console and your basic site analytics once every two weeks — never obsess daily. Watch four plain trends: Indexed Pages (confirming Google sees your new guides), Non-Branded Impressions (earliest proof of rising visibility in Months 1–3), Clicks to Commercial & Workflow Pages, and Signups/Demos attributed to organic blog landing pages.",
-        "Here is a fictional 6-month lean SaaS snapshot: Months 1–2 focus on technical hygiene + 16 bottom-of-funnel guides (impressions begin climbing). Months 3–4 add 12 workflow guides + refresh the 5 pages sitting on page 2 in Search Console (clicks pick up steadily). Months 5–6 expand the highest-converting cluster — all on near-zero tool spend."
+        "Here is a fictional 6-month lean SaaS snapshot: Months 1–2 focus on technical hygiene + 16 bottom-of-funnel guides (impressions begin climbing). Months 3–4 add 12 workflow guides + refresh the 5 pages sitting on page 2 in Search Console (clicks pick up steadily). Months 5–6 expand the highest-converting cluster — all on near-zero tool spend.",
+        "For a closer look at this, read our guide to [Google indexed but no clicks](/blog/google-indexed-but-no-clicks)."
       ],
       "image": {
         "src": "/landing/screens/analytics.webp",

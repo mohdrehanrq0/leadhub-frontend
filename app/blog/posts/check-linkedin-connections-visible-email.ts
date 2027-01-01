@@ -62,7 +62,8 @@ const post: Post = {
       "heading": "What is the most respectful way to use a visible LinkedIn email?",
       "paragraphs": [
         "Even when someone shares an email on LinkedIn, treat it with care. Using a visible contact email to send a requested proposal, share a promised Loom audit, or send a calendar invite after a LinkedIn DM exchange builds trust. Dumping every visible address into an unsolicited newsletter destroys it.",
-        "To keep your connection lists clean in the first place, read [how to organize LinkedIn connections into prospect lists](/blog/organize-linkedin-connections-prospect-lists) and [how to track LinkedIn leads and replies without a CRM](/blog/track-linkedin-leads-replies-without-crm)."
+        "To keep your connection lists clean in the first place, read [how to organize LinkedIn connections into prospect lists](/blog/organize-linkedin-connections-prospect-lists) and [how to track LinkedIn leads and replies without a CRM](/blog/track-linkedin-leads-replies-without-crm).",
+        "For a closer look at this, read our guide to [LinkedIn connections CSV export](/blog/linkedin-connections-csv-export)."
       ]
     },
     {

@@ -28,7 +28,9 @@ const post: Post = {
       "paragraphs": [
         "Following up 24 hours later signals impatience and makes you look automated. Waiting three weeks means the prospect forgot who you are. For B2B LinkedIn outreach, four to five business days between message one and follow-up one hits the sweet spot.",
         "If follow-up one goes unanswered, wait another six to eight business days before sending one final, polite closeout message. That gives you three total touches spread across roughly two weeks — persistent enough to catch a busy week, light enough to never cross into harassment.",
-        "Keep your overall cadence aligned with [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement). For technical setup details on automatic pausing, see [how to set up LinkedIn follow-ups that stop when someone replies](/blog/linkedin-follow-ups-stop-on-reply)."
+        "Keep your overall cadence aligned with [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement). For technical setup details on automatic pausing, see [how to set up LinkedIn follow-ups that stop when someone replies](/blog/linkedin-follow-ups-stop-on-reply).",
+        "For a closer look at this, read our guide to [LinkedIn webinar follow up](/blog/linkedin-webinar-follow-up).",
+        "If this applies to you, our walkthrough on [proposal follow up after silence](/blog/proposal-follow-up-after-silence) covers the details."
       ],
       "table": {
         "headers": [

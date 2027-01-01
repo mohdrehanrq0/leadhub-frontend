@@ -95,7 +95,9 @@ const post: Post = {
       "paragraphs": [
         "Free LinkedIn accounts face two practical boundaries: the monthly commercial use limit (which hides full search results after heavy browsing in a single month) and a 1,000-result display cap per search (100 pages of 10 results). Neither limit should stop a focused B2B seller.",
         "To stay well under the commercial use limit, run tighter searches that return 50 to 200 highly relevant profiles instead of paging through 60 pages of broad results. Save qualified prospects into your own organized workspace as you go so you never repeat the same search twice.",
-        "With GrowSeeker, you can sync and filter your existing LinkedIn connections locally inside your workspace and save verified prospects into clean lists via the Chrome extension while browsing LinkedIn normally. Check [LinkedIn Sales Solutions](https://business.linkedin.com/sales-solutions) if your team later needs Sales Navigator's advanced headcount-growth and department filters."
+        "With GrowSeeker, you can sync and filter your existing LinkedIn connections locally inside your workspace and save verified prospects into clean lists via the Chrome extension while browsing LinkedIn normally. Check [LinkedIn Sales Solutions](https://business.linkedin.com/sales-solutions) if your team later needs Sales Navigator's advanced headcount-growth and department filters.",
+        "For a closer look at this, read our guide to [Sales Navigator saved searches](/blog/sales-navigator-saved-searches).",
+        "If this applies to you, our walkthrough on [Sales Navigator lead vs account search](/blog/sales-navigator-lead-vs-account-search) covers the details."
       ],
       "image": {
         "src": "/landing/screens/connections.webp",

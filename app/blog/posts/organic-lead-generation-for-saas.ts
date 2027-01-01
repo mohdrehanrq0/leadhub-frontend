@@ -69,7 +69,8 @@ const post: Post = {
       "heading": "How do LinkedIn and X accelerate organic SaaS signups while SEO ramps?",
       "paragraphs": [
         "Search engines take months to index and rank a brand-new domain. Founder-led LinkedIn and X content fills that gap immediately — letting you put your best workflow guides, teardowns and product updates directly in front of target buyers every single week.",
-        "Better yet, every blog post you publish should fuel three social assets: one crisp LinkedIn checklist, one tightened X thread and one short visual example. In GrowSeeker, you can schedule LinkedIn posts/articles and X posts/threads from one calendar while organizing warm commenters and prospects in the exact same workspace. Pair this with [founder led marketing](/blog/founder-led-marketing) and [B2B marketing for bootstrapped startups](/blog/b2b-marketing-for-bootstrapped-startups)."
+        "Better yet, every blog post you publish should fuel three social assets: one crisp LinkedIn checklist, one tightened X thread and one short visual example. In GrowSeeker, you can schedule LinkedIn posts/articles and X posts/threads from one calendar while organizing warm commenters and prospects in the exact same workspace. Pair this with [founder led marketing](/blog/founder-led-marketing) and [B2B marketing for bootstrapped startups](/blog/b2b-marketing-for-bootstrapped-startups).",
+        "For a closer look at this, read our guide to [LinkedIn event registration](/blog/linkedin-event-registration)."
       ],
       "bullets": [
         "Test blog topics as 180-word LinkedIn posts first — expand the ones that spark real buyer questions.",

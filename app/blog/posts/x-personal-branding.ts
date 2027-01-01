@@ -27,7 +27,8 @@ const post: Post = {
       "heading": "How do indie hackers sharpen positioning for X personal branding?",
       "paragraphs": [
         "The most common indie-hacker trap on X is building an audience made up 100% of other indie hackers — great for peer encouragement, tough if you are selling B2B software to agencies, marketers or operations teams.",
-        "Decide clearly what blend you want: if your buyers *are* developers, founders or creators, talking openly about product craft and startup systems hits both peers and customers at once. If your buyers are non-tech B2B operators, mix builder snapshots with practical domain teardowns that directly help those buyers. Keep your bio plain and specific: 'Building [Product] — [1-line plain outcome] for [Target user].'"
+        "Decide clearly what blend you want: if your buyers *are* developers, founders or creators, talking openly about product craft and startup systems hits both peers and customers at once. If your buyers are non-tech B2B operators, mix builder snapshots with practical domain teardowns that directly help those buyers. Keep your bio plain and specific: 'Building [Product] — [1-line plain outcome] for [Target user].'",
+        "For a closer look at this, read our guide to [X Spaces for B2B](/blog/x-spaces-for-b2b)."
       ],
       "table": {
         "headers": [
@@ -64,7 +65,9 @@ const post: Post = {
       "heading": "Why does visible proof build trust faster than clever slogans on X?",
       "paragraphs": [
         "X audiences are famously skeptical of hype and extraordinarily appreciative of tangible craft. Showing beats telling every single day: post a crisp before-and-after UI screenshot, a 20-second screen capture of a workflow you sped up, a short breakdown of why you chose simple transparent pricing, or an honest lesson from a feature nobody used.",
-        "Sharing real build lessons aligns closely with startup execution advice in the [Y Combinator Startup Library](https://www.ycombinator.com/library): stay close to real users and let product utility speak louder than marketing slogans."
+        "Sharing real build lessons aligns closely with startup execution advice in the [Y Combinator Startup Library](https://www.ycombinator.com/library): stay close to real users and let product utility speak louder than marketing slogans.",
+        "If this applies to you, our walkthrough on [X polls for product feedback](/blog/x-polls-for-product-feedback) covers the details.",
+        "Our related guide to [X quote post etiquette](/blog/x-quote-post-etiquette) goes deeper on this point."
       ],
       "bullets": [
         "Pin one flagship post showing your product solving a real user problem cleanly in under 30 seconds.",

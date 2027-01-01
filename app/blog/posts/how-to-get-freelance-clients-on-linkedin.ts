@@ -28,7 +28,9 @@ const post: Post = {
       "paragraphs": [
         "Every buyer who receives your DM or reads your comment checks your profile within seconds. Remove 'Open to Work' job-seeker framing if you are pitching freelance retainers — founders hire freelancers to solve a specific headache, not to fill an employment gap.",
         "Make four fast upgrades: a clear headline naming your exact skill and client type ('Freelance Webflow Developer for B2B SaaS & Agencies'), a banner stating one concrete outcome, an About section covering who you help, what starter project you offer and how to reach out, and a Featured section pinning 2–3 sharp case teardowns.",
-        "Practical solo-business marketing basics from the [U.S. Small Business Administration](https://www.sba.gov/business-guide/manage-your-business/marketing-sales) similarly emphasize positioning around clear buyer outcomes rather than generic capability lists."
+        "Practical solo-business marketing basics from the [U.S. Small Business Administration](https://www.sba.gov/business-guide/manage-your-business/marketing-sales) similarly emphasize positioning around clear buyer outcomes rather than generic capability lists.",
+        "For a closer look at this, read our guide to [LinkedIn profile CTA button](/blog/linkedin-profile-cta-button).",
+        "If this applies to you, our walkthrough on [LinkedIn services page setup](/blog/linkedin-services-page-setup) covers the details."
       ],
       "bullets": [
         "Name one crisp starter deliverable (e.g., '5-day landing page rebuild' or '2-week SEO brief sprint').",

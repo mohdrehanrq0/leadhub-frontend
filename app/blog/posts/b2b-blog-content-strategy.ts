@@ -27,7 +27,8 @@ const post: Post = {
       "heading": "Why does search intent come first in a B2B blog content strategy?",
       "paragraphs": [
         "Search volume alone is a trap in B2B. A broad keyword searched 10,000 times a month by students and job seekers brings zero revenue, whereas a specific workflow or comparison query searched 80 times a month by agency owners and founders can drive paying customers every single week.",
-        "Map your earliest 20 to 30 blog posts across three high-value intent buckets in priority order: Bottom-of-Funnel Commercial (alternatives, tool comparisons, pricing breakdowns), Pain-Point How-To Workflows (step-by-step tutorials solving the exact job your product simplifies), and Foundational Strategy Guides (pillar playbooks that earn links and anchor your clusters). Always follow [Google's helpful content fundamentals](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) so every article satisfies the reader completely."
+        "Map your earliest 20 to 30 blog posts across three high-value intent buckets in priority order: Bottom-of-Funnel Commercial (alternatives, tool comparisons, pricing breakdowns), Pain-Point How-To Workflows (step-by-step tutorials solving the exact job your product simplifies), and Foundational Strategy Guides (pillar playbooks that earn links and anchor your clusters). Always follow [Google's helpful content fundamentals](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) so every article satisfies the reader completely.",
+        "If this applies to you, our walkthrough on [content refresh prioritization](/blog/content-refresh-prioritization) covers the details."
       ],
       "table": {
         "headers": [
@@ -76,7 +77,9 @@ const post: Post = {
       "heading": "How do strategic internal links turn isolated posts into a conversion engine?",
       "paragraphs": [
         "Internal links are the most underused free SEO lever on small B2B sites. Every new blog post should link naturally to 2 to 4 closely related guides (connecting strategy posts down to tactical workflows and comparison pages) using descriptive, plain-English anchor text — never generic 'click here' links.",
-        "Whenever you publish a new high-intent page, go back and add 2–3 contextual links pointing to it from older related posts. For technical hygiene alongside cluster linking, read [SEO for SaaS startups](/blog/seo-for-saas-startups) and [LinkedIn article vs post](/blog/linkedin-article-vs-post)."
+        "Whenever you publish a new high-intent page, go back and add 2–3 contextual links pointing to it from older related posts. For technical hygiene alongside cluster linking, read [SEO for SaaS startups](/blog/seo-for-saas-startups) and [LinkedIn article vs post](/blog/linkedin-article-vs-post).",
+        "For a closer look at this, read our guide to [orphan page audit](/blog/orphan-page-audit).",
+        "Our related guide to [blog pagination SEO](/blog/blog-pagination-seo) goes deeper on this point."
       ],
       "quote": "Every blog post should make it effortless for a curious reader to take one logical next step — either reading a deeper companion guide or trying your free workspace."
     },

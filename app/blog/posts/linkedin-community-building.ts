@@ -28,7 +28,9 @@ const post: Post = {
       "paragraphs": [
         "A community only gels when members feel like they are in the right room with peers who share their exact reality. If your posts jump wildly between student career tips, crypto memes and enterprise SaaS pricing, nobody feels a shared identity.",
         "Define your circle plainly: one core practitioner group (e.g., boutique web agency founders, solo SaaS builders, B2B marketing leads) plus one shared mission (e.g., building predictable client pipeline without spam). Speak directly to that room every week so outsiders self-filter out and insiders feel immediately at home.",
-        "For foundational habits that spark those early two-way exchanges, pair this with [LinkedIn engagement strategy](/blog/linkedin-engagement-strategy) and [LinkedIn content analytics](/blog/linkedin-content-analytics)."
+        "For foundational habits that spark those early two-way exchanges, pair this with [LinkedIn engagement strategy](/blog/linkedin-engagement-strategy) and [LinkedIn content analytics](/blog/linkedin-content-analytics).",
+        "For a closer look at this, read our guide to [LinkedIn follow vs connect](/blog/linkedin-follow-vs-connect).",
+        "If this applies to you, our walkthrough on [LinkedIn page follower invitations](/blog/linkedin-page-follower-invitations) covers the details."
       ],
       "bullets": [
         "Name your reader explicitly in hooks ('For solo B2B founders...', 'If you run a 5–20 person agency...').",

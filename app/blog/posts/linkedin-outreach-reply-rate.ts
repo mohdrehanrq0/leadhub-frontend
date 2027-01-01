@@ -65,7 +65,8 @@ const post: Post = {
       "paragraphs": [
         "Never rewrite your entire outreach script after messaging eight people on a Monday. Small sample sizes fluctuate purely by chance (holidays, busy Mondays, travel weeks).",
         "Send one clean sequence to at least 40 to 50 qualified prospects within the exact same ICP segment and wait 10 business days after the last touch before judging results. Record three numbers: acceptance rate, total reply rate and positive reply rate. That becomes your honest baseline — far more useful than generic industry averages.",
-        "Keep daily sending volume calm and compliant with [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement) throughout your baseline run."
+        "Keep daily sending volume calm and compliant with [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement) throughout your baseline run.",
+        "If you want to publish your own reply-rate findings, a [B2B original research report](/blog/b2b-original-research-report) shows how to turn that data into a credible asset."
       ],
       "bullets": [
         "Minimum test batch: 40–50 qualified prospects per variant.",
@@ -79,7 +80,8 @@ const post: Post = {
       "paragraphs": [
         "Change one lever per test batch so you actually learn what worked. In practice, four levers account for almost all meaningful lifts in B2B reply rates, ranked from highest impact to lowest:",
         "First, list segmentation & buying signals (messaging buyers who show active need beats copy tweaks every time). Second, opening line relevance (proving you looked at their real world in line one). Third, CTA friction (asking a simple relevance question instead of pitching a 30-minute call). Fourth, follow-up timing and value-add copy.",
-        "Here is a fictional worked example: a B2B SEO agency tests Variant A (\"Want to hop on a 15-minute call to discuss SEO?\") against Variant B (\"Open to a 3-bullet note on two comparison keywords your competitors rank for?\") across two matched 50-prospect batches of UK SaaS founders. Because only the CTA changed, the team gets a crystal-clear answer on which ask feels safer to busy founders. Explore proven phrasing patterns in [LinkedIn cold message examples](/blog/linkedin-cold-message-examples) and [LinkedIn sales message templates](/blog/linkedin-sales-message-templates)."
+        "Here is a fictional worked example: a B2B SEO agency tests Variant A (\"Want to hop on a 15-minute call to discuss SEO?\") against Variant B (\"Open to a 3-bullet note on two comparison keywords your competitors rank for?\") across two matched 50-prospect batches of UK SaaS founders. Because only the CTA changed, the team gets a crystal-clear answer on which ask feels safer to busy founders. Explore proven phrasing patterns in [LinkedIn cold message examples](/blog/linkedin-cold-message-examples) and [LinkedIn sales message templates](/blog/linkedin-sales-message-templates).",
+        "For a closer look at this, read our guide to [LinkedIn outreach A/B test sample size](/blog/linkedin-outreach-a-b-test-sample-size)."
       ],
       "quote": "Fix targeting first, offer/CTA second, and word choice third — great copy cannot rescue an irrelevant prospect list."
     },

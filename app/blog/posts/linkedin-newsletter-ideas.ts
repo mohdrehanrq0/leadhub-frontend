@@ -100,7 +100,11 @@ const post: Post = {
       "paragraphs": [
         "Every LinkedIn Newsletter edition is built on LinkedIn's Article engine — so you can apply every formatting rule from [how to write LinkedIn articles](/blog/how-to-write-linkedin-articles) and pair each issue with two companion short posts during the off-week.",
         "Here is a fictional bi-weekly loop for a B2B SEO agency founder: Week 1 Tuesday — publish Issue #8 of 'The B2B Search Brief' (900 words, 1 comparison table). Week 1 Thursday — post a 160-word feed summary of the top table insight. Week 2 Tuesday — adapt the checklist into a 6-post X thread. Week 2 Friday — draft Issue #9 from the sharpest reader comments.",
-        "In GrowSeeker, you can schedule your LinkedIn Articles, companion LinkedIn feed posts and adapted X threads inside one calendar while tracking reader comments cleanly in the engagement view (Free ₹0 forever; Pro ₹499/month India or $9/month international). Pair your newsletter with an owned blog roadmap using [B2B blog content strategy](/blog/b2b-blog-content-strategy)."
+        "In GrowSeeker, you can schedule your LinkedIn Articles, companion LinkedIn feed posts and adapted X threads inside one calendar while tracking reader comments cleanly in the engagement view (Free ₹0 forever; Pro ₹499/month India or $9/month international). Pair your newsletter with an owned blog roadmap using [B2B blog content strategy](/blog/b2b-blog-content-strategy).",
+        "For a closer look at this, read our guide to [LinkedIn newsletter setup company page](/blog/linkedin-newsletter-setup-company-page).",
+        "If this applies to you, our walkthrough on [LinkedIn newsletter vs email newsletter](/blog/linkedin-newsletter-vs-email-newsletter) covers the details.",
+        "Our related guide to [LinkedIn newsletter analytics](/blog/linkedin-newsletter-analytics) goes deeper on this point.",
+        "You can also read our guide to [LinkedIn newsletter launch checklist](/blog/linkedin-newsletter-launch-checklist) for a step-by-step breakdown."
       ],
       "image": {
         "src": "/landing/screens/articles.webp",

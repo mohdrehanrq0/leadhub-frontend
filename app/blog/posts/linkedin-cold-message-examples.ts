@@ -28,7 +28,8 @@ const post: Post = {
       "paragraphs": [
         "Cold outreach only feels pushy when the sender ignores context and asks for too much too soon. On LinkedIn, your prospect can inspect your headline, mutual connections and recent posts in three seconds — so you do not need to cram your resume into the first DM.",
         "Anchor every message in one verifiable observation: a recent post they wrote, a hiring push, a product launch, a website detail or a shared industry bottleneck. Keep the tone plain and conversational, as if you were messaging someone you met briefly at a workshop.",
-        "Before sending any cold message, make sure your connection note earned trust cleanly — see our [LinkedIn connection request message](/blog/linkedin-connection-request-message) guide and review [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement) to keep outreach respectful and conservative."
+        "Before sending any cold message, make sure your connection note earned trust cleanly — see our [LinkedIn connection request message](/blog/linkedin-connection-request-message) guide and review [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement) to keep outreach respectful and conservative.",
+        "For a closer look at this, read our guide to [LinkedIn InMail vs message](/blog/linkedin-inmail-vs-message)."
       ],
       "bullets": [
         "Target length: 35 to 65 words (readable without scrolling on mobile).",

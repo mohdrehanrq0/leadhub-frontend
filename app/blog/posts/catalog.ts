@@ -2808,6 +2808,2206 @@ export const postCatalog: PostCard[] = [
       "height": 901
     },
     "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-connections-csv-export",
+    "title": "LinkedIn Connections CSV Export: Why Are Email Addresses Missing From Your LinkedIn Export?",
+    "description": "Fix missing email addresses in a LinkedIn connections CSV export. Includes a synthetic CSV with column definitions, retention rules, and cleanup steps.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-06",
+    "updated": "2026-12-06",
+    "category": "LinkedIn prospecting",
+    "primaryKeyword": "LinkedIn connections CSV export",
+    "tags": [
+      "LinkedIn prospecting",
+      "LinkedIn connections CSV export",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/connections.webp",
+      "alt": "GrowSeeker connections view displaying synced LinkedIn first-degree contacts and visible profile fields",
+      "width": 2030,
+      "height": 1040
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-company-page-featured-posts",
+    "title": "LinkedIn Company Page Featured Posts: Which Three Posts Should a SaaS Page Pin First?",
+    "description": "Choose the three best LinkedIn company page featured posts for a SaaS brand. Includes a 3-slot storyboard for a demo, checklist, and customer example.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-06",
+    "updated": "2026-12-06",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn company page featured posts",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn company page featured posts",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker LinkedIn post composer and scheduling view for planning company and founder updates",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-utm-tracking",
+    "title": "LinkedIn UTM Tracking: How Do You Separate Profile Clicks From Post Clicks in GA4?",
+    "description": "Set up clean LinkedIn UTM tracking in GA4 to separate profile, page, and post clicks. Includes five copyable GrowSeeker URLs and a naming dictionary.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-06",
+    "updated": "2026-12-06",
+    "category": "Articles and SEO",
+    "primaryKeyword": "LinkedIn UTM tracking",
+    "tags": [
+      "Articles and SEO",
+      "LinkedIn UTM tracking",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard tracking post performance and audience engagement across channels",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-headline-for-consultants",
+    "title": "LinkedIn Headline for Consultants: Can a Buyer Tell Who You Help From Your Headline?",
+    "description": "Write a clear LinkedIn headline for consultants that tells buyers who you help and what you solve. Includes three before-and-after rewrites and formula.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-06",
+    "updated": "2026-12-06",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn headline for consultants",
+    "tags": [
+      "Founder content",
+      "LinkedIn headline for consultants",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/linkedin.webp",
+      "alt": "GrowSeeker LinkedIn workspace connecting founder profile positioning with daily publishing and outreach",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "sales-navigator-saved-searches",
+    "title": "Sales Navigator Saved Searches: How Can You Find New Buyers Without Rebuilding Filters?",
+    "description": "Build tight Sales Navigator saved searches that surface real new buyers without filter noise. Includes a UK SaaS hiring search and rejection log.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-06",
+    "updated": "2026-12-06",
+    "category": "LinkedIn prospecting",
+    "primaryKeyword": "Sales Navigator saved searches",
+    "tags": [
+      "LinkedIn prospecting",
+      "Sales Navigator saved searches",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect lists screen organizing filtered LinkedIn leads by campaign and buyer segment",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "send-me-more-information-response",
+    "title": "Send Me More Information Response: What Should You Send When a Buyer Asks for Details?",
+    "description": "Handle a send me more information response without dumping a 20-slide deck. Includes copy-paste replies for technical buyers and budget owners.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-05",
+    "updated": "2026-12-05",
+    "category": "Agency outreach",
+    "primaryKeyword": "send me more information response",
+    "tags": [
+      "Agency outreach",
+      "send me more information response",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/inbox.webp",
+      "alt": "GrowSeeker Campaign Inbox showing active LinkedIn prospect replies ready for contextual follow-up",
+      "width": 2030,
+      "height": 1000
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-document-post-pdf",
+    "title": "LinkedIn Document Post PDF: Why Does a Polished PDF Look Unreadable in the Feed?",
+    "description": "Fix unreadable LinkedIn document post PDFs on mobile. Includes a 6-page mobile-first PDF wireframe, typography rules, and a pre-upload export checklist.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-05",
+    "updated": "2026-12-05",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn document post PDF",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn document post PDF",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker LinkedIn post composer ready for scheduling native updates and document attachments",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "keyword-cannibalization-audit",
+    "title": "Keyword Cannibalization Audit: Are Two Blog Posts Competing for the Same Query?",
+    "description": "Run a practical keyword cannibalization audit in Google Search Console. Includes a live comparison of two X-repurposing posts and a merge decision table.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-05",
+    "updated": "2026-12-05",
+    "category": "Articles and SEO",
+    "primaryKeyword": "keyword cannibalization audit",
+    "tags": [
+      "Articles and SEO",
+      "keyword cannibalization audit",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker article management workspace used to review overlapping blog topics and publishing dates",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "x-advanced-search-for-leads",
+    "title": "X Advanced Search for Leads: How Do You Find People Actively Asking for a Product Recommendation?",
+    "description": "Use X advanced search for leads to find buyers asking for software or agency recommendations. Includes six buying-intent queries and exclusion filters.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-05",
+    "updated": "2026-12-05",
+    "category": "X marketing",
+    "primaryKeyword": "X advanced search for leads",
+    "tags": [
+      "X marketing",
+      "X advanced search for leads",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/x-threads.webp",
+      "alt": "GrowSeeker X publishing workspace for planning founder posts and threads alongside daily outreach",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "bing-ai-citations-report",
+    "title": "Bing AI Citations Report: Which Pages Are Being Cited in AI Answers?",
+    "description": "Read the Bing AI citations report in Bing Webmaster Tools without confusing citations with visits. Includes an annotated sample table and 28-day workflow.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-05",
+    "updated": "2026-12-05",
+    "category": "Articles and SEO",
+    "primaryKeyword": "Bing AI citations report",
+    "tags": [
+      "Articles and SEO",
+      "Bing AI citations report",
+      "AEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/performance.webp",
+      "alt": "GrowSeeker performance view tracking content reach alongside search and AI visibility reviews",
+      "width": 2030,
+      "height": 1016
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "sales-navigator-relationship-map",
+    "title": "Sales Navigator Relationship Map: How Do You Find the Missing Decision-Maker in an Account?",
+    "description": "Use a Sales Navigator relationship map to spot hidden decision-makers before deals stall. Includes a website rebuild buying group and champion checklist.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "category": "LinkedIn prospecting",
+    "primaryKeyword": "Sales Navigator relationship map",
+    "tags": [
+      "LinkedIn prospecting",
+      "Sales Navigator relationship map",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect list view grouping multiple stakeholders from the same B2B target account",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-inmail-credits",
+    "title": "LinkedIn InMail Credits: Why Did Your InMail Credit Balance Change?",
+    "description": "Reconcile LinkedIn InMail credits when your balance shifts unexpectedly. Includes a dated credit ledger example, renewal rules, and reply-credit checks.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "category": "LinkedIn outreach",
+    "primaryKeyword": "LinkedIn InMail credits",
+    "tags": [
+      "LinkedIn outreach",
+      "LinkedIn InMail credits",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/campaigns.webp",
+      "alt": "GrowSeeker campaigns dashboard managing LinkedIn connection invites and direct follow-up steps",
+      "width": 2030,
+      "height": 901
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-company-page-cta",
+    "title": "LinkedIn Company Page CTA: Why Is My Company Page Button Hard to Find?",
+    "description": "Fix a hard-to-find LinkedIn company page CTA button. Compare free vs Premium Company Page placements, visitor views, and separate UTM codes.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn company page CTA",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn company page CTA",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard pairing LinkedIn publishing metrics with tracked website clicks",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "agency-proposal-template",
+    "title": "Agency Proposal Template: What Belongs in a Proposal After a LinkedIn Discovery Call?",
+    "description": "Use a clear agency proposal template after a LinkedIn discovery call. Includes a sample website migration scope box, exclusions, and revision rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "category": "Agency outreach",
+    "primaryKeyword": "agency proposal template",
+    "tags": [
+      "Agency outreach",
+      "agency proposal template",
+      "Agency growth"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect lists organizing agency discovery calls and active proposal follow-ups",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-saves-vs-sends",
+    "title": "LinkedIn Saves vs Sends: Which Posts Are People Keeping or Sharing Privately?",
+    "description": "Compare LinkedIn saves vs sends per 1,000 impressions over the same window. Includes a worked formula table comparing a checklist post vs an opinion post.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-04",
+    "updated": "2026-12-04",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn saves vs sends",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn saves vs sends",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/performance.webp",
+      "alt": "GrowSeeker content performance dashboard comparing post reach, saves, and engagement signals",
+      "width": 2030,
+      "height": 1016
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-outreach-a-b-test-sample-size",
+    "title": "LinkedIn Outreach A/B Test Sample Size: Can You Declare a Winner After Ten Replies?",
+    "description": "Plan your LinkedIn outreach A/B test sample size before calling a winner. Compare 2 of 10 vs 20 of 100 with confidence intervals and stopping rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-03",
+    "updated": "2026-12-03",
+    "category": "LinkedIn outreach",
+    "primaryKeyword": "LinkedIn outreach A/B test sample size",
+    "tags": [
+      "LinkedIn outreach",
+      "LinkedIn outreach A/B test sample size",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/campaigns.webp",
+      "alt": "GrowSeeker LinkedIn campaigns screen tracking message variants and prospect reply counts",
+      "width": 2030,
+      "height": 901
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-video-captions",
+    "title": "LinkedIn Video Captions: How Do You Publish a Demo People Can Follow on Mute?",
+    "description": "Fix LinkedIn video captions so silent feed scrollers follow your product demo on mute. Includes a 30-second corrected transcript and QA checklist.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-03",
+    "updated": "2026-12-03",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn video captions",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn video captions",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker LinkedIn post composer used to schedule product walkthroughs and media updates",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "ai-search-visibility-tracker",
+    "title": "AI Search Visibility Tracker: How Can You Track Brand Mentions Across AI Answers?",
+    "description": "Build a repeatable AI search visibility tracker without guessing. Includes a 10-prompt test matrix for LinkedIn software buyers and logging rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-03",
+    "updated": "2026-12-03",
+    "category": "Articles and SEO",
+    "primaryKeyword": "AI search visibility tracker",
+    "tags": [
+      "Articles and SEO",
+      "AI search visibility tracker",
+      "AEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/opportunities.webp",
+      "alt": "GrowSeeker Research Studio opportunities view surfacing recurring buyer questions and content gaps",
+      "width": 2030,
+      "height": 1050
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "orphan-page-audit",
+    "title": "Orphan Page Audit: Which Sitemap Posts Have No Incoming Internal Links?",
+    "description": "Run an orphan page audit by joining your XML sitemap with an internal link crawl. Includes a spreadsheet join template and contextual hub linking rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-03",
+    "updated": "2026-12-03",
+    "category": "Articles and SEO",
+    "primaryKeyword": "orphan page audit",
+    "tags": [
+      "Articles and SEO",
+      "orphan page audit",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker articles view organizing published guides so every post connects to a topic hub",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "content-refresh-prioritization",
+    "title": "Content Refresh Prioritization: Which of Your First 100 Posts Should You Update First?",
+    "description": "Master content refresh prioritization across your first 100 posts. Includes a weighted refresh queue template with owner, evidence, and review dates.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-03",
+    "updated": "2026-12-03",
+    "category": "Articles and SEO",
+    "primaryKeyword": "content refresh prioritization",
+    "tags": [
+      "Articles and SEO",
+      "content refresh prioritization",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard helping SaaS teams spot posts ready for a structured content refresh",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-featured-section-examples",
+    "title": "LinkedIn Featured Section Examples: What Should You Feature Before You Have Testimonials?",
+    "description": "Build strong LinkedIn Featured section examples before you have testimonials. Includes a 3-tile web agency portfolio mockup and setup rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-02",
+    "updated": "2026-12-02",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn Featured section examples",
+    "tags": [
+      "Founder content",
+      "LinkedIn Featured section examples",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/linkedin.webp",
+      "alt": "GrowSeeker LinkedIn workspace pairing personal profile positioning with outreach and publishing",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-profile-cta-button",
+    "title": "LinkedIn Profile CTA Button: Is a Paid Profile Button Worth It for a Freelancer?",
+    "description": "Decide if a paid LinkedIn profile CTA button is worth it for freelancers. Includes a break-even booking model across three close rates and UTM steps.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-02",
+    "updated": "2026-12-02",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn profile CTA button",
+    "tags": [
+      "Founder content",
+      "LinkedIn profile CTA button",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard comparing organic LinkedIn engagement with tracked profile clicks",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-services-page-setup",
+    "title": "LinkedIn Services Page Setup: How Can a Solo Consultant Turn Services Into Enquiries?",
+    "description": "Complete your LinkedIn services page setup to turn profile visits into qualified consulting enquiries. Includes a full SEO audit service brief example.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-02",
+    "updated": "2026-12-02",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn services page setup",
+    "tags": [
+      "Founder content",
+      "LinkedIn services page setup",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/linkedin.webp",
+      "alt": "GrowSeeker LinkedIn workspace supporting solo consultants from profile discovery to client follow-up",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-profile-views-to-leads",
+    "title": "LinkedIn Profile Views to Leads: Should You Message Someone Who Viewed Your Profile?",
+    "description": "Turn LinkedIn profile views to leads without sounding creepy. Sort six viewer scenarios into wait, engage, or contact—including anonymous viewers.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-02",
+    "updated": "2026-12-02",
+    "category": "LinkedIn prospecting",
+    "primaryKeyword": "LinkedIn profile views to leads",
+    "tags": [
+      "LinkedIn prospecting",
+      "LinkedIn profile views to leads",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/engagement.webp",
+      "alt": "GrowSeeker engagement view tracking LinkedIn comments and profile interactions in one place",
+      "width": 2030,
+      "height": 1015
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-company-page-messaging",
+    "title": "LinkedIn Company Page Messaging: How Do You Route Demo Questions and Support Requests?",
+    "description": "Set up LinkedIn company page messaging to route demo, support, and partnership enquiries cleanly. Includes a routing table, reply templates, and fallbacks.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-02",
+    "updated": "2026-12-02",
+    "category": "Engagement",
+    "primaryKeyword": "LinkedIn company page messaging",
+    "tags": [
+      "Engagement",
+      "LinkedIn company page messaging",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/inbox.webp",
+      "alt": "GrowSeeker inbox workspace showing structured incoming LinkedIn conversations ready for routing",
+      "width": 2030,
+      "height": 1000
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-competitor-analytics",
+    "title": "LinkedIn Competitor Analytics: How Do You Compare Company Pages of Different Sizes?",
+    "description": "Use LinkedIn competitor analytics to compare Company Pages of different sizes fairly. Includes a 3-page median reaction table and normalization rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "category": "Content research",
+    "primaryKeyword": "LinkedIn competitor analytics",
+    "tags": [
+      "Content research",
+      "LinkedIn competitor analytics",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/creators.webp",
+      "alt": "GrowSeeker Research Studio view comparing competitor and creator post hooks and formats",
+      "width": 2030,
+      "height": 898
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-founder-vs-company-page-reach",
+    "title": "LinkedIn Founder vs Company Page Reach: Should a Founder or Brand Announce a Product Release?",
+    "description": "Test LinkedIn founder vs company page reach for product launches. Includes a paired 7-day release test with separate UTM links and normalization math.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn founder vs company page reach",
+    "tags": [
+      "Founder content",
+      "LinkedIn founder vs company page reach",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/performance.webp",
+      "alt": "GrowSeeker performance view comparing founder profile posts and LinkedIn reach trends",
+      "width": 2030,
+      "height": 1016
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "sales-navigator-alerts",
+    "title": "Sales Navigator Alerts: Which Alerts Are Worth an Immediate Follow-Up?",
+    "description": "Prioritize Sales Navigator alerts so you act on real buying triggers instead of noise. Includes a 5-alert scoring table and recency cutoffs.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "category": "LinkedIn prospecting",
+    "primaryKeyword": "Sales Navigator alerts",
+    "tags": [
+      "LinkedIn prospecting",
+      "Sales Navigator alerts",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect list organizing warm LinkedIn buyers triggered by role and account updates",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "sales-navigator-teamlink",
+    "title": "Sales Navigator TeamLink: How Do You Request a Warm Introduction Through a Colleague?",
+    "description": "Use Sales Navigator TeamLink to request warm LinkedIn introductions without burning internal trust. Includes vague vs permission-based intro templates.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "category": "LinkedIn prospecting",
+    "primaryKeyword": "Sales Navigator TeamLink",
+    "tags": [
+      "LinkedIn prospecting",
+      "Sales Navigator TeamLink",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/connections.webp",
+      "alt": "GrowSeeker connections view displaying existing first-degree LinkedIn relationships across your network",
+      "width": 2030,
+      "height": 1040
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "sales-navigator-lead-vs-account-search",
+    "title": "Sales Navigator Lead vs Account Search: Should You Start With Companies or Individual Leads?",
+    "description": "Choose between Sales Navigator lead vs account search cleanly. Solve the same IT staffing brief using both search paths and learn when to combine them.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-12-01",
+    "updated": "2026-12-01",
+    "category": "LinkedIn prospecting",
+    "primaryKeyword": "Sales Navigator lead vs account search",
+    "tags": [
+      "LinkedIn prospecting",
+      "Sales Navigator lead vs account search",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect list interface segmenting leads by company criteria and buyer title",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-inmail-vs-message",
+    "title": "LinkedIn InMail vs Message: When Is InMail Worth Using Instead of a Connection Request?",
+    "description": "Compare LinkedIn InMail vs message routes for existing connections, strangers, and shared contacts. Includes a contact-route matrix and reply checks.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-30",
+    "updated": "2026-11-30",
+    "category": "LinkedIn outreach",
+    "primaryKeyword": "LinkedIn InMail vs message",
+    "tags": [
+      "LinkedIn outreach",
+      "LinkedIn InMail vs message",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/campaigns.webp",
+      "alt": "GrowSeeker campaigns workspace organizing LinkedIn connection invites and first-degree messages",
+      "width": 2030,
+      "height": 901
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-pending-invitations",
+    "title": "LinkedIn Pending Invitations: Should You Withdraw Old Connection Requests?",
+    "description": "Clean up LinkedIn pending invitations safely without triggering re-invite blocks. Includes a 10-invite age review table and withdrawal rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-30",
+    "updated": "2026-11-30",
+    "category": "LinkedIn outreach",
+    "primaryKeyword": "LinkedIn pending invitations",
+    "tags": [
+      "LinkedIn outreach",
+      "LinkedIn pending invitations",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/blog/linkedin-automation-rules-review-before-outreach/safety-checklist.webp",
+      "alt": "Safety checklist diagram for reviewing LinkedIn pending invitations and outreach hygiene",
+      "width": 1200,
+      "height": 675
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-members-reached-vs-impressions",
+    "title": "LinkedIn Members Reached vs Impressions: Why Can One Post Have More Impressions Than People Reached?",
+    "description": "Understand LinkedIn members reached vs impressions cleanly. Includes a 4,200 impressions vs 2,100 members breakdown and frequency table.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-30",
+    "updated": "2026-11-30",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn members reached vs impressions",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn members reached vs impressions",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/performance.webp",
+      "alt": "GrowSeeker content performance dashboard displaying LinkedIn reach and impression metrics",
+      "width": 2030,
+      "height": 1016
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-engagement-bait-examples",
+    "title": "LinkedIn Engagement Bait Examples: Is Your Call to Action Attracting Empty Comments?",
+    "description": "Spot and fix LinkedIn engagement bait examples that attract empty one-word comments. Includes five before-and-after CTA rewrites and quality metrics.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-30",
+    "updated": "2026-11-30",
+    "category": "Engagement",
+    "primaryKeyword": "LinkedIn engagement bait examples",
+    "tags": [
+      "Engagement",
+      "LinkedIn engagement bait examples",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/engagement.webp",
+      "alt": "GrowSeeker engagement dashboard highlighting real LinkedIn comments and buyer replies",
+      "width": 2030,
+      "height": 1015
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-poll-questions-for-customer-research",
+    "title": "LinkedIn Poll Questions for Customer Research: Can a Poll Validate a Product Idea?",
+    "description": "Write unbiased LinkedIn poll questions for customer research without leading choices. Includes 3 neutral poll rewrites and interview follow-ups.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-30",
+    "updated": "2026-11-30",
+    "category": "Content research",
+    "primaryKeyword": "LinkedIn poll questions for customer research",
+    "tags": [
+      "Content research",
+      "LinkedIn poll questions for customer research",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/opportunities.webp",
+      "alt": "GrowSeeker Research Studio opportunities view surfacing buyer pain points and content ideas",
+      "width": 2030,
+      "height": 1050
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-carousel-vs-video",
+    "title": "LinkedIn Carousel vs Video: Should a Product Tutorial Be a Document or a Video?",
+    "description": "Decide between LinkedIn carousel vs video for product tutorials. Includes a matched-topic split test plan, task-completion checks, and timing controls.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-29",
+    "updated": "2026-11-29",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn carousel vs video",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn carousel vs video",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker LinkedIn composer supporting scheduled document carousels and native product videos",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-newsletter-setup-company-page",
+    "title": "LinkedIn Newsletter Setup Company Page: Should a Newsletter Belong to the Founder or the Company?",
+    "description": "Decide between a founder vs LinkedIn newsletter setup company page. Includes an ownership, backup editor, and launch checklist for both options.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-29",
+    "updated": "2026-11-29",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn newsletter setup company page",
+    "tags": [
+      "Founder content",
+      "LinkedIn newsletter setup company page",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker articles workspace supporting scheduled LinkedIn articles and newsletter workflows",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-newsletter-vs-email-newsletter",
+    "title": "LinkedIn Newsletter vs Email Newsletter: Where Should Your First Newsletter Live?",
+    "description": "Compare LinkedIn newsletter vs email newsletter across audience control, signup friction, and measurement. Includes a hybrid checklist for B2B founders.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-29",
+    "updated": "2026-11-29",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn newsletter vs email newsletter",
+    "tags": [
+      "Founder content",
+      "LinkedIn newsletter vs email newsletter",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker articles workspace helping founders schedule long-form LinkedIn and X editions",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-webinar-follow-up",
+    "title": "LinkedIn Webinar Follow Up: What Should You Send Attendees Who Missed the Demo?",
+    "description": "Write a high-converting LinkedIn webinar follow up for no-shows, attendees, and unanswered questions. Includes three copyable templates and timing rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-29",
+    "updated": "2026-11-29",
+    "category": "LinkedIn outreach",
+    "primaryKeyword": "LinkedIn webinar follow up",
+    "tags": [
+      "LinkedIn outreach",
+      "LinkedIn webinar follow up",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/inbox.webp",
+      "alt": "GrowSeeker Campaign Inbox organizing post-webinar LinkedIn follow-up replies and threads",
+      "width": 2030,
+      "height": 1000
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-discovery-call-questions",
+    "title": "LinkedIn Discovery Call Questions: What Should You Ask After a Prospect Agrees to Talk?",
+    "description": "Use structured LinkedIn discovery call questions to qualify agency buyers in 15 minutes. Includes a design agency script and natural budget phrasing.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-29",
+    "updated": "2026-11-29",
+    "category": "Agency outreach",
+    "primaryKeyword": "LinkedIn discovery call questions",
+    "tags": [
+      "Agency outreach",
+      "LinkedIn discovery call questions",
+      "Agency growth"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect lists organizing qualified agency discovery calls and next steps",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "price-objection-response",
+    "title": "Price Objection Response: What Do You Say When a Prospect Says It Costs Too Much?",
+    "description": "Handle a price objection response without reflexively discounting. Compare three replies to a ₹75,000 agency project objection and scope-trade rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-28",
+    "updated": "2026-11-28",
+    "category": "Agency outreach",
+    "primaryKeyword": "price objection response",
+    "tags": [
+      "Agency outreach",
+      "price objection response",
+      "Agency growth"
+    ],
+    "cover": {
+      "src": "/landing/screens/inbox.webp",
+      "alt": "GrowSeeker Campaign Inbox showing active agency prospect negotiations and pricing threads",
+      "width": 2030,
+      "height": 1000
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "we-already-have-a-vendor-response",
+    "title": "We Already Have a Vendor Response: How Do You Respond Without Criticizing an Incumbent?",
+    "description": "Write a calm we already have a vendor response without trashing the incumbent. Includes a specialist overflow offer and polite door-open templates.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-28",
+    "updated": "2026-11-28",
+    "category": "Agency outreach",
+    "primaryKeyword": "we already have a vendor response",
+    "tags": [
+      "Agency outreach",
+      "we already have a vendor response",
+      "Agency growth"
+    ],
+    "cover": {
+      "src": "/landing/screens/inbox.webp",
+      "alt": "GrowSeeker Campaign Inbox displaying polite agency prospect replies and follow-up timing",
+      "width": 2030,
+      "height": 1000
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "b2b-sales-champion-enablement",
+    "title": "B2B Sales Champion Enablement: How Can a Buyer Explain Your Offer to Their Manager?",
+    "description": "Master B2B sales champion enablement so your contact can win internal sign-off fast. Includes a forwardable 1-page finance memo and approval rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-28",
+    "updated": "2026-11-28",
+    "category": "Agency outreach",
+    "primaryKeyword": "B2B sales champion enablement",
+    "tags": [
+      "Agency outreach",
+      "B2B sales champion enablement",
+      "Agency growth"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect lists organizing multi-stakeholder B2B deals and champion follow-ups",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "b2b-sales-pipeline-velocity",
+    "title": "B2B Sales Pipeline Velocity: Is Your Agency Losing Deals or Taking Too Long to Close?",
+    "description": "Calculate B2B sales pipeline velocity to diagnose slow cycles vs low win rates. Includes a worked calculator table separating deal size from closing speed.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-28",
+    "updated": "2026-11-28",
+    "category": "Agency outreach",
+    "primaryKeyword": "B2B sales pipeline velocity",
+    "tags": [
+      "Agency outreach",
+      "B2B sales pipeline velocity",
+      "Agency growth"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard helping founders connect outreach activity with pipeline velocity",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "proposal-follow-up-after-silence",
+    "title": "Proposal Follow Up After Silence: What Do You Send When a Proposal Stalls After a Good Call?",
+    "description": "Write a calm proposal follow up after silence without sounding needy. Includes templates for a missed date, internal review, and changed scope.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-28",
+    "updated": "2026-11-28",
+    "category": "Agency outreach",
+    "primaryKeyword": "proposal follow up after silence",
+    "tags": [
+      "Agency outreach",
+      "proposal follow up after silence",
+      "Agency growth"
+    ],
+    "cover": {
+      "src": "/landing/screens/inbox.webp",
+      "alt": "GrowSeeker Campaign Inbox helping agency founders manage timely post-proposal follow-ups",
+      "width": 2030,
+      "height": 1000
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-lead-gen-forms-vs-landing-pages",
+    "title": "LinkedIn Lead Gen Forms vs Landing Pages: Where Should a B2B Campaign Collect Leads?",
+    "description": "Compare LinkedIn lead gen forms vs landing pages by cost per qualified meeting. Includes a sample conversion model and audience exclusion checklist.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-27",
+    "updated": "2026-11-27",
+    "category": "Articles and SEO",
+    "primaryKeyword": "LinkedIn lead gen forms vs landing pages",
+    "tags": [
+      "Articles and SEO",
+      "LinkedIn lead gen forms vs landing pages",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard comparing organic social performance with conversion tracking",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-dark-social-attribution",
+    "title": "LinkedIn Dark Social Attribution: Why Do Leads Say LinkedIn When Analytics Says Direct?",
+    "description": "Solve LinkedIn dark social attribution when GA4 says Direct but buyers say LinkedIn. Includes a 4-lead reconciliation table and form-field rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-27",
+    "updated": "2026-11-27",
+    "category": "Articles and SEO",
+    "primaryKeyword": "LinkedIn dark social attribution",
+    "tags": [
+      "Articles and SEO",
+      "LinkedIn dark social attribution",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard pairing social publishing trends with website acquisition checks",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-cost-per-qualified-lead",
+    "title": "LinkedIn Cost Per Qualified Lead: What Does a Qualified Lead Cost When Outreach Is Organic?",
+    "description": "Calculate true LinkedIn cost per qualified lead for organic outreach by including time and tools. Includes an Indian freelancer vs paid pilot comparison.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-27",
+    "updated": "2026-11-27",
+    "category": "LinkedIn outreach",
+    "primaryKeyword": "LinkedIn cost per qualified lead",
+    "tags": [
+      "LinkedIn outreach",
+      "LinkedIn cost per qualified lead",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/blog/linkedin-outreach-tools-india-pricing/india-pricing-chart.webp",
+      "alt": "Comparison diagram showing Indian INR tool costs versus international USD pricing for LinkedIn outreach",
+      "width": 1200,
+      "height": 675
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-post-to-signup-conversion",
+    "title": "LinkedIn Post to Signup Conversion: Which Posts Bring Users Who Actually Activate?",
+    "description": "Measure LinkedIn post to signup conversion all the way to product activation. Includes a click-to-first-saved-prospect funnel and cohort delay rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-27",
+    "updated": "2026-11-27",
+    "category": "Articles and SEO",
+    "primaryKeyword": "LinkedIn post to signup conversion",
+    "tags": [
+      "Articles and SEO",
+      "LinkedIn post to signup conversion",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/performance.webp",
+      "alt": "GrowSeeker performance view tracking LinkedIn posts that drive qualified clicks and signups",
+      "width": 2030,
+      "height": 1016
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-lead-magnet-conversion",
+    "title": "LinkedIn Lead Magnet Conversion: Which Free Resource Attracts Buyers Instead of Collectors?",
+    "description": "Improve LinkedIn lead magnet conversion by choosing templates buyers actually use. Includes a template vs ebook experiment and gating decision guide.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-27",
+    "updated": "2026-11-27",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn lead magnet conversion",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn lead magnet conversion",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/blog/linkedin-comment-keyword-auto-dm-resource/comment-to-dm-flow.webp",
+      "alt": "Workflow diagram showing how a LinkedIn comment keyword delivers a useful resource cleanly via DM",
+      "width": 1200,
+      "height": 675
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "x-lists-for-competitor-monitoring",
+    "title": "X Lists for Competitor Monitoring: How Do You Watch a Niche Without Flooding Your Home Feed?",
+    "description": "Set up private X Lists for competitor monitoring without cluttering your home feed. Includes a 3-list listening routine and a weekly evidence log.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-26",
+    "updated": "2026-11-26",
+    "category": "X marketing",
+    "primaryKeyword": "X Lists for competitor monitoring",
+    "tags": [
+      "X marketing",
+      "X Lists for competitor monitoring",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/x-threads.webp",
+      "alt": "GrowSeeker X publishing workspace supporting founder posts and market listening workflows",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "x-pinned-post-examples",
+    "title": "X Pinned Post Examples: What Should a SaaS Founder Pin Before Launching?",
+    "description": "Write high-converting X pinned post examples for waitlist, beta, and public launch stages. Includes copyable templates, UTM tracking, and swap triggers.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-26",
+    "updated": "2026-11-26",
+    "category": "X marketing",
+    "primaryKeyword": "X pinned post examples",
+    "tags": [
+      "X marketing",
+      "X pinned post examples",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/x-threads.webp",
+      "alt": "GrowSeeker X workspace drafting and scheduling founder launch posts and threads",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "x-articles-vs-threads",
+    "title": "X Articles vs Threads: When Should a Long Idea Become an X Article?",
+    "description": "Choose between X Articles vs threads with clear criteria. Outlines the same SaaS onboarding teardown in both formats plus X Premium eligibility rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-26",
+    "updated": "2026-11-26",
+    "category": "X marketing",
+    "primaryKeyword": "X Articles vs threads",
+    "tags": [
+      "X marketing",
+      "X Articles vs threads",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker articles composer supporting scheduled LinkedIn articles and X Articles",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "ai-answer-vs-organic-ranking",
+    "title": "AI Answer vs Organic Ranking: Why Can a Page Rank Well But Never Appear in an AI Answer?",
+    "description": "Diagnose AI answer vs organic ranking gaps before rewriting a top-performing page. Includes a side-by-side SERP vs AI audit matrix and safe update rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-26",
+    "updated": "2026-11-26",
+    "category": "Articles and SEO",
+    "primaryKeyword": "AI answer vs organic ranking",
+    "tags": [
+      "Articles and SEO",
+      "AI answer vs organic ranking",
+      "AEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard helping SaaS teams compare organic search performance with AI visibility",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "b2b-original-research-report",
+    "title": "B2B Original Research Report: How Do You Publish Data Other Writers Can Confidently Cite?",
+    "description": "Structure a B2B original research report so writers and AI answers can cite it honestly. Includes a reply-rate methodology box and sample rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-26",
+    "updated": "2026-11-26",
+    "category": "Articles and SEO",
+    "primaryKeyword": "B2B original research report",
+    "tags": [
+      "Articles and SEO",
+      "B2B original research report",
+      "AEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/patterns.webp",
+      "alt": "GrowSeeker Research Studio patterns view highlighting structured content trends and evidence",
+      "width": 2030,
+      "height": 935
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "saas-comparison-table-seo",
+    "title": "SaaS Comparison Table SEO: How Do You Make a Software Comparison Easy to Verify?",
+    "description": "Build trustworthy SaaS comparison table SEO pages buyers and AI answers can verify. Includes a dated 3-tool comparison template and pricing review rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-25",
+    "updated": "2026-11-25",
+    "category": "Articles and SEO",
+    "primaryKeyword": "SaaS comparison table SEO",
+    "tags": [
+      "Articles and SEO",
+      "SaaS comparison table SEO",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/blog/dripify-vs-waalaxy-vs-growseeker/three-way-comparison.webp",
+      "alt": "Three-way SaaS comparison chart illustrating verified pricing and workflow evaluation criteria",
+      "width": 1200,
+      "height": 675
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "product-video-seo",
+    "title": "Product Video SEO: How Can a Software Demo Become a Searchable Video Resource?",
+    "description": "Optimize product video SEO so software demos rank in Google Search and Video results. Includes a GrowSeeker watch-page template with timestamps and schema.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-25",
+    "updated": "2026-11-25",
+    "category": "Articles and SEO",
+    "primaryKeyword": "product video SEO",
+    "tags": [
+      "Articles and SEO",
+      "product video SEO",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker workspace view showing product workflows ready for structured video walkthrough pages",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "google-indexed-but-no-clicks",
+    "title": "Google Indexed But No Clicks: Why Does an Indexed Blog Get Impressions Without Traffic?",
+    "description": "Fix Google indexed but no clicks by diagnosing query, device, and position in Search Console. Includes a high-impression diagnosis and 2 title rewrites.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-25",
+    "updated": "2026-11-25",
+    "category": "Articles and SEO",
+    "primaryKeyword": "Google indexed but no clicks",
+    "tags": [
+      "Articles and SEO",
+      "Google indexed but no clicks",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard pairing search performance checks with content reviews",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "javascript-blog-indexing",
+    "title": "JavaScript Blog Indexing: Why Can Readers See a Post That Google Cannot Render?",
+    "description": "Fix JavaScript blog indexing issues when readers see a post Googlebot cannot render. Compare source vs rendered HTML on a client-rendered blog route.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-25",
+    "updated": "2026-11-25",
+    "category": "Articles and SEO",
+    "primaryKeyword": "JavaScript blog indexing",
+    "tags": [
+      "Articles and SEO",
+      "JavaScript blog indexing",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker articles workspace illustrating clean, server-rendered blog publishing architecture",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "blog-pagination-seo",
+    "title": "Blog Pagination SEO: Can Google Discover Posts Behind a Load More Button?",
+    "description": "Fix blog pagination SEO so older articles behind Load More buttons stay crawlable. Includes a 128-post archive diagram, topic hubs, and canonical rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-25",
+    "updated": "2026-11-25",
+    "category": "Articles and SEO",
+    "primaryKeyword": "blog pagination SEO",
+    "tags": [
+      "Articles and SEO",
+      "blog pagination SEO",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker articles view organizing large B2B blog libraries across categories and hubs",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-profile-search-appearances",
+    "title": "LinkedIn Profile Search Appearances: Why Do the Wrong People Find Your Profile?",
+    "description": "Fix irrelevant LinkedIn profile search appearances by auditing titles and keywords. Includes a 4-week role log and search-vs-visit breakdown.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-24",
+    "updated": "2026-11-24",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn profile search appearances",
+    "tags": [
+      "Founder content",
+      "LinkedIn profile search appearances",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard tracking profile visibility and LinkedIn audience growth",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-follow-vs-connect",
+    "title": "LinkedIn Follow vs Connect: Should a Founder Make Follow the Primary Action?",
+    "description": "Decide between LinkedIn follow vs connect as your primary profile button. Compares two visitor perspectives, DM access rules, and founder stage criteria.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-24",
+    "updated": "2026-11-24",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn follow vs connect",
+    "tags": [
+      "Founder content",
+      "LinkedIn follow vs connect",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/connections.webp",
+      "alt": "GrowSeeker connections workspace organizing first-degree LinkedIn relationships and prospects",
+      "width": 2030,
+      "height": 1040
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-recommendation-request",
+    "title": "LinkedIn Recommendation Request: When Should You Ask a Client for a Recommendation?",
+    "description": "Send a natural LinkedIn recommendation request right after a real milestone. Includes copy-paste asks for a launch, renewal, and project handoff.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-24",
+    "updated": "2026-11-24",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn recommendation request",
+    "tags": [
+      "Founder content",
+      "LinkedIn recommendation request",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/linkedin.webp",
+      "alt": "GrowSeeker LinkedIn workspace helping consultants turn client milestones into profile trust",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-service-reviews-vs-recommendations",
+    "title": "LinkedIn Service Reviews vs Recommendations: Which Kind of Proof Should a Freelancer Ask For?",
+    "description": "Compare LinkedIn service reviews vs recommendations for freelancers. Side-by-side placement, eligibility, star-rating rules, and request templates.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-24",
+    "updated": "2026-11-24",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn service reviews vs recommendations",
+    "tags": [
+      "Founder content",
+      "LinkedIn service reviews vs recommendations",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/linkedin.webp",
+      "alt": "GrowSeeker LinkedIn workspace pairing freelancer profile proof with organized client outreach",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-profile-verification",
+    "title": "LinkedIn Profile Verification: What Does a Verification Badge Actually Prove to Buyers?",
+    "description": "Understand what LinkedIn profile verification proves (and does not prove) to B2B buyers. Includes a badge annotation table vs real delivery proof.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-24",
+    "updated": "2026-11-24",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn profile verification",
+    "tags": [
+      "Founder content",
+      "LinkedIn profile verification",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/linkedin.webp",
+      "alt": "GrowSeeker LinkedIn workspace supporting authentic founder outreach and profile credibility",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-company-page-examples",
+    "title": "LinkedIn Company Page Examples: What Should a New SaaS Company Page Show First?",
+    "description": "Audit LinkedIn company page examples for new SaaS brands. Includes an annotated before-and-after GrowSeeker Page audit and 5-second cover banner rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-23",
+    "updated": "2026-11-23",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn company page examples",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn company page examples",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/linkedin.webp",
+      "alt": "GrowSeeker LinkedIn workspace showcasing clear SaaS positioning and daily publishing",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-page-follower-invitations",
+    "title": "LinkedIn Page Follower Invitations: Who Should an Admin Invite to Follow a New Page?",
+    "description": "Use LinkedIn page follower invitations strategically without wasting credits on non-buyers. Includes a decision tree and monthly credit rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-23",
+    "updated": "2026-11-23",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn page follower invitations",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn page follower invitations",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/connections.webp",
+      "alt": "GrowSeeker connections view filtering first-degree LinkedIn contacts by role and fit",
+      "width": 2030,
+      "height": 1040
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-page-admin-roles",
+    "title": "LinkedIn Page Admin Roles: Which Access Should a Freelance Page Manager Get?",
+    "description": "Assign LinkedIn page admin roles safely using least-privilege permissions. Includes a writer, analyst, and owner checklist plus offboarding steps.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-23",
+    "updated": "2026-11-23",
+    "category": "Workspace & workflow",
+    "primaryKeyword": "LinkedIn page admin roles",
+    "tags": [
+      "Workspace & workflow",
+      "LinkedIn page admin roles",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/settings.webp",
+      "alt": "GrowSeeker settings workspace illustrating clean account configuration and access control",
+      "width": 2030,
+      "height": 1020
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-employee-advocacy-plan",
+    "title": "LinkedIn Employee Advocacy Plan: How Can a Small Team Amplify a Launch Without Identical Posts?",
+    "description": "Run a realistic LinkedIn employee advocacy plan for small teams without copy-paste spam. Includes founder, engineer, and support launch angles.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-23",
+    "updated": "2026-11-23",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn employee advocacy plan",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn employee advocacy plan",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker LinkedIn composer helping founders and teams plan distinct launch-week updates",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-product-page-vs-company-page",
+    "title": "LinkedIn Product Page vs Company Page: Does Your Software Need Its Own LinkedIn Product Page?",
+    "description": "Decide between LinkedIn Product Page vs Company Page for your software. Includes a single-SaaS vs multi-product decision tree and eligibility rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-23",
+    "updated": "2026-11-23",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn Product Page vs Company Page",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn Product Page vs Company Page",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/linkedin.webp",
+      "alt": "GrowSeeker LinkedIn workspace showcasing unified product positioning for SaaS founders",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-ssi-score",
+    "title": "LinkedIn SSI Score: Does a Higher Social Selling Index Mean More Sales?",
+    "description": "Evaluate LinkedIn SSI score honestly without chasing vanity points. Plots two weeks where SSI and meetings diverge plus targeting checks.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-22",
+    "updated": "2026-11-22",
+    "category": "LinkedIn prospecting",
+    "primaryKeyword": "LinkedIn SSI score",
+    "tags": [
+      "LinkedIn prospecting",
+      "LinkedIn SSI score",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard comparing LinkedIn activity signals with real replies",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-post-visibility-settings",
+    "title": "LinkedIn Post Visibility Settings: Why Can't Someone Outside My Network See a Post?",
+    "description": "Troubleshoot LinkedIn post visibility settings when people outside your network cannot view a post. Includes a 3-state flow and post-publish edit rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-22",
+    "updated": "2026-11-22",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn post visibility settings",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn post visibility settings",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker LinkedIn composer showing clear post publishing and audience configuration",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-image-alt-text-examples",
+    "title": "LinkedIn Image Alt Text Examples: How Should You Describe a Chart in a LinkedIn Post?",
+    "description": "Write clear LinkedIn image alt text examples for analytics charts, product screenshots, and quote cards. Includes concise formulas and checks.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-22",
+    "updated": "2026-11-22",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn image alt text examples",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn image alt text examples",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker LinkedIn composer ready for attaching accessible product visuals and alt text",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-saved-posts-workflow",
+    "title": "LinkedIn Saved Posts Workflow: Where Did That Useful LinkedIn Post Go?",
+    "description": "Fix a messy LinkedIn saved posts workflow so bookmarked research never disappears. Includes a 5-row reusable citation log and deleted-post safeguards.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-22",
+    "updated": "2026-11-22",
+    "category": "Content research",
+    "primaryKeyword": "LinkedIn saved posts workflow",
+    "tags": [
+      "Content research",
+      "LinkedIn saved posts workflow",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/creators.webp",
+      "alt": "GrowSeeker Research Studio view organizing creator posts, hooks, and content ideas",
+      "width": 2030,
+      "height": 898
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-newsletter-analytics",
+    "title": "LinkedIn Newsletter Analytics: Which Newsletter Issues Bring Readers Back?",
+    "description": "Read LinkedIn newsletter analytics accurately across equal windows. Includes a 5-issue scorecard with a separate GA4 website column and caveats.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-22",
+    "updated": "2026-11-22",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn newsletter analytics",
+    "tags": [
+      "Founder content",
+      "LinkedIn newsletter analytics",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/performance.webp",
+      "alt": "GrowSeeker performance view tracking long-form LinkedIn content and engagement trends",
+      "width": 2030,
+      "height": 1016
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-newsletter-launch-checklist",
+    "title": "LinkedIn Newsletter Launch Checklist: How Do You Get the First Issue Ready for Subscribers?",
+    "description": "Follow a practical LinkedIn newsletter launch checklist before publishing issue #1. Includes a 7-day agency launch calendar and draft buffer rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-21",
+    "updated": "2026-11-21",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn newsletter launch checklist",
+    "tags": [
+      "Founder content",
+      "LinkedIn newsletter launch checklist",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/blog/month-of-linkedin-posts-web-agency-questions/content-calendar-grid.webp",
+      "alt": "Structured B2B LinkedIn publishing calendar grid planning recurring newsletter and feed updates",
+      "width": 1200,
+      "height": 675
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-event-registration",
+    "title": "LinkedIn Event Registration: Should a B2B Webinar Ask Attendees to Register?",
+    "description": "Decide when LinkedIn event registration forms beat one-click RSVPs. Maps two registration journeys, drop-off points, and the shortest useful form.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-21",
+    "updated": "2026-11-21",
+    "category": "LinkedIn outreach",
+    "primaryKeyword": "LinkedIn event registration",
+    "tags": [
+      "LinkedIn outreach",
+      "LinkedIn event registration",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect lists organizing qualified B2B webinar registrants and event leads",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-live-vs-recorded-webinar",
+    "title": "LinkedIn Live vs Recorded Webinar: When Is a Live Product Demo Worth the Extra Effort?",
+    "description": "Compare LinkedIn Live vs recorded webinar demos honestly by prep hours and buyer utility. Includes a live Q&A vs prerecorded timing table and access rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-21",
+    "updated": "2026-11-21",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn Live vs recorded webinar",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn Live vs recorded webinar",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker LinkedIn composer supporting scheduled product demos and event promotion posts",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-event-speaker-promotion",
+    "title": "LinkedIn Event Speaker Promotion: How Do You Get Speakers to Promote the Event in Their Own Voice?",
+    "description": "Make LinkedIn event speaker promotion effortless without stiff copy-paste scripts. Includes a speaker kit with two contrasting posts and UTM link rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-21",
+    "updated": "2026-11-21",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn event speaker promotion",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn event speaker promotion",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker composer preparing distinct speaker invitation posts and event schedules",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-live-run-of-show",
+    "title": "LinkedIn Live Run of Show: How Should a Solo Founder Structure a 20-Minute Live Demo?",
+    "description": "Run a calm 20-minute solo demo with a LinkedIn Live run of show. Includes a minute-by-minute script, tech failure recovery card, and quiet-chat backups.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-21",
+    "updated": "2026-11-21",
+    "category": "LinkedIn content",
+    "primaryKeyword": "LinkedIn Live run of show",
+    "tags": [
+      "LinkedIn content",
+      "LinkedIn Live run of show",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker workspace view ready for a structured solo founder live product walkthrough",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "linkedin-webinar-attribution",
+    "title": "LinkedIn Webinar Attribution: Which Event Promotion Actually Generated Meetings?",
+    "description": "Set up LinkedIn webinar attribution to trace speaker, Page, and direct links to real meetings. Includes a 4-source reconciliation table and rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-20",
+    "updated": "2026-11-20",
+    "category": "Articles and SEO",
+    "primaryKeyword": "LinkedIn webinar attribution",
+    "tags": [
+      "Articles and SEO",
+      "LinkedIn webinar attribution",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard connecting LinkedIn event promotions with real outcomes",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "sales-call-preparation-template",
+    "title": "Sales Call Preparation Template: How Much Research Is Enough Before a First Call?",
+    "description": "Use a crisp 10-minute sales call preparation template before first discovery calls. Includes a filled UK ecommerce brand brief and what to skip.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-20",
+    "updated": "2026-11-20",
+    "category": "Agency outreach",
+    "primaryKeyword": "sales call preparation template",
+    "tags": [
+      "Agency outreach",
+      "sales call preparation template",
+      "Agency growth"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect list organizing pre-call research notes and LinkedIn lead context",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "not-now-sales-objection",
+    "title": "Not Now Sales Objection: How Do You Tell Bad Timing From a Polite No?",
+    "description": "Handle a not now sales objection by separating real timing delays from polite rejections. Includes a 3-branch decision tree and stop rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-20",
+    "updated": "2026-11-20",
+    "category": "Agency outreach",
+    "primaryKeyword": "not now sales objection",
+    "tags": [
+      "Agency outreach",
+      "not now sales objection",
+      "Agency growth"
+    ],
+    "cover": {
+      "src": "/blog/linkedin-follow-ups-stop-on-reply/followup-timeline.webp",
+      "alt": "Timeline diagram illustrating clean LinkedIn follow-up pacing and automatic stops on reply",
+      "width": 1200,
+      "height": 675
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-lead-gen-form-questions",
+    "title": "LinkedIn Lead Gen Form Questions: Which Fields Filter Poor-Fit Enquiries Without Losing Good Buyers?",
+    "description": "Pick LinkedIn lead gen form questions that filter poor fits without killing conversions. Includes a demo form audit cutting 3 unused fields and phone tips.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-20",
+    "updated": "2026-11-20",
+    "category": "LinkedIn prospecting",
+    "primaryKeyword": "LinkedIn lead gen form questions",
+    "tags": [
+      "LinkedIn prospecting",
+      "LinkedIn lead gen form questions",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/prospects.webp",
+      "alt": "GrowSeeker prospect list organizing qualified LinkedIn leads cleanly by routing criteria",
+      "width": 2030,
+      "height": 1014
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-thought-leader-ads",
+    "title": "LinkedIn Thought Leader Ads: Can a Company Promote Its Founder's Organic Post?",
+    "description": "Promote a founder's organic post with LinkedIn thought leader ads cleanly. Includes an annotated founder post, permission steps, and approval checks.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-20",
+    "updated": "2026-11-20",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn thought leader ads",
+    "tags": [
+      "Founder content",
+      "LinkedIn thought leader ads",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/performance.webp",
+      "alt": "GrowSeeker performance view identifying top organic founder posts worth promoting",
+      "width": 2030,
+      "height": 1016
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "linkedin-ads-vs-organic-posts",
+    "title": "LinkedIn Ads vs Organic Posts: When Should a Bootstrapped SaaS Add Paid LinkedIn?",
+    "description": "Decide LinkedIn ads vs organic posts for a bootstrapped SaaS. Includes a 5-gate readiness checklist, break-even booking model, and minimum budget test.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-19",
+    "updated": "2026-11-19",
+    "category": "Founder content",
+    "primaryKeyword": "LinkedIn ads vs organic posts",
+    "tags": [
+      "Founder content",
+      "LinkedIn ads vs organic posts",
+      "LinkedIn"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard comparing organic LinkedIn post reach before adding paid ads",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "x-bookmarks-research-system",
+    "title": "X Bookmarks Research System: How Do You Turn Saved X Posts Into Published Content?",
+    "description": "Build an X bookmarks research system that turns saved posts into weekly drafts. Includes a 5-folder taxonomy, weekly review checklist, and citation rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-19",
+    "updated": "2026-11-19",
+    "category": "Content research",
+    "primaryKeyword": "X bookmarks research system",
+    "tags": [
+      "Content research",
+      "X bookmarks research system",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/creators.webp",
+      "alt": "GrowSeeker Research Studio organizing creator posts, hooks, and content inspiration",
+      "width": 2030,
+      "height": 898
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "x-spaces-for-b2b",
+    "title": "X Spaces for B2B: When Is a Live Audio Session Better Than a Written Thread?",
+    "description": "Decide when to host X Spaces for B2B vs writing a thread. Includes a 45-minute run-of-show, co-host outreach note, and recording repurpose plan.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-19",
+    "updated": "2026-11-19",
+    "category": "X marketing",
+    "primaryKeyword": "X Spaces for B2B",
+    "tags": [
+      "X marketing",
+      "X Spaces for B2B",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/x-threads.webp",
+      "alt": "GrowSeeker X thread composer turning live audio takeaways into crisp written threads",
+      "width": 2030,
+      "height": 940
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "x-polls-for-product-feedback",
+    "title": "X Polls for Product Feedback: How Do You Ask a Poll Question That Gives Useful Answers?",
+    "description": "Write X polls for product feedback that reveal real buyer priorities. Includes 3 poll templates with a 'See results' option and follow-up reply prompts.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-19",
+    "updated": "2026-11-19",
+    "category": "X marketing",
+    "primaryKeyword": "X polls for product feedback",
+    "tags": [
+      "X marketing",
+      "X polls for product feedback",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/composer.webp",
+      "alt": "GrowSeeker composer drafting focused X posts and product feedback prompts",
+      "width": 2030,
+      "height": 958
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "x-quote-post-etiquette",
+    "title": "X Quote Post Etiquette: When Should You Quote-Post Instead of Replying?",
+    "description": "Master X quote post etiquette so your commentary adds real value instead of dunking. Includes 4 reply-vs-quote-vs-repost scenarios and attribution rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-19",
+    "updated": "2026-11-19",
+    "category": "X marketing",
+    "primaryKeyword": "X quote post etiquette",
+    "tags": [
+      "X marketing",
+      "X quote post etiquette",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/engagement.webp",
+      "alt": "GrowSeeker engagement workflow organizing thoughtful replies and commentary",
+      "width": 2030,
+      "height": 1015
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "x-post-views-explained",
+    "title": "X Post Views Explained: Can the Same Person Count More Than Once in X Views?",
+    "description": "X post views explained clearly: why view totals include repeat views, how to pair views with UTM clicks, and why high views often mean low clicks.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-18",
+    "updated": "2026-11-18",
+    "category": "X marketing",
+    "primaryKeyword": "X post views explained",
+    "tags": [
+      "X marketing",
+      "X post views explained",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard comparing social reach with real audience outcomes",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "x-communities-for-founders",
+    "title": "X Communities for Founders: How Can a Founder Join Niche Conversations Without Pitching?",
+    "description": "Use X Communities for founders to earn trust without spamming links. Includes a first-week checklist, 2 helpful sample answers, and disclosure rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-18",
+    "updated": "2026-11-18",
+    "category": "X marketing",
+    "primaryKeyword": "X Communities for founders",
+    "tags": [
+      "X marketing",
+      "X Communities for founders",
+      "X"
+    ],
+    "cover": {
+      "src": "/landing/screens/engagement.webp",
+      "alt": "GrowSeeker engagement workspace organizing helpful community replies and founder conversations",
+      "width": 2030,
+      "height": 1015
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "ai-crawler-access-audit",
+    "title": "AI Crawler Access Audit: Can Search Systems Read the Useful Part of Your SaaS Page?",
+    "description": "Run an AI crawler access audit on your SaaS pages. Check robots.txt, rendered HTML, and indexability separately with a blocked vs rendered audit table.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-18",
+    "updated": "2026-11-18",
+    "category": "Articles and SEO",
+    "primaryKeyword": "AI crawler access audit",
+    "tags": [
+      "Articles and SEO",
+      "AI crawler access audit",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker articles view showing clean structured content ready for search crawlers",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "brand-entity-seo-for-saas",
+    "title": "Brand Entity SEO for SaaS: How Do You Help Search Engines Identify the Right Company?",
+    "description": "Build clean brand entity SEO for SaaS so Google and AI systems identify your company accurately. Includes a 5-surface entity audit and rebrand checklist.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-18",
+    "updated": "2026-11-18",
+    "category": "Articles and SEO",
+    "primaryKeyword": "brand entity SEO for SaaS",
+    "tags": [
+      "Articles and SEO",
+      "brand entity SEO for SaaS",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/settings.webp",
+      "alt": "GrowSeeker workspace settings showing consistent brand identity and official workspace details",
+      "width": 2030,
+      "height": 1020
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "article-author-bio-seo",
+    "title": "Article Author Bio SEO: Who Should Get the Byline on an AI-Assisted Article?",
+    "description": "Get article author bio SEO right on AI-assisted SaaS blogs. Includes a practitioner bio template, reviewer disclosure block, and claim review rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-18",
+    "updated": "2026-11-18",
+    "category": "Articles and SEO",
+    "primaryKeyword": "article author bio SEO",
+    "tags": [
+      "Articles and SEO",
+      "article author bio SEO",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker article workspace showing clean author attribution and structured guides",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "faq-schema-for-saas-blogs",
+    "title": "FAQ Schema for SaaS Blogs: Do Useful FAQ Sections Need Structured Data to Appear in Answers?",
+    "description": "Learn when FAQ schema for SaaS blogs helps and why visible, decision-changing questions matter more than markup. Includes a before/after FAQ comparison.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-17",
+    "updated": "2026-11-17",
+    "category": "Articles and SEO",
+    "primaryKeyword": "FAQ schema for SaaS blogs",
+    "tags": [
+      "Articles and SEO",
+      "FAQ schema for SaaS blogs",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/articles.webp",
+      "alt": "GrowSeeker publishing workspace organizing structured SaaS guides and decision-changing FAQs",
+      "width": 2030,
+      "height": 864
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "saas-blog-traffic-drop",
+    "title": "SaaS Blog Traffic Drop: Did a Redesign or a Demand Shift Cause the Decline?",
+    "description": "Diagnose a SaaS blog traffic drop calmly without rewriting every post. Includes a 3-level decision tree (site-wide, folder, page) and period rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-17",
+    "updated": "2026-11-17",
+    "category": "Articles and SEO",
+    "primaryKeyword": "SaaS blog traffic drop",
+    "tags": [
+      "Articles and SEO",
+      "SaaS blog traffic drop",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/analytics.webp",
+      "alt": "GrowSeeker analytics dashboard helping founders spot real performance shifts calmly",
+      "width": 2030,
+      "height": 843
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "blog-url-migration-checklist",
+    "title": "Blog URL Migration Checklist: How Do You Rename a Post Without Losing Its Existing Links?",
+    "description": "Follow a clean blog URL migration checklist to rename posts without losing backlinks or rankings. Includes a 301 redirect register and retention rules.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-17",
+    "updated": "2026-11-17",
+    "category": "Articles and SEO",
+    "primaryKeyword": "blog URL migration checklist",
+    "tags": [
+      "Articles and SEO",
+      "blog URL migration checklist",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/settings.webp",
+      "alt": "GrowSeeker workspace settings representing clean technical governance and URL hygiene",
+      "width": 2030,
+      "height": 1020
+    },
+    "readingMinutes": 5
+  },
+  {
+    "slug": "hinglish-vs-english-seo",
+    "title": "Hinglish vs English SEO: Should Indian Founders Publish Separate Hindi and English Pages?",
+    "description": "Decide Hinglish vs English SEO for Indian B2B SaaS and agencies. Compare buyer queries, localized URL structure, and when hreflang is actually needed.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-17",
+    "updated": "2026-11-17",
+    "category": "Articles and SEO",
+    "primaryKeyword": "Hinglish vs English SEO",
+    "tags": [
+      "Articles and SEO",
+      "Hinglish vs English SEO",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/blog/linkedin-outreach-tools-india-pricing/india-pricing-chart.webp",
+      "alt": "India B2B pricing comparison chart illustrating localized Indian market context",
+      "width": 1200,
+      "height": 675
+    },
+    "readingMinutes": 6
+  },
+  {
+    "slug": "blog-screenshot-seo",
+    "title": "Blog Screenshot SEO: How Should You Publish Product Screenshots for Image Search?",
+    "description": "Master blog screenshot SEO for SaaS guides: crop for legibility, compress cleanly, write task-focused alt text, and scrub PII. Includes a full audit.",
+    "author": "Mohd Rehan Qureshi",
+    "published": "2026-11-17",
+    "updated": "2026-11-17",
+    "category": "Articles and SEO",
+    "primaryKeyword": "blog screenshot SEO",
+    "tags": [
+      "Articles and SEO",
+      "blog screenshot SEO",
+      "SEO"
+    ],
+    "cover": {
+      "src": "/landing/screens/campaigns.webp",
+      "alt": "GrowSeeker campaigns dashboard showing a crisp, legible product UI screenshot",
+      "width": 2030,
+      "height": 901
+    },
+    "readingMinutes": 5
   }
 ];
 

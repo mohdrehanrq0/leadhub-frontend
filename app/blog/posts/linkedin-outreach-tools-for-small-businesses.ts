@@ -65,7 +65,8 @@ const post: Post = {
       "paragraphs": [
         "Unlike giant enterprises with dozens of replaceable SDR seats, a small business often depends directly on the founder's own personal LinkedIn profile. Protecting that profile is priority #1.",
         "Verify that any tool you consider respects conservative daily pacing, lets you pause campaigns instantly, works cleanly with visible profile information rather than aggressive hidden scraping, and stays respectful of [LinkedIn's Professional Community Policies](https://www.linkedin.com/legal/professional-community-policies). Pair this evaluation with [LinkedIn lead generation tools](/blog/linkedin-lead-generation-tools) and [LinkedIn CRM for freelancers](/blog/linkedin-crm-for-freelancers).",
-        "Write down your own limits before you start: how many invites you will send on a weekday, how many days you will wait before one follow-up, and who on the team answers replies. A short written rule is easier to follow during a busy week than a setting you forget you changed."
+        "Write down your own limits before you start: how many invites you will send on a weekday, how many days you will wait before one follow-up, and who on the team answers replies. A short written rule is easier to follow during a busy week than a setting you forget you changed.",
+        "For a closer look at this, read our guide to [LinkedIn InMail credits](/blog/linkedin-inmail-credits)."
       ],
       "bullets": [
         "Conservative defaults: never crank invite or message counts to aggressive extremes.",

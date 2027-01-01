@@ -82,7 +82,8 @@ const post: Post = {
       "heading": "Which buyer roles sign off on B2B web development projects?",
       "paragraphs": [
         "Match your target title to company headcount so your message lands on the exact person feeling the pain. At 5–25 person startups and agencies, message the Founder or Co-Founder directly. At 25–150 person B2B companies, message the Head of Marketing, VP Marketing or Head of Growth — they feel the daily pain of waiting on overworked product engineers for marketing-site changes.",
-        "Also build a dedicated list of complementary partners: SEO agencies, brand design studios and copywriters regularly need reliable development partners to build what they design. Pair this with [how to get SEO clients](/blog/how-to-get-seo-clients) and [how to get clients for digital marketing agency](/blog/how-to-get-clients-for-digital-marketing-agency)."
+        "Also build a dedicated list of complementary partners: SEO agencies, brand design studios and copywriters regularly need reliable development partners to build what they design. Pair this with [how to get SEO clients](/blog/how-to-get-seo-clients) and [how to get clients for digital marketing agency](/blog/how-to-get-clients-for-digital-marketing-agency).",
+        "Once those decision-makers agree to move forward, an [agency proposal template](/blog/agency-proposal-template) helps you turn the conversation into a clear written offer."
       ],
       "quote": "Your best web development prospects are often marketing leaders tired of waiting three weeks for product engineers to update one landing page."
     },

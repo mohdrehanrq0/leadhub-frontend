@@ -27,7 +27,8 @@ const post: Post = {
       "heading": "How should agencies choose one target region when learning how to get international clients from India?",
       "paragraphs": [
         "Trying to pitch the US, UK, UAE, Singapore and Australia in the same week fragments your scheduling times, messaging nuances and social proof. Pick *one* primary overseas market for your first 90 days based on timezone comfort, deal size and cultural fit.",
-        "UAE (IST -1:30) and UK/Europe (IST -4:30 to -5:30) give Indian agencies effortless same-day working overlap during normal afternoon hours without midnight calls. US East Coast offers strong budgets with manageable evening overlap (6:30–10:30 PM IST). If you run a web dev agency specifically, also read our deep dive on [getting US, UK and UAE clients on LinkedIn as an Indian web agency](/blog/get-us-uk-uae-clients-linkedin-indian-web-agency)."
+        "UAE (IST -1:30) and UK/Europe (IST -4:30 to -5:30) give Indian agencies effortless same-day working overlap during normal afternoon hours without midnight calls. US East Coast offers strong budgets with manageable evening overlap (6:30–10:30 PM IST). If you run a web dev agency specifically, also read our deep dive on [getting US, UK and UAE clients on LinkedIn as an Indian web agency](/blog/get-us-uk-uae-clients-linkedin-indian-web-agency).",
+        "If your target buyers in India search in more than one language, [Hinglish vs English SEO](/blog/hinglish-vs-english-seo) explains when separate language pages make sense."
       ],
       "table": {
         "headers": [

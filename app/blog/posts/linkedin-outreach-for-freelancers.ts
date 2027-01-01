@@ -85,7 +85,8 @@ const post: Post = {
       "paragraphs": [
         "Freelancers win on warmth, specificity and low friction. Keep your first DM under 55 words, reference one true observation from their site or feed, state what you do in one crisp clause, and ask a small question that invites a reply.",
         "Here is a fictional worked example for a freelance Shopify developer messaging a D2C founder: \"Hi Ananya — noticed you just rolled out your winter bundle page on TerraBrew. Tested it on mobile and spotted a small layout shift on the sticky cart button. Happy to send a 60-second Loom or 3-bullet note if useful — no strings attached.\"",
-        "Notice there is zero desperation and zero calendar-link ambush. For more phrasing ideas, read our [LinkedIn cold message examples](/blog/linkedin-cold-message-examples) and keep your activity respectful of [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement)."
+        "Notice there is zero desperation and zero calendar-link ambush. For more phrasing ideas, read our [LinkedIn cold message examples](/blog/linkedin-cold-message-examples) and keep your activity respectful of [LinkedIn's User Agreement](https://www.linkedin.com/legal/user-agreement).",
+        "For a closer look at this, read our guide to [LinkedIn service reviews vs recommendations](/blog/linkedin-service-reviews-vs-recommendations)."
       ],
       "quote": "Lead like a specialist offering a helpful peer observation, never like an applicant begging for a chance."
     },

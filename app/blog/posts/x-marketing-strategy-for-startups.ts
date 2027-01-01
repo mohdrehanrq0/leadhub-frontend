@@ -92,7 +92,9 @@ const post: Post = {
       "paragraphs": [
         "Measure X by three honest outcomes every Friday: Profile Visits, Link Clicks / Signups (paired with a 'How did you hear about us?' signup field), and Real DM Conversations with target buyers. Ignore vanity impressions from off-topic viral jokes.",
         "Here is a fictional worked example for a bootstrapped developer-analytics startup: the founder schedules five short single posts and one 6-part technical teardown thread per week using GrowSeeker, spends 15 minutes every morning replying cleanly to 8 founders on his private X List, and tracks X-attributed signups every Friday. Within six weeks, X becomes a steady, zero-ad-spend discovery channel alongside LinkedIn.",
-        "In GrowSeeker, startups can schedule X posts, X threads and X Articles (X Articles require X Premium) right alongside LinkedIn posts and articles, monitor comments cleanly, and optionally connect ChatGPT or Claude via hosted MCP to draft and queue posts faster."
+        "In GrowSeeker, startups can schedule X posts, X threads and X Articles (X Articles require X Premium) right alongside LinkedIn posts and articles, monitor comments cleanly, and optionally connect ChatGPT or Claude via hosted MCP to draft and queue posts faster.",
+        "For a closer look at this, read our guide to [X advanced search for leads](/blog/x-advanced-search-for-leads).",
+        "If this applies to you, our walkthrough on [X post views explained](/blog/x-post-views-explained) covers the details."
       ],
       "image": {
         "src": "/landing/screens/x-threads.webp",

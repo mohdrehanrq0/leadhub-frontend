@@ -40,7 +40,10 @@ const post: Post = {
       "heading": "What makes a technical founder's LinkedIn profile convert visitors into signups?",
       "paragraphs": [
         "Every thoughtful comment you leave and every post you publish drives curious buyers to click your name. Treat your profile like a clean README for your company: a clear photo, a banner naming your product and one-line value proposition, a headline stating who you help, and a Featured section linking directly to your product, a walkthrough or a flagship guide.",
-        "In your About section, write three short paragraphs: the annoying problem you kept running into, how your product or service solves it simply, and who should reach out or try it free. Check the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/) for Featured section and Creator settings."
+        "In your About section, write three short paragraphs: the annoying problem you kept running into, how your product or service solves it simply, and who should reach out or try it free. Check the [LinkedIn Help Center](https://www.linkedin.com/help/linkedin/) for Featured section and Creator settings.",
+        "For a closer look at this, read our guide to [LinkedIn headline for consultants](/blog/linkedin-headline-for-consultants).",
+        "If this applies to you, our walkthrough on [LinkedIn Featured section examples](/blog/linkedin-featured-section-examples) covers the details.",
+        "Our related guide to [LinkedIn profile verification](/blog/linkedin-profile-verification) goes deeper on this point."
       ],
       "table": {
         "headers": [

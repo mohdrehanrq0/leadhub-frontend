@@ -28,7 +28,8 @@ const post: Post = {
       "paragraphs": [
         "LinkedIn tests every new post with a small slice of your existing network first. If the first 50 people who see it scroll straight past without pausing, clicking 'see more' or commenting, distribution stops right there.",
         "That means impressions are fundamentally a relevance filter. Check who actually makes up your 1st-degree network today and write directly to the recurring problems they recognize in two seconds. Over time, connecting steadily with relevant ICP buyers and niche peers also improves the quality of that initial test audience.",
-        "Pair reach experiments with our [LinkedIn engagement strategy](/blog/linkedin-engagement-strategy) and [LinkedIn impressions vs engagement](/blog/linkedin-impressions-vs-engagement) guide so growing impressions stay tied to real buyers."
+        "Pair reach experiments with our [LinkedIn engagement strategy](/blog/linkedin-engagement-strategy) and [LinkedIn impressions vs engagement](/blog/linkedin-impressions-vs-engagement) guide so growing impressions stay tied to real buyers.",
+        "For a closer look at this, read our guide to [LinkedIn post visibility settings](/blog/linkedin-post-visibility-settings)."
       ],
       "bullets": [
         "Audit your last 10 posts: circle the 3 topics that earned the highest share of substantive comments.",

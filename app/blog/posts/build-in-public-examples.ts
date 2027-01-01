@@ -92,7 +92,8 @@ const post: Post = {
       "heading": "How do you share build-in-public updates across LinkedIn and X calmly?",
       "paragraphs": [
         "X loves quick, punchy build snapshots and short threads as you ship; LinkedIn rewards slightly more structured lessons connecting your product decision to a wider buyer pain point. You do not need to post every day — one or two thoughtful build notes per week alongside practical how-to posts keeps momentum visible without feeling noisy.",
-        "In GrowSeeker, you can schedule LinkedIn posts and X posts/threads from one calendar, monitor reader comments in one queue so product feedback never gets missed, and turn engaged commenters into early testers. For building long-term executive authority alongside build notes, read [founder personal brand strategy](/blog/founder-personal-brand-strategy)."
+        "In GrowSeeker, you can schedule LinkedIn posts and X posts/threads from one calendar, monitor reader comments in one queue so product feedback never gets missed, and turn engaged commenters into early testers. For building long-term executive authority alongside build notes, read [founder personal brand strategy](/blog/founder-personal-brand-strategy).",
+        "For a closer look at this, read our guide to [LinkedIn employee advocacy plan](/blog/linkedin-employee-advocacy-plan)."
       ],
       "image": {
         "src": "/landing/screens/x-threads.webp",
