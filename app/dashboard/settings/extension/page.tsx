@@ -1,4 +1,5 @@
 'use client';
+import { chromeStoreUrl, hasConnectedExtension } from '@/lib/chrome-extension';
 import { action as trackAction } from '@/lib/posthog';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -205,7 +206,7 @@ export default function ExtensionSettingsPage() {
   const [waQr, setWaQr] = useState<string | null>(null);
   const [waError, setWaError] = useState<string | null>(null);
   const legacyFull = EXTENSION_SETTINGS_UI;
-  const connected = tokens.some((t) => t.lastUsedAt);
+  const connected = hasConnectedExtension(tokens);
 
   const load = useCallback(async () => {
     try {
@@ -470,7 +471,7 @@ export default function ExtensionSettingsPage() {
         icon={IconPuzzle}
         title="Browser extension connection"
         actions={
-          <button type="button" data-practice="extension" onClick={() => void create()} disabled={creating || Boolean(plainToken)} className={settingsBtnPrimary}>
+          <button type="button" id="connect-extension" data-practice="extension" onClick={() => void create()} disabled={creating || Boolean(plainToken)} className={settingsBtnPrimary}>
             <IconPlus size={15} />
             {creating ? 'Creating…' : 'Connect extension'}
           </button>
@@ -490,9 +491,7 @@ export default function ExtensionSettingsPage() {
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">1</span>
             <span>
-              Build and load the extension: <code className="rounded bg-slate-100 px-1 text-xs">cd leadhub-extension &amp;&amp; pnpm build</code>, then in{' '}
-              <code className="rounded bg-slate-100 px-1 text-xs">chrome://extensions</code> enable Developer mode → Load unpacked → select the{' '}
-              <code className="rounded bg-slate-100 px-1 text-xs">dist/</code> folder.
+              <a href={chromeStoreUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-4">Install GrowSeeker from the Chrome Web Store ↗</a>
             </span>
           </li>
           <li className="flex gap-3">
@@ -707,13 +706,13 @@ export default function ExtensionSettingsPage() {
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">
               1
             </span>
-            Install the GrowSeeker extension in Chrome.
+            <a href={chromeStoreUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-4">Install GrowSeeker from the Chrome Web Store ↗</a>
           </li>
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">
               2
             </span>
-            Click <strong>Connect extension</strong> — a one-time token appears in a modal. Copy it, then paste it into the extension popup.
+            <span>Click <strong>Connect extension</strong>. If a token appears, copy it into the extension popup.</span>
           </li>
           <li className="flex gap-3">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-settings-accent text-[11px] font-bold text-white">

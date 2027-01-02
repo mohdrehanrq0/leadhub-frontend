@@ -944,3 +944,17 @@
 .planGrid article+article a{background:var(--blue);color:white}
 .planGrid a:hover{box-shadow:0 0 0 4px #779bff55}
 @media(max-width:720px){.planGrid{grid-template-columns:1fr}.plans{padding:54px 18px}}
+
+.home .storeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 18px;
+  color: #1849d1;
+  font-size: 15px;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.home .storeLink:hover {
+  text-decoration: underline;
+}

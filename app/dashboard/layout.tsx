@@ -99,7 +99,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <span className="ml-3 font-semibold text-text-100">GrowSeeker</span>
         </header>
         {activeWorkspaceId && onboardingStep === 'completed' && (
-          <ProductTour key={user.id + activeWorkspaceId} name={user.firstName} workspace={activeWorkspaceId} />
+          <ProductTour userId={String(user.id)} key={user.id + activeWorkspaceId} name={user.firstName} workspace={activeWorkspaceId} />
         )}
         <main
           className={cn(

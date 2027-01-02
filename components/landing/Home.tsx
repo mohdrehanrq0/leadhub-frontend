@@ -1,5 +1,6 @@
 'use client';
 
+import { chromeStoreUrl } from '@/lib/chrome-extension';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -423,6 +424,9 @@ export default function Home() {
                 Explore the product
               </a>
             </div>
+            <a href={chromeStoreUrl} target="_blank" rel="noopener noreferrer" className={s.storeLink}>
+              <Puzzle size={17} aria-hidden /> Add GrowSeeker to Chrome <ArrowUpRight size={16} aria-hidden />
+            </a>
           </div>
           <Tour />
         </section>
@@ -454,6 +458,11 @@ export default function Home() {
                 </span>
                 <h2>{title}</h2>
                 <p>{body}</p>
+                {group === 'extension' && (
+                  <a href={chromeStoreUrl} target="_blank" rel="noopener noreferrer" className={s.storeLink}>
+                    Get the Chrome extension <ArrowUpRight size={16} aria-hidden />
+                  </a>
+                )}
               </div>
               <ScreenGallery group={group} />
             </section>
@@ -520,6 +529,7 @@ export default function Home() {
       </main>
       <footer className={s.footer}>
         <Brand />
+        <a href={chromeStoreUrl} target="_blank" rel="noopener noreferrer">Chrome extension ↗</a>
         <Link href="/blog">Blog</Link>
         {LEGAL_NAV.map(({ href, label }) => (
           <Link key={href} href={href}>

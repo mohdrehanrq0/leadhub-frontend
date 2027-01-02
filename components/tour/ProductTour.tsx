@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { chromeStoreUrl, hasConnectedExtension } from '@/lib/chrome-extension';
+import { ExtensionPrompt } from './ExtensionPrompt';
 import { TourLayer } from './TourLayer';
 import { Practice } from './Practice';
 import './tour.css';
@@ -19,7 +21,14 @@ import {
   type Progress,
 } from './guides';
 
-export function ProductTour({ workspace, name }: { workspace: string; name?: string }) {
+export function ProductTour({ workspace, name, userId }: { userId: string; workspace: string; name?: string }) {
+  const [connectedThisSession, setConnectedThisSession] = useState(false);
+  useEffect(() => {
+    const connected = () => setConnectedThisSession(true);
+    window.addEventListener('tour:extension', connected);
+    return () => window.removeEventListener('tour:extension', connected);
+  }, []);
+  const [replaying, setReplaying] = useState(false);
   const [practice, setPractice] = useState(false);
   const router = useRouter();
   const path = usePathname();
@@ -46,12 +55,15 @@ export function ProductTour({ workspace, name }: { workspace: string; name?: str
         const start = replay ? 0 : initialStep(data);
         if (start !== null) {
           const stored = data.find((r) => r.guide === 'welcome')?.details;
-          const details: Details = stored ?? { goal: 'both', done: [] };
+          const details: Details = {
+            goal: stored?.goal ?? 'both',
+            done: (stored?.done ?? []).filter((task) => task !== 'extension'),
+          };
           if (replay || !stored) tourEvent(replay ? 'tour_replayed' : 'tour_started', 0);
           setRun({ step: start, details });
           try {
             const tokens = await api.get('/api/extension/tokens', { timeout: 3000 });
-            if (!disposed && tokens.data.data.some((t: { lastUsedAt?: string }) => t.lastUsedAt)) {
+            if (!disposed && hasConnectedExtension(tokens.data.data)) {
               setRun((r) =>
                 r && !r.details.done.includes('extension')
                   ? { ...r, details: { ...r.details, done: [...r.details.done, 'extension'] } }
@@ -68,7 +80,8 @@ export function ProductTour({ workspace, name }: { workspace: string; name?: str
     };
     const replay = () => {
       setPractice(false);
-      void load(true);
+      setReplaying(true);
+      void load(true).finally(() => { if (!disposed) setReplaying(false); });
     };
     void load(false);
     window.addEventListener('gs-replay-tour', replay);
@@ -208,6 +221,9 @@ export function ProductTour({ workspace, name }: { workspace: string; name?: str
             <>
               <h2>{connected ? '✓ Extension connected' : prompts[task][0]}</h2>
               <p>{connected ? 'You’re ready to sync. Moving to the next step…' : prompts[task][1]}</p>
+              {task === 'extension' && !connected && (
+                <p><a href={chromeStoreUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-700 underline underline-offset-4">Install GrowSeeker from the Chrome Web Store ↗</a></p>
+              )}
               {task !== 'extension' && (practice || task === 'campaigns') && <Practice task={task} />}
               <div className="gs-buttons">
                 <button onClick={() => move(step - 1, details)}>Back</button>
@@ -265,38 +281,45 @@ export function ProductTour({ workspace, name }: { workspace: string; name?: str
       </TourLayer>
     );
   }
+  const welcome = rows?.find((row) => row.guide === 'welcome');
+  const prompt = !connectedThisSession && !replaying && (welcome?.state === 'completed' || welcome?.state === 'skipped')
+    ? <ExtensionPrompt workspace={workspace} userId={userId} />
+    : null;
   const key = (Object.keys(guides) as Guide[]).find((k) => guides[k][0] === path);
   if (
-    run ||
     !key ||
-    !rows?.some((r) => r.guide === 'welcome' && r.state === 'completed') ||
+    !rows ||
+    welcome?.state !== 'completed' ||
     rows.some((r) => r.guide === key)
   )
-    return null;
+    return prompt;
   const [, title, ...items] = guides[key];
   return (
-    <details key={key} className="gs-quick">
-      <summary>{title} · Quick guide</summary>
-      <div className="flex items-center justify-between gap-2">
-        <strong className="text-slate-900">{title} · Quick guide</strong>
-        <button
-          type="button"
-          onClick={() => save(key, 'skipped', 0)}
-          className="text-xs font-semibold text-blue-700 hover:underline"
-        >
-          Dismiss
-        </button>
-      </div>
-      <ol className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-700">
-        {items.map((item, i) => (
-          <li key={item}>
-            <span className="mr-1 inline-grid size-5 place-items-center rounded-full bg-blue-50 font-semibold text-blue-700">
-              {i + 1}
-            </span>
-            {item}
-          </li>
-        ))}
-      </ol>
-    </details>
+    <>
+      {prompt}
+      <details key={key} className="gs-quick">
+        <summary>{title} · Quick guide</summary>
+        <div className="flex items-center justify-between gap-2">
+          <strong className="text-slate-900">{title} · Quick guide</strong>
+          <button
+            type="button"
+            onClick={() => save(key, 'skipped', 0)}
+            className="text-xs font-semibold text-blue-700 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+        <ol className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-700">
+          {items.map((item, i) => (
+            <li key={item}>
+              <span className="mr-1 inline-grid size-5 place-items-center rounded-full bg-blue-50 font-semibold text-blue-700">
+                {i + 1}
+              </span>
+              {item}
+            </li>
+          ))}
+        </ol>
+      </details>
+    </>
   );
 }
