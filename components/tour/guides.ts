@@ -30,7 +30,7 @@ export const guides = {
   engagement: [
     '/dashboard/engagement',
     'Engagement Inbox',
-    'Choose posts to monitor',
+    'Choose posts to monitor and how often they are checked',
     'Review new comments',
     'Check reply settings before enabling automation',
   ],

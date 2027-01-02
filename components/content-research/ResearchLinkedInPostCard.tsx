@@ -362,6 +362,8 @@ export function ResearchLinkedInPostCard({
             <span>
               {formatMetric(likes)} likes · {formatMetric(comments)} comments ·{' '}
               {formatMetric(reposts)} shares
+              {post.metrics.impressions != null &&
+                ` · ${formatMetric(post.metrics.impressions)} ${/(x|twitter)\.com\//.test(postUrl || '') ? 'views' : 'impressions'}`}
             </span>
           </p>
         </div>

@@ -186,7 +186,10 @@ export async function downloadStudioContentPack(filenameHint?: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filenameHint || 'growseeker-content-pack.zip';
+  const disposition = String(res.headers?.['content-disposition'] ?? '');
+  const served = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
+  a.download =
+    served || filenameHint || `growseeker-content-pack-${new Date().toISOString().slice(0, 10)}.zip`;
   a.click();
   URL.revokeObjectURL(url);
 }

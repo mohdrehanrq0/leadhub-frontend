@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   IconExternalLink,
+  IconEye,
   IconHeart,
   IconMessageCircle,
   IconQuote,
@@ -151,6 +152,11 @@ export function XSavedTweetsView() {
                   <span className="inline-flex items-center gap-1">
                     <IconMessageCircle size={13} /> {t.metrics?.replies ?? 0}
                   </span>
+                  {!!t.metrics?.views && (
+                    <span className="inline-flex items-center gap-1" title="Views">
+                      <IconEye size={13} aria-label="Views" /> {t.metrics.views.toLocaleString()}
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button

@@ -22,12 +22,40 @@ export type Prefs = {
   daily: number;
   xDaily: number;
   syncMinutes: number;
+  cadence?: Cadence;
   days: number;
   autoLimit: number;
   instructions: string;
   overrides: Record<string, Mode>;
 };
+export type Cadence = 'balanced' | 'fast' | 'light';
+export type Retry = { n: number; max: number; stopped: boolean; error: string; at?: number };
+export type Schedule = {
+  bands: { label: string; until: number | null }[];
+  cadences: Record<Cadence, number[]>;
+  milestones: number[];
+  perHour: number;
+};
+export type PlatformTracking = {
+  platform: Platform;
+  state: 'paused' | 'running' | 'signed_out' | 'rate_limited' | 'blocked' | 'fallback' | 'retrying' | 'ok' | 'pending';
+  last?: number;
+  next?: number;
+  covered: number;
+  total: number;
+  queued: number;
+  error?: string;
+  retry?: Retry;
+  availableAt?: number;
+};
+export type Tracking = { enabled: boolean; platforms: PlatformTracking[]; schedule: Schedule | null };
+export type Sweep = { platform: Platform; status: string; covered: number; total: number; queued: number; error?: string };
 export type Post = {
+  tracking?: 'tracked' | 'queued' | 'fallback' | 'retrying' | 'stopped' | 'held' | 'pending';
+  nextCheck?: number;
+  reason?: string;
+  boosted?: boolean;
+  retry?: Retry;
   id: string;
   platform: Platform;
   body: string;
@@ -59,6 +87,7 @@ export type Entry = {
   reply?: string;
   error?: string;
   automatic: boolean;
+  retry?: Retry;
   lead_id?: string;
   continued: boolean;
   /** Opened in the inbox. Unviewed comments stay above these. */
@@ -71,6 +100,7 @@ export type State = {
   settings: Prefs;
   /** The backend's ENGAGEMENT_X flag. */
   xEnabled?: boolean;
+  tracking?: Tracking;
   connections: Partial<Record<Platform, string>>;
   error?: string;
   extensionSeen?: string;

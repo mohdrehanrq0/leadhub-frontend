@@ -832,7 +832,7 @@ export default function ResearchStudioPage() {
         onDownload={async () => {
           setConnecting(true);
           try {
-            await downloadStudioContentPack(`${studio.slug}-content-pack.zip`);
+            await downloadStudioContentPack();
             toast.success('Content Pack downloaded');
           } catch (err: any) {
             toast.error(err?.response?.data?.message || 'Download failed — finish required steps');

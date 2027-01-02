@@ -1,7 +1,22 @@
 'use client';
 import {Upgrade,usePro} from '@/components/billing/PlanAccess';
-import { Activity, Insights } from '@/components/engagement/Activity';
+import { Activity } from '@/components/engagement/Activity';
+import {
+  comparePosts,
+  Insights,
+  Performance,
+  PostCounts,
+  SortPosts,
+  type PostSort,
+} from '@/components/engagement/Performance';
 import { ExtensionStatus } from '@/components/engagement/ExtensionStatus';
+import {
+  RetryNote,
+  TrackingStatus,
+  sweepMessage,
+  trackingLine,
+  when,
+} from '@/components/engagement/TrackingStatus';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -34,6 +49,7 @@ import {
   type State,
   type Entry,
   type Post,
+  type Sweep,
 } from '@/components/engagement/data';
 
 const tabs = [
@@ -94,6 +110,9 @@ function Threads() {
     // Undefined until a post is opened. An empty string shows every post together.
     [postId, filter] = useState<string>();
   const [busy, lock] = useState('');
+  const [order, sortBy] = useState<PostSort>('activity');
+  const [stoppedOnly, onlyStopped] = useState(false);
+  const sweeping = Boolean(data?.tracking?.platforms.some((t) => t.state === 'running'));
   const [drafts, write] = useState<Record<string, string>>({});
   const dialog = useRef<HTMLDialogElement>(null);
   const load = useCallback(async () => {
@@ -112,12 +131,12 @@ function Threads() {
       .catch(() => undefined);
     const timer = setInterval(() => {
       if (!document.hidden && !busy) void load();
-    }, 45000);
+    }, sweeping ? 8000 : 45000);
     return () => {
       clearTimeout(initial);
       clearInterval(timer);
     };
-  }, [load, busy]);
+  }, [load, busy, sweeping]);
   useEffect(() => {
     const wake = () => {
       if (!document.hidden)
@@ -169,7 +188,9 @@ function Threads() {
       (a, b) =>
         Number(!!a.viewed) - Number(!!b.viewed) || Date.parse(b.received) - Date.parse(a.received),
     );
+  const stopped = posts.filter((r) => r.tracking === 'stopped').length;
   const ranked = posts
+    .filter((r) => !stoppedOnly || !stopped || r.tracking === 'stopped')
     .map((r) => {
       const own = comments.filter((x) => x.post_id === r.id);
       return {
@@ -179,8 +200,9 @@ function Threads() {
         latest: Math.max(0, ...own.map((x) => Date.parse(x.received))),
       };
     })
-
-    .sort((a, b) => b.unseen - a.unseen || b.latest - a.latest);
+    .sort((a, b) =>
+      order === 'activity' ? b.unseen - a.unseen || b.latest - a.latest : comparePosts(order, a.r, b.r),
+    );
   const c = comments.find((r) => r.id === selected);
   const post = posts.find((r) => r.id === c?.post_id);
   const text = c ? (drafts[c.id] ?? c.draft ?? '') : '';
@@ -203,6 +225,8 @@ function Threads() {
     if (p.paused || !p[r.platform]) return 'Monitoring is off';
     if (r.published_at && Date.parse(r.published_at) < Date.parse(data.now) - p.days * 86400000)
       return 'Outside ' + p.days + '-day auto-sync window';
+    const line = trackingLine(r, Date.parse(data.now));
+    if (line) return line;
     if (r.deferredUntil) return 'Retry scheduled · ' + date(new Date(r.deferredUntil).toISOString());
     if (!r.checked) return 'First scan pending';
     const next = Date.parse(r.checked) + p.syncMinutes * 60000;
@@ -228,10 +252,46 @@ function Threads() {
         : old,
     );
   }
+  const smart = Boolean(data.tracking?.enabled);
+  const sweeps = (data.tracking?.platforms ?? []).filter((t) => t.total);
+  const cooling = sweeps.length > 0 && sweeps.every((t) => (t.availableAt ?? 0) > Date.parse(data.now));
+  const syncAll = smart && !postId;
+  async function retryNow(target: Record<string, string>) {
+    if (busy) return;
+    lock('retry');
+    try {
+      await api.post(base + '/retry', target);
+      void sendToExtensionRuntime({ kind: 'engagement-wake' }).catch(() => undefined);
+      toast.success('Queued. The extension will try again shortly.');
+    } catch (e) {
+      toast.error(message(e));
+    } finally {
+      await load();
+      lock('');
+    }
+  }
   async function run(action: string, params: Record<string, unknown> = {}) {
     if (busy) return;
     lock(action);
     try {
+      if (action === 'sync-all') {
+        const res = await api.post(base + '/sync-all', {});
+        const reply = await sendToExtensionRuntime({ kind: 'engagement-sync', ticket: res.data.data.ticket });
+        const done = reply.ok ? (reply.result as { sweeps?: Sweep[] })?.sweeps : undefined;
+        if (!done?.length)
+          toast.error(
+            !reply.ok && reply.error && reply.error !== 'extension-id-missing'
+              ? reply.error
+              : 'Connect or reload the GrowSeeker Chrome extension and try again.',
+          );
+        for (const s of done ?? []) {
+          const m = sweepMessage(s);
+          if (m.ok) toast.success(m.text);
+          else toast.error(m.text);
+        }
+        void sendToExtensionRuntime({ kind: 'engagement-wake' }).catch(() => undefined);
+        return;
+      }
       const path = ['import', 'sync'].includes(action) ? action : 'action';
       const res = await api.post(
         base + '/' + path,
@@ -295,11 +355,20 @@ function Threads() {
             </Link>
             <button
               className={btnOutline}
-              disabled={!!busy}
-              onClick={() => run('sync', { postId: postId || undefined })}
+              disabled={!!busy || (syncAll && (cooling || !sweeps.length || p.paused))}
+              title={syncAll && cooling ? 'Available again at ' + when(Math.min(...sweeps.map((t) => t.availableAt!))) : undefined}
+              onClick={() => (syncAll ? run('sync-all') : run('sync', { postId: postId || undefined }))}
             >
-              <RefreshCw size={15} className={busy === 'sync' ? 'animate-spin' : ''} />
-              {busy === 'sync' ? 'Checking…' : postId ? 'Sync post' : 'Sync next post'}
+              <RefreshCw size={15} className={busy.startsWith('sync') ? 'animate-spin' : ''} />
+              {busy.startsWith('sync')
+                ? 'Checking…'
+                : postId
+                  ? 'Sync post'
+                  : syncAll
+                    ? cooling
+                      ? 'Sync all at ' + when(Math.min(...sweeps.map((t) => t.availableAt!)))
+                      : 'Sync all'
+                    : 'Sync next post'}
             </button>
             <button
               className={btnPrimary}
@@ -313,6 +382,12 @@ function Threads() {
         }
       />
       <ExtensionStatus data={data} />
+      <TrackingStatus
+        tracking={data.tracking}
+        now={Date.parse(data.now)}
+        busy={!!busy}
+        onRetry={(k) => retryNow({ platform: k })}
+      />
       {(error || data.error) && (
         <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">
           {error || data.error}{' '}
@@ -321,6 +396,7 @@ function Threads() {
           </Link>
         </p>
       )}
+      <Performance data={data} />
       <Activity data={data} />
       <details className="rounded-lg px-1 py-1 text-xs text-slate-600">
         <summary className="cursor-pointer">
@@ -377,7 +453,8 @@ function Threads() {
         <aside
           className={
             (postId === undefined && !c ? 'block' : 'hidden md:block') +
-            ' max-h-[75vh] w-full shrink-0 overflow-auto border-r border-slate-200 md:w-[34%]'
+            // On desktop the right pane sets the height and the list stretches to fill it.
+            ' max-h-[75vh] w-full shrink-0 overflow-auto border-r border-slate-200 md:max-h-none md:w-[34%] md:[contain:size]'
           }
         >
           <button
@@ -394,14 +471,21 @@ function Threads() {
             All posts · {ranked.length}
             <small className="text-slate-500">Last {p.days} days</small>
           </button>
+          {ranked.length > 1 && <SortPosts value={order} onChange={sortBy} />}
+          {stopped > 0 && (
+            <label className="flex items-center gap-2 border-t border-slate-100 px-4 py-2 text-xs text-rose-800">
+              <input type="checkbox" checked={stoppedOnly} onChange={(e) => onlyStopped(e.target.checked)} />
+              Only stopped posts ({stopped})
+            </label>
+          )}
           {ranked.map(({ r, own, unseen }) => {
             const pending = own.filter((x) => x.status === 'draft').length;
             const queued = own.filter((x) => ['queued', 'sending'].includes(x.status)).length;
             const issues = own.filter((x) => ['failed', 'unknown'].includes(x.status)).length;
             const retry = own.filter((x) => x.status === 'retry').length;
             return (
+              <div key={r.id}>
               <button
-                key={r.id}
                 aria-pressed={postId === r.id}
                 onClick={() => {
                   filter(r.id);
@@ -433,11 +517,10 @@ function Threads() {
                 </span>
                 <span className="my-2 line-clamp-2 break-words font-medium">{r.body}</span>
                 <span className="flex flex-wrap gap-x-2 text-xs font-medium text-slate-600">
-                  {r.metrics?.impressions != null && (
-                    <span>{r.metrics.impressions.toLocaleString()} impressions</span>
-                  )}
-                  {r.metrics?.likes != null && <span>{r.metrics.likes} reactions</span>}
-                  {r.total != null
+                  <PostCounts post={r} />
+                  {r.metrics?.comments != null
+                    ? null
+                    : r.total != null
                     ? r.total + ' incl. replies'
                     : own.length
                       ? own.length + ' in inbox'
@@ -448,11 +531,29 @@ function Threads() {
                   {retry > 0 && <span className="text-amber-800">{retry} retry</span>}
                   {repliesIn(own) > 0 && <span>{replyLabel(repliesIn(own))}</span>}
                   {unseen > 0 && <span className="text-blue-700">{unseen} new</span>}
+                  {r.boosted && <span className="text-violet-700">Active again</span>}
                   {pending > 0 && <span className="text-amber-800">{pending} to approve</span>}
                   {queued > 0 && <span className="text-emerald-700">{queued} queued</span>}
                 </span>
-                <span className="mt-1 block text-xs text-slate-500">{scan(r)}</span>
+                <span
+                  className={
+                    'mt-1 block text-xs ' +
+                    (r.retry ? (r.retry.stopped ? 'text-rose-700' : 'text-amber-800') : r.tracking === 'queued' ? 'text-blue-700' : 'text-slate-500')
+                  }
+                  title={r.retry?.error}
+                >
+                  {scan(r)}
+                </span>
               </button>
+              {r.retry?.stopped && (
+                <p className="-mt-1 mb-2 flex items-start justify-between gap-2 px-5 text-xs text-rose-800">
+                  <span>{r.retry.error}</span>
+                  <button className="shrink-0 font-semibold underline" disabled={!!busy} onClick={() => retryNow({ postId: r.id })}>
+                    Retry now
+                  </button>
+                </p>
+              )}
+              </div>
             );
           })}
           {!ranked.length && (
@@ -549,7 +650,25 @@ function Threads() {
                 )}
               </div>
             )}
-            {c.error && <p className="text-amber-800">{c.error}</p>}
+            {c.retry ? (
+              <RetryNote
+                retry={c.retry}
+                busy={!!busy || p.paused || !p[c.platform]}
+                onRetry={
+                  !c.retry.stopped
+                    ? undefined
+                    : c.draft
+                      ? reachable(c) && text.trim()
+                        ? () => run('send', { text })
+                        : undefined
+                      : postMode(p, post ?? ({ id: c.post_id, platform: c.platform } as Post)) !== 'off'
+                        ? () => run('generate')
+                        : undefined
+                }
+              />
+            ) : (
+              c.error && <p className="text-amber-800">{c.error}</p>
+            )}
             {done(c) ? (
               <div className="rounded-xl bg-emerald-50 p-4 text-emerald-950">
                 <strong>
@@ -734,7 +853,12 @@ function Threads() {
                   <p className="line-clamp-3 whitespace-pre-wrap break-words font-medium">
                     {current.body}
                   </p>
-                  <Insights post={current} />
+                  {current.retry && (
+                    <div className="mt-2">
+                      <RetryNote retry={current.retry} busy={!!busy} onRetry={() => retryNow({ postId: current.id })} />
+                    </div>
+                  )}
+                  <Insights key={current.id} post={current} />
                   <p className="mt-1 text-xs text-slate-500">
                     {current.total
                       ? `${current.total} comments and replies on ${platform(current.platform)} · `

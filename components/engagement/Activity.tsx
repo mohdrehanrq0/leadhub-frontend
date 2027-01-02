@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
-import { base, type Post, type State } from './data';
+import { base, type State } from './data';
 
 type Kind = 'sent' | 'received' | 'failed';
 type Report = {
@@ -159,56 +159,5 @@ export function Activity({ data }: { data: State }) {
         </div>
       )}
     </section>
-  );
-}
-
-export function Insights({ post }: { post: Post }) {
-  const m = post.metrics;
-  if (post.platform !== 'linkedin') return null;
-  if (!m)
-    return (
-      <p className="text-xs text-slate-500">
-        Post metrics are unavailable until LinkedIn shows them during a scan.
-      </p>
-    );
-  const fields = {
-    impressions: 'Impressions',
-    reached: 'Members reached',
-    inside: 'In network',
-    outside: 'Out of network',
-    viewers: 'Profile views',
-    followers: 'New followers',
-    likes: 'Reactions',
-    comments: 'Comments',
-    reposts: 'Reposts',
-    saves: 'Saves',
-    sends: 'Sends',
-    engagement: 'Total engagements',
-  };
-  const interactions = ['likes', 'comments', 'reposts'].every((k) => m[k] != null)
-    ? m.likes + m.comments + m.reposts
-    : null;
-  return (
-    <details className="rounded-xl bg-blue-50 p-3 text-xs text-blue-950">
-      <summary className="cursor-pointer font-semibold">
-        Post analytics · {new Date(m.observed).toLocaleString()}
-      </summary>
-      <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {Object.entries(fields).map(([k, label]) => (
-          <div key={k}>
-            <dt>{label}</dt>
-            <dd className="text-base font-bold">
-              {m[k] == null
-                ? '—'
-                : m[k].toLocaleString() + (['inside', 'outside'].includes(k) ? '%' : '')}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {interactions != null && (
-        <p>{interactions.toLocaleString()} reactions, comments and reposts combined</p>
-      )}
-      <p>— LinkedIn didn’t show a readable value on this scan.</p>
-    </details>
   );
 }

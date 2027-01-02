@@ -1,6 +1,7 @@
 'use client';
 import {Upgrade,usePro} from '@/components/billing/PlanAccess';
 import { ExtensionStatus } from '@/components/engagement/ExtensionStatus';
+import { TrackingSettings } from '@/components/engagement/TrackingSettings';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -39,7 +40,7 @@ function Settings() {
   const { settings: p, connections, posts, xEnabled } = data;
   const limits: ['autoLimit' | 'days' | 'daily' | 'xDaily', string, number][] = [
     ['autoLimit', 'Auto-published replies per day', 50],
-    ['days', 'Days to monitor', 90],
+    ...(data.tracking?.enabled ? [] : [['days', 'Days to monitor', 90] as ['days', string, number]]),
     ['daily', xEnabled ? 'LinkedIn AI requests per day' : 'AI requests per day', 250],
     ...(xEnabled ? [['xDaily', 'X AI requests per day', 250] as ['xDaily', string, number]] : []),
   ];
@@ -66,11 +67,12 @@ function Settings() {
     }
   }
   if(pro===undefined)return <p>Checking your plan…</p>;
-  if(!pro)return <SettingsPanel><SettingsCard title="Automatic replies" description="Monitor posts for 40 days. Each post can be scanned every six hours. Your daily allowance is 10 automatic replies and 50 Gemini requests across networks.">
+  if(!pro)return <SettingsPanel><SettingsCard title="Automatic replies" description={"Monitor posts for 40 days. "+(data.tracking?.enabled?"New posts are checked every two hours and older ones less often.":"Each post can be scanned every six hours.")+" Your daily allowance is 10 automatic replies and 50 Gemini requests across networks."}>
   <p className="mb-4 text-sm">Replies are public and use your personal Gemini key. Leave this off to respond directly on the platform.</p>
   {(['linkedin','x'] as const).filter(k=>k==='linkedin'||xEnabled).map(k=><label key={k} className="mr-4"><input type="checkbox" checked={p[k]} onChange={e=>change({[k]:e.target.checked})}/> {k==='linkedin'?'LinkedIn':'X'}</label>)}
   <label className="my-4 block"><input type="checkbox" checked={automatic&&!p.paused} onChange={e=>{const on=e.target.checked;if(on&&!agreed('auto'))return;change({mode:on?'auto':'off',paused:!on,overrides:{}})}}/> Publish replies automatically without review</label>
   <button className={btnPrimary} disabled={busy} onClick={save}>Save preferences</button></SettingsCard>
+  <TrackingSettings data={data} locked/>
   <Upgrade title="Personalize your replies">Pro unlocks editing, approval before posting, a custom writing style and faster scans.</Upgrade></SettingsPanel>;
   return (
     <SettingsPanel>
@@ -214,11 +216,13 @@ function Settings() {
           ))}
         </div>
       </SettingsCard>
+      <TrackingSettings data={data} onChange={change} />
       <SettingsCard
         title="Limits and individual posts"
         description="Daily allowances reset at midnight UTC. Off and pause take priority over post settings."
       >
         <div className="grid gap-3 text-sm sm:grid-cols-2">
+          {!data.tracking?.enabled && (
           <label>
             Scan each post every
             <select
@@ -233,6 +237,7 @@ function Settings() {
               ))}
             </select>
           </label>
+          )}
           {limits.map(([k, label, max]) => (
             <label key={k}>
               {label}

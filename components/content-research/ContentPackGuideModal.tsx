@@ -17,7 +17,7 @@ type Props = {
 const CLAUDE_STEPS = [
   {
     title: 'Download the Content Pack',
-    body: 'Use Download pack below. You get one ZIP: content skill, your brand files, and creator research (full post text included).',
+    body: 'Use Download pack below. You get one ZIP: content skill, your brand files, your top posts, and creator research (full post text included).',
   },
   {
     title: 'Create a Claude Project',
@@ -25,7 +25,7 @@ const CLAUDE_STEPS = [
   },
   {
     title: 'Upload the pack',
-    body: 'Unzip locally if needed, then upload the folder contents (or the ZIP if Claude accepts it): SETUP.md, SKILL.md, brand/, research/, references/, and mcp/.',
+    body: 'Unzip locally if needed, then upload the folder contents (or the ZIP if Claude accepts it): SETUP.md, SKILL.md, brand/, performance/, research/, references/, and mcp/.',
   },
   {
     title: 'Paste project instructions',
@@ -33,18 +33,18 @@ const CLAUDE_STEPS = [
   },
   {
     title: 'Connect GrowSeeker MCP (recommended)',
-    body: 'In Claude Connectors, add GrowSeeker MCP and approve your workspace. Live tools beat a stale ZIP for “last 7 days” posts.',
+    body: 'In Claude Connectors, add GrowSeeker MCP and approve your workspace. Live tools beat a stale ZIP for your top posts and “last 7 days” posts.',
   },
   {
     title: 'Generate content',
-    body: 'Ask things like “What should I post on LinkedIn from my last 7 days of research?” or “Draft a LinkedIn and X version on [topic].” Claude should use your brand files, treat creator posts as research (not copy), and draft only — never publish unless you ask.',
+    body: 'Ask things like “What should I post on LinkedIn from my last 7 days of research?” or “Draft a LinkedIn and X version on [topic].” Claude should first gather your brand files, top posts and research, treat creator posts as research (not copy), and draft only — never publish unless you ask.',
   },
 ];
 
 const CHATGPT_STEPS = [
   {
     title: 'Download the Content Pack',
-    body: 'Use Download pack below. Same ZIP as Claude: skill + brand + research with full post text.',
+    body: 'Use Download pack below. Same ZIP as Claude: skill + brand + top posts + research with full post text.',
   },
   {
     title: 'Create a ChatGPT Project',
@@ -52,7 +52,7 @@ const CHATGPT_STEPS = [
   },
   {
     title: 'Add files to the project',
-    body: 'Upload SETUP.md, SKILL.md, everything under brand/, research/, references/, and mcp/. Keep creator JSON files attached so the model can cite sources.',
+    body: 'Upload SETUP.md, SKILL.md, everything under brand/, performance/, research/, references/, and mcp/. Keep creator JSON files attached so the model can cite sources.',
   },
   {
     title: 'Set project instructions',
@@ -113,7 +113,7 @@ export function ContentPackGuideModal({ open, downloading, onClose, onDownload }
               Use your Content Pack
             </h2>
             <p className="mt-1 text-sm leading-5 text-zinc-500">
-              One ZIP for Claude or ChatGPT: skill + your brand + creator research. Full post text is
+              One ZIP for Claude or ChatGPT: skill + your brand + top posts + creator research. Full post text is
               always included. Pick a platform for setup steps, then download.
             </p>
           </div>
@@ -170,6 +170,10 @@ export function ContentPackGuideModal({ open, downloading, onClose, onDownload }
                 and voice so drafts sound like you.
               </li>
               <li>
+                <span className="font-medium text-zinc-800">Top posts</span> — your best-performing
+                posts, so drafts build on what already works.
+              </li>
+              <li>
                 <span className="font-medium text-zinc-800">Research</span> — tracked creators and
                 eligible posts (full text) as market intelligence.
               </li>
@@ -188,7 +192,7 @@ export function ContentPackGuideModal({ open, downloading, onClose, onDownload }
           <div className="mt-5 rounded-xl border border-amber-100 bg-amber-50/80 px-4 py-3 text-[13px] leading-5 text-amber-950">
             <p className="font-medium">How content gets generated</p>
             <p className="mt-1 text-amber-900/90">
-              The model combines your brand + filtered research, proposes an original angle, and
+              The model first gathers your brand, top posts and filtered research, then proposes an original angle, and
               returns drafts for LinkedIn and/or X. You review and post yourself. Re-download after
               major scrapes, or use GrowSeeker MCP so research stays fresh without a new ZIP.
             </p>

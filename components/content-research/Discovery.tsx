@@ -128,6 +128,20 @@ function ResultForm({
           )}
           · {post.format} {post.topic && ' · ' + post.topic}
         </span>
+        {m && (
+          <span className="mt-1 block text-xs text-slate-700">
+            {(
+              [
+                [m.likes ?? m.reactions, platform === 'x' ? 'likes' : 'reactions'],
+                [m.comments ?? m.replies, platform === 'x' ? 'replies' : 'comments'],
+                [m.reposts ?? m.shares, 'reposts'],
+                [m.impressions, platform === 'x' ? 'views' : 'impressions'],
+              ] as const
+            )
+              .map(([n, label]) => (n == null ? '—' : n.toLocaleString()) + ' ' + label)
+              .join(' · ')}
+          </span>
+        )}
       </summary>
       <form
         onSubmit={submit}

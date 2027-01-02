@@ -26,7 +26,9 @@ export function ExtensionStatus({ data, settings = false }: { data: State; setti
     : !channels
       ? `Enable ${data.xEnabled ? 'LinkedIn or X' : 'LinkedIn'} to start collecting comments.`
       : recent
-        ? `Scans each ${channels} post every ${every(p.syncMinutes)}, one at a time, when the extension is free.`
+        ? data.tracking?.enabled
+          ? `Checks your ${channels} posts together, more often while they are new.`
+          : `Scans each ${channels} post every ${every(p.syncMinutes)}, one at a time, when the extension is free.`
         : 'Open Chrome and connect GrowSeeker to this workspace. Keep ' + channels + ' signed in.';
   const link = settings || (channels && !p.paused) ? '/dashboard/settings/extension' : config;
   if (!settings)
@@ -44,7 +46,9 @@ export function ExtensionStatus({ data, settings = false }: { data: State; setti
         />
         <b>{title}</b> ·{' '}
         {channels && !p.paused && recent
-          ? 'Auto-sync every ' + every(p.syncMinutes) + ' when idle'
+          ? data.tracking?.enabled
+            ? 'Adaptive tracking on'
+            : 'Auto-sync every ' + every(p.syncMinutes) + ' when idle'
           : hint}
         {data.lastSync && <span>· Last scan {new Date(data.lastSync).toLocaleString()}</span>}{' '}
         <ChevronRight size={13} />
